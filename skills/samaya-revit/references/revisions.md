@@ -59,3 +59,9 @@
 ## Revit 2026.3 template revision recovery (6 Nov 2026)
 
 Deleting the sole unused revision from the current Samaya Factory template triggered an internal RevisionSettings assertion and a Revit crash. This is specific observed behaviour, not a safe general deletion procedure. Keep that template revision unused; create and assign a new project revision to the sheet, then verify the displayed revision. Save geometry before revision operations. Do not repeat the sole-revision deletion on this template without reproducing and fixing it in an isolated test.
+
+## New revision on an existing set (DAS, 16 Nov 2026)
+
+- When the design changes after a set went out, add the next revision with `create_revision` and put it on every changed sheet with `set_sheet_revisions` (keep the earlier revision ids in the list). Do it in the same turn as the sheet changes: the user caught a full sheet update left on REV 01.
+- `create_revision` can come out on the default "Numeric" sequence ("1"). Run `set_revision_numbering` (start 1, min 2 digits) and read the numbers back with `list_revisions`.
+- The Samaya title block DATE box reads the **Project Issue Date** (Project Information), not the sheet's Sheet Issue Date. Set both to the new revision date, then render a sheet and check REV, DATE and the REVISIONS panel.

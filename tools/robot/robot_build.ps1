@@ -1,7 +1,7 @@
 ﻿# Robot Structural Analysis driver (RobotOM COM): builds a 3D frame from a model JSON, runs it, saves the .rtd and writes results JSON.
 # Usage: powershell -File robot_build.ps1 -Model model.json -Rtd out.rtd -Results results.json
 # Model JSON (SI): nodes [{id,x,y,z}], bars [{id,n1,n2,sec,grp}], supports [node ids], loads {KEY: [[bar, px, py, pz] N/m]},
-# cases [{no,key,name,nature: perm|wind}], combos [{no,name,type: ULS|SLS,f: [[case, factor]]}]. grp "* brace" = pinned at the start, "* X-brace" = pinned both ends,
+# rollers [node ids] (optional, free in Y), cases [{no,key,name,nature: perm|wind}], combos [{no,name,type: ULS|SLS,f: [[case, factor]]}]. grp "* brace" = pinned at the start, "* X-brace" = pinned both ends,
 # "* post" = posts (turned 90 deg if wind bends them about the weak axis). Sections: database names (IPE ...) or "SHS BxBxt".
 param([Parameter(Mandatory)][string]$Model, [Parameter(Mandatory)][string]$Rtd, [Parameter(Mandatory)][string]$Results)
 $ErrorActionPreference = "Stop"
@@ -53,6 +53,8 @@ foreach ($pair in @(@("PIN-START", $true, $false), @("PIN-BOTH", $true, $true)))
   $S.Labels.Store($l)
 }
 $l = $S.Labels.Create($LT::I_LT_SUPPORT, "PINNED"); $d = $l.Data; $d.UX = 1; $d.UY = 1; $d.UZ = 1; $d.RX = 0; $d.RY = 0; $d.RZ = 0; $S.Labels.Store($l)
+# optional rollers (free across the wall, Y): e.g. a brace foot on its own block, tied back to the post base by a tie bar
+$l = $S.Labels.Create($LT::I_LT_SUPPORT, "ROLLER-Y"); $d = $l.Data; $d.UX = 1; $d.UY = 0; $d.UZ = 1; $d.RX = 0; $d.RY = 0; $d.RZ = 0; $S.Labels.Store($l)
 
 foreach ($n in $M.nodes) { $S.Nodes.Create([int]$n.id, [double]$n.x, [double]$n.y, [double]$n.z) }
 $log += "nodes made: " + $S.Nodes.GetAll().Count
@@ -60,7 +62,7 @@ foreach ($b in $M.bars) {
   $S.Bars.Create([int]$b.id, [int]$b.n1, [int]$b.n2); $bar = $S.Bars.Get([int]$b.id)
   $bar.SetLabel($LT::I_LT_BAR_SECTION, $b.sec)
   if ($b.grp -like "* brace") { $bar.SetLabel($LT::I_LT_BAR_RELEASE, "PIN-START") }
-  if ($b.grp -like "* X-brace") { $bar.SetLabel($LT::I_LT_BAR_RELEASE, "PIN-BOTH") }
+  if ($b.grp -like "* X-brace" -or $b.grp -like "* tie") { $bar.SetLabel($LT::I_LT_BAR_RELEASE, "PIN-BOTH") }
 }
 Write-Host ($log -join "`n")
 $sel = $S.Selections.Create([RobotOM.IRobotObjectType]::I_OT_NODE); $sel.FromText((@($M.supports) -join " ")); Write-Host ("support nodes selected: " + $sel.Count)
@@ -68,6 +70,8 @@ $S.Nodes.SetLabel($sel, $LT::I_LT_SUPPORT, "PINNED")
 $all = $S.Nodes.GetAll(); $supSet = @{}; foreach ($sp in $M.supports) { $supSet[[int]$sp] = 1 }; $nsup = 0; $nhas = 0
 for ($q = 1; $q -le $all.Count; $q++) { $nd = $all.Get($q); if ($supSet.ContainsKey([int]$nd.Number)) { if (-not $nd.HasLabel($LT::I_LT_SUPPORT)) { $nd.SetLabel($LT::I_LT_SUPPORT, "PINNED") }; $nsup++; if ($nd.HasLabel($LT::I_LT_SUPPORT)) { $nhas++ } } }
 $log += "support nodes $nsup, with support label $nhas"
+if ($M.rollers) { $rs = @{}; foreach ($q in $M.rollers) { $rs[[int]$q] = 1 }; $nr = 0
+  for ($q = 1; $q -le $all.Count; $q++) { $nd = $all.Get($q); if ($rs.ContainsKey([int]$nd.Number)) { $nd.SetLabel($LT::I_LT_SUPPORT, "ROLLER-Y"); $nr++ } }; $log += "roller supports (free in Y): $nr" }
 
 # load cases
 $nat = @{ perm = [RobotOM.IRobotCaseNature]::I_CN_PERMANENT; wind = [RobotOM.IRobotCaseNature]::I_CN_WIND }
@@ -99,8 +103,8 @@ try { $calc.AnalysisParams.IgnoreWarnings = $true; $log += "ignore warnings on" 
 try { $calc.AnalysisParams.AutoVerification = [RobotOM.IRobotStructureAutoVerificationType]::I_SAVT_NONE; $log += "auto verification off" } catch { $log += "AutoVerification n/a: " + $_.Exception.Message }
 $rc = $calc.Calculate(); $log += "calculate: $rc"
 try { $log += "results available: " + $S.Results.Available } catch { $log += "Results.Available n/a" }
-$topNode = ($M.nodes | Where-Object { $_.x -eq 0 -and [math]::Abs($_.y - 0.168) -lt 0.001 } | Sort-Object z | Select-Object -Last 1).id
-$dd = $S.Results.Nodes.Displacements.Value([int]$topNode, 2); $log += ("top of first B post under W1: UY {0:N2} mm, UX {1:N2} mm" -f ($dd.UY * 1000), ($dd.UX * 1000))
+$topNode = ($M.bars | Where-Object { $_.grp -like "* post" } | ForEach-Object { $M.nodes[$_.n2 - 1] } | Sort-Object z | Select-Object -Last 1).id
+try { $dd = $S.Results.Nodes.Displacements.Value([int]$topNode, 2); $log += ("top of the highest post (node $topNode) under case 2: UY {0:N2} mm, UX {1:N2} mm" -f ($dd.UY * 1000), ($dd.UX * 1000)) } catch { $log += "top displacement n/a" }
 $f = $S.Results.Bars.Forces.Value([int]$post, 2, [double]1)
 $log += ("post base under W1: My {0:N0} Nm, Mz {1:N0} Nm" -f $f.MY, $f.MZ)
 if ([math]::Abs($f.MZ) -gt [math]::Abs($f.MY)) {
@@ -127,7 +131,7 @@ foreach ($b in $M.bars) {
 foreach ($n in $M.nodes) { foreach ($cn in $cases) {
   $d = $S.Results.Nodes.Displacements.Value([int]$n.id, [int]$cn)
   $row = @($n.id, $cn, [math]::Round($d.UX * 1000, 2), [math]::Round($d.UY * 1000, 2), [math]::Round($d.UZ * 1000, 2))
-  if ($M.supports -contains $n.id) { $rr = $S.Results.Nodes.Reactions.Value([int]$n.id, [int]$cn); $row += @([math]::Round($rr.FX), [math]::Round($rr.FY), [math]::Round($rr.FZ)) }
+  if ($M.supports -contains $n.id -or ($M.rollers -and $M.rollers -contains $n.id)) { $rr = $S.Results.Nodes.Reactions.Value([int]$n.id, [int]$cn); $row += @([math]::Round($rr.FX), [math]::Round($rr.FY), [math]::Round($rr.FZ)) }
   $res.nodes += , $row
 } }
 $res | ConvertTo-Json -Depth 5 -Compress | Set-Content $Results -Encoding UTF8
