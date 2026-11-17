@@ -216,6 +216,11 @@ const tools = [
     wall_type_id: id.optional(),
     structural: z.boolean().optional(),
   }, additive],
+  ["ensure_basic_wall_type", "Return or create a named basic wall type with one uniform Structure layer of the given width, material By Category. An existing type of that name is returned unchanged when it matches, and refused (not changed) when it differs. Use its id with create_wall or set_parameter Type.", {
+    document: z.string().describe("Exact full path of the open, writable target model (it must be the active model)"),
+    name: z.string().min(1),
+    width_mm: z.number().positive(),
+  }, { readOnlyHint: false, destructiveHint: false, idempotentHint: true }],
   ["create_floor", "Create a floor from a closed boundary. List each corner once; the loop closes itself.", {
     boundary: z.array(point).min(3),
     level_id: id,
