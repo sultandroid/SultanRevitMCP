@@ -233,6 +233,11 @@ namespace RevitMcp
             ["split_wall"] = SplitWall,
             ["copy_elements"] = CopyElements,
             ["list_openings"] = ListOpenings,
+            // Sheet composition (Handlers.SheetCompose.cs)
+            ["sheet_elements"] = SheetElements,
+            ["transform_sheet_elements"] = TransformSheetElements,
+            ["titleblock_revision_table"] = TitleblockRevisionTable,
+            ["schedule_layout"] = ScheduleLayout,
         };
 
         public static bool Has(string command) => Table.ContainsKey(command);
