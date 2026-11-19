@@ -218,6 +218,21 @@ namespace RevitMcp
             ["set_dimension_rounding"] = SetDimensionRounding,
             ["create_annotation_symbol"] = CreateAnnotationSymbol,
             ["nest_annotation_in_family"] = NestAnnotationInFamily,
+            // Materials pass (Handlers.Materials.cs)
+            ["material_inventory"] = MaterialInventory,
+            ["set_material"] = SetMaterial,
+            ["merge_materials"] = MergeMaterials,
+            ["set_category_material"] = SetCategoryMaterial,
+            ["set_layer_materials"] = SetLayerMaterials,
+            ["set_direct_shape_material"] = SetDirectShapeMaterial,
+            ["direct_shape_solids"] = DirectShapeSolids,
+            ["paint_faces"] = PaintFaces,
+            ["paint_family_faces"] = PaintFamilyFaces,
+            ["ensure_phase_filter"] = EnsurePhaseFilter,
+            ["set_compound_layers"] = SetCompoundLayers,
+            ["split_wall"] = SplitWall,
+            ["copy_elements"] = CopyElements,
+            ["list_openings"] = ListOpenings,
         };
 
         public static bool Has(string command) => Table.ContainsKey(command);
@@ -2485,14 +2500,34 @@ namespace RevitMcp
 
             var options = new Options { DetailLevel = ViewDetailLevel.Fine };
             var parts = new List<(Solid Solid, string Material, Color Color)>();
+            // material: one project material for every part; solid_materials: one per solid, in direct_shape_solids order
+            Material ProjMat(string n) => new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>().FirstOrDefault(x => x.Name == n)
+                                          ?? throw new ArgumentException($"No material '{n}'.");
+            var oneMat = Str(p, "material") is string omn ? ProjMat(omn) : null;
+            var perMat = (p["solid_materials"] as JsonArray)?.Select(n => ProjMat(n.GetValue<string>())).ToList();
+            int solidIndex = 0;
             foreach (var id in elementIds)
             {
                 foreach (var solid in SolidsOf(RequireElement(doc, id).get_Geometry(options)))
                 {
-                    var material = solid.Faces.Size > 0 ? doc.GetElement(solid.Faces.get_Item(0).MaterialElementId) as Material : null;
+                    var material = perMat != null && solidIndex < perMat.Count ? perMat[solidIndex]
+                                 : oneMat ?? (solid.Faces.Size > 0 ? doc.GetElement(solid.Faces.get_Item(0).MaterialElementId) as Material : null);
+                    solidIndex++;
                     parts.Add((solid, material?.Name, material?.Color));
                 }
             }
+            if (perMat != null && perMat.Count != solidIndex) throw new ArgumentException($"{solidIndex} solids but {perMat.Count} solid_materials.");
+            // copy the instance parameters of the first source element (marks, codes, comments, phase) to the new instance
+            var source = RequireElement(doc, elementIds[0]);
+            var copied = new List<(string name, StorageType st, object val)>();
+            if (p["copy_parameters"]?.GetValue<bool>() ?? true)
+                foreach (Parameter prm in source.Parameters)
+                {
+                    if (prm.IsReadOnly || !prm.HasValue || prm.Definition == null) continue;
+                    if (prm.StorageType == StorageType.String) copied.Add((prm.Definition.Name, prm.StorageType, prm.AsString()));
+                    else if (prm.StorageType == StorageType.Integer) copied.Add((prm.Definition.Name, prm.StorageType, prm.AsInteger()));
+                    else if (prm.StorageType == StorageType.ElementId && prm.Definition.Name.StartsWith("Phase")) copied.Add((prm.Definition.Name, prm.StorageType, prm.AsElementId()));
+                }
             if (parts.Count == 0) throw new ArgumentException("The elements have no solid geometry.");
 
             // The unit's lowest corner becomes the family's origin, so the instance sits where the parts were.
@@ -2552,9 +2587,25 @@ namespace RevitMcp
                     doc.Regenerate();
                 }
                 var instance = doc.Create.NewFamilyInstance(origin, symbol, level, Autodesk.Revit.DB.Structure.StructuralType.NonStructural);
+                foreach (var (name, st, val) in copied)
+                {
+                    var q = instance.LookupParameter(name);
+                    if (q == null || q.IsReadOnly || q.StorageType != st) continue;
+                    try { if (st == StorageType.String) q.Set((string)val); else if (st == StorageType.Integer) q.Set((int)val); else q.Set((ElementId)val); } catch { }
+                }
                 if (mark != null) instance.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.Set(mark);
                 if (comments != null) instance.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(comments);
                 doc.Delete(elementIds);
+                // some templates (Casework) offset the geometry from the insertion point: put the solids back where they were
+                doc.Regenerate();
+                var placed = SolidsOf(instance.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine })).ToList();
+                if (placed.Count > 0)
+                {
+                    var pc = placed.SelectMany(s => { var b = s.GetBoundingBox(); return new[] { b.Transform.OfPoint(b.Min), b.Transform.OfPoint(b.Max) }; }).ToList();
+                    var now = new XYZ(pc.Min(c => c.X), pc.Min(c => c.Y), pc.Min(c => c.Z));
+                    var delta = origin - now;
+                    if (delta.GetLength() > 1e-4) ElementTransformUtils.MoveElement(doc, instance.Id, delta);
+                }
                 return new JsonObject
                 {
                     ["id"] = instance.Id.Value,
