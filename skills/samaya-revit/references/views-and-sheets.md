@@ -366,3 +366,12 @@ The numbering, templates, spacing and placement here are Samaya defaults built f
 - **One issue set:** the drawing index and the issued PDF set are compiled by script from all models.
 
 **Supplier sheets that do not fit the grid at full size** (Aseer Type 1, 5 Nov 2026; user chose this over shrinking views or keeping the supplier's positions): keep full size and the grid, and put the views that do not fit on a continuation sheet with the same number plus A ("SD-2848A", title "... (continued)", same title block values, key plan and revision). Panel letters run on across both. Rows are packed first fit in reading order (a small view fills a gap beside a big one without making the row taller), and whole rows go on the first sheet with room, so an elevation and its plan stay together. Spare height adds at most 40 mm per row; a short sheet ends blank below. Supplier dimensions (green) and centre lines (cyan) are left out when finding views, then given back to the one view they touch, because their extension lines run from view to view.
+
+## FreeCAD / TechDraw workshop production
+
+The same native-sheet requirements apply in FreeCAD; a projected outline with notes is not a workshop sheet. Use the actual vector artwork, overall dimensions and level marks, enlarged junction/base details, ISO 128 material hatches and legend, exact material/fixing schedules, live key plans and coordination plans. Split GA and enlarged-detail content onto continuation sheets instead of compressing or overflowing text. The Samaya A3/A4 templates are `title-blocks/Samaya_Factory_A3_Landscape.svg` and `title-blocks/Samaya_Factory_A4_Landscape.svg`; each carries 26 editable fields.
+
+- Resolve `App::Part` geometry from native children when `Part.getShape(container)` returns a null direct shape; compound the child shapes with their global placements before computing view bounds.
+- Display every TechDraw page once before `TechDrawGui.exportPageAsPdf`; exporting an unopened page can produce a blank PDF. Check the rendered PDF, not only the object tree.
+- In the FreeCAD 1.1.4 GUI use `Gui.SendMsgToActiveView('ViewFit', False)`; the second argument is boolean. Create Arch containers with `Arch.makeSite()`, `Arch.makeBuilding()` and `Arch.makeBuildingPart()` without name kwargs, then set `Label`.
+- Keep editable title-block fields populated from the project's source values. Do not invent provisional drawing codes, revisions or approvers.
