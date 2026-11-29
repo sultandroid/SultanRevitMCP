@@ -1,0 +1,47 @@
+# Reviewer checklist: showcase and furniture-frame calculations
+
+Source: CG (Gaby El-Khoury) structural review of the Aseer sample report 11.03_SC_01 Rev 0, 25 and 28 Nov 2026,
+and the structural engineer's sign-off conditions (Ahmed Gad, 29 Nov 2026). Every item below was a real comment.
+Check a report against this list before it leaves the office. The project answer is the Aseer showcase design basis
+Rev 01 (`Subcontractors/05_Showcases_Contractor/06_Correspondence/20261129_..._Design_Basis_Rev01.docx`).
+
+## Faults the reviewer found (never repeat)
+
+| # | Fault in Rev 0 | Rule |
+|---|---|---|
+| 1 | Summary said "every check passes" while welds were at 147 % and a bar at 109 % | The summary is generated from the check tables. Any ratio above 1.00 is FAILS and the design changes before issue. |
+| 2 | 2 mm fillet welds on 2 mm SHS | Fillet size not below AISC 360-10 Table J2.4 (3 mm for parts up to 6 mm). |
+| 3 | Table 1.1 listed "2 x M16 anchors PASS" while the model stood on pinned levellers with no anchors | One support arrangement per report, the same in summary, model and drawings. |
+| 4 | f'c = 20.7 MPa called "lowest core result" before any core was taken | Never state a concrete strength without the test report. Give anchor demands and steel checks only until cores are issued. |
+| 5 | SDS = 0.50 g "taken for the site" | Seismic values come from the project geotechnical report and the code tables, with each step shown (Fa, Fv, SMS, SDS, SD1, SDC). |
+| 6 | "Ip = 1.25 if Category III" | 1.25 is the building factor Ie. Component Ip is only 1.0 or 1.5 (SBC 301 / ASCE 7 Section 13.1.3). State both and say which applies. |
+| 7 | Code editions AISC 360-16 / ACI 318-19 / ASCE 7-16 on an SBC 2018 contract | Use the editions the contract code adopts (SBC 2018: AISC 360-10, ACI 318-14) unless the contract names others. |
+| 8 | Glass weighed as "glass + 8 % frame and fittings" plus an allowance | Weigh and place every component: backboards and fabric, solid-surface plinths, mounts, equipment. No percentage allowances. |
+| 9 | Glass applied as weight on the member axis | Apply glass at its centre line; model the offset torque and moment on members and connections. |
+| 10 | Torsion diagram shown, no torsion check | Check members for combined torsion (AISC 360-10 H3) and connections for the eccentric forces. |
+| 11 | Glass "checked in a glazing calculation issued with this report" that did not exist | Glass thickness, stress, deflection, edge support, fixings and glass-to-frame connection are in the report or in a named, issued companion. |
+| 12 | Plan size 2420 x 820 quoted without saying it was the frame centreline | Give the drawing number and revision, the overall size and the centreline size, and which sets each span. |
+
+## What every report states (design basis Section 2)
+
+1. Drawings used with revisions; overall and centreline sizes.
+2. Weight and point of application of every component; load path of every plinth or pedestal (on the deck, or independent with no contact).
+3. Support and anchorage arrangement (levellers = pinned, compression only, no uplift in any combination; or anchored plates as detailed).
+4. Member, weld, bolt, leveller and anchor ratios, including torsion and eccentricity.
+5. Glass design.
+6. Deflection (deck span/360, head span/500, service D + L), stability (overturning and sliding FS 1.5, permanent weight only, friction 0.3 only where the detail justifies it), vibration (first frequency above 2.9 Hz), thermal movement.
+7. Reaction table per support: FZ service max; FZ ULS max/min; FX, FY ULS; moments at fixed or anchored bases; foot size and bearing pressure; loaded case weight; position on the building grid.
+8. A point-by-point response matrix to the reviewer comments.
+
+## Seismic for low-hazard sites (worked, Aseer)
+
+Site C, Ss = 0.105, S1 = 0.032 -> Fa 1.2, Fv 1.7 -> SMS 0.126, SM1 0.054 -> SDS 0.084, SD1 0.036 -> SDC A.
+SDC A needs only Section 1.4 (Section 11.7); the project still checks Chapter 13: cabinets over 1.8 m ap 1.0, Rp 2.5,
+overstrength 2.5, Ip 1.0, Fp not less than 0.3 SDS Ip Wp = 0.025 Wp, Ev = 0.2 SDS D. Visitor and maintenance loads
+then usually govern the frame. Have the structural engineer confirm these values before they enter a report.
+
+## Answering a reviewer
+
+Split the comments the way the reviewer asks: design-basis items to close now, and detailed verifications for the
+formal submission. Before writing new work, check which comments the report already answers (deflection table,
+reaction table, support statement, pedestal statement) and point to the section instead of redoing it.
