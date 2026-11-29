@@ -90,6 +90,15 @@ A client-approved submittal coding sheet overrides the ISO default above, for sh
 - A long code does not fit the A0 title block's DRAWING NO. label at its 7 mm text: run `set_family_text_size` on the label (match "A101") at 4.5 mm, then render the title block and check it clears REV.
 - Fill Drawn/Checked/Approved and the Project Issue Date (Project Information) before export; the title block DATE reads the Project Issue Date, not the sheet's.
 
+### Aseer shop drawings: SD numbers (user, 29 Nov 2026: "Workshop drawings")
+
+- Sheet Number `SD-nnnn[L]`: the JW- series is kept, only the prefix changes (JW-4049A becomes SD-4049A, the register JW-4000 becomes SD-4000). Check first that no SD number exists, and that none clashes with the showcase 28xx series.
+- Drawing Name (title block "Submittal Name") and the sheet parameter "Project Drawing No": `MOC-ASE-AR-ARC-<level>-SD-<nnnn><L>-<rev>`.
+  - Level codes as in the NRS Arch DD register: BF basement, LGF lower ground (King Khaled), GF ground (AlBahar), 1F, 2F, GEN for general sheets. Take the level from the item instance (F.F.L level at or below its base).
+  - Rev is the internal P01, P02 ... until a formal issue (Rev 00).
+- PDF names: one sheet `MOC-ASE-AR-ARC-<lvl>-SD-<nnnn><L>-<rev>_<SW ID> <item name>.pdf`; one set `SD-<nnnn>A-D_<SW ID>_<item name>_<rev>.pdf`.
+- Rename as one batch with `rename_sd.mjs`: back up the model, write the old to new CSV (`data/sheet_number_map_JW_to_SD.csv`), set the numbers, replace "JW-" with "SD-" in every text note (`replace_text`), update the item configs, then render a few sheets and the browser tree.
+
 ## Sheet groups (every project)
 
 **Every Samaya Factory model organises its sheets in groups, on every project.** The user set this as a general rule (Makkah, 4 Nov 2026).
@@ -329,3 +338,49 @@ The numbering, templates, spacing and placement here are Samaya defaults built f
 - **One issue set:** the drawing index and the issued PDF set are compiled by script from all models.
 
 **Supplier sheets that do not fit the grid at full size** (Aseer Type 1, 5 Nov 2026; user chose this over shrinking views or keeping the supplier's positions): keep full size and the grid, and put the views that do not fit on a continuation sheet with the same number plus A ("SD-2848A", title "... (continued)", same title block values, key plan and revision). Panel letters run on across both. Rows are packed first fit in reading order (a small view fills a gap beside a big one without making the row taller), and whole rows go on the first sheet with room, so an elevation and its plan stay together. Spare height adds at most 40 mm per row; a short sheet ends blank below. Supplier dimensions (green) and centre lines (cyan) are left out when finding views, then given back to the one view they touch, because their extension lines run from view to view.
+
+## Item sheet sets: A GA, B sections and details, C fixing and coordination (user, Aseer setwork, 29 Nov 2026)
+
+Every joinery or setwork item gets a small **sheet set**, not one sheet. The user's words on the cafe counter: "without any sections and details pullouts and materials legend ... no coordination plan, fixation details, UX details ... !!!". A simple item (a divider) may need only A and B plus one fixing detail.
+
+- **A GA:** front, side, plan (under the front) and rear elevations at one scale (1:10 where it fits), each fully dimensioned (module chain, overall, heights; chains drop segments under 12 mm on paper). Material tags with straight leaders above the front (FI code and material). Section marks with bubbles pointing to sheet B. Two 3D cut-aways (front faces off, rear faces off). A key section at the GA scale in any free corner. Right block: finish legend table (code, material and finish, supplier, sample ref), link panel with a QR code to the online material cards (only live pages; an item page not yet online is written "not yet published", never invented), RFI / open point box when one exists, shop notes at 5 mm, hardware table, the list of sheets in the set. Title strip Legend panel: the material hatch legend (sheets take no filled regions: solid swatches are close lines in the metal's colour).
+- **B sections and details:** at least two cross sections at 1:5 and one long section at 1:10; 1:2 details cut from the same planes (top edge, base and foot, staff side, shelf, solid surface joint in plan, outside corner in plan, upstands, end panel base), each with a callout box and bubble on its parent section. Numbered keynotes (6 mm bold) in a column right of each view with horizontal leaders, and a keynote legend. Build-up chains start at 25 mm (thinner boards are named in the keynotes). Joint and build-up notes. A 3D corner build-up in the free corner. A cut plane must never run inside a board parallel to it (the view shows one big hatch): the tool moves it to the middle of the free gap.
+- **C fixing and coordination:** coordination plan at 1:20 with the ARCH, STR and MEP links, item in red, grids drawn on the sheet and clipped to the plan (model grids run far past the crop and their heads leave the sheet), setting-out dimensions to the grids and to the next item; services near the item from the links in a table (source, where, action), and say plainly when a discipline has no model. User-heights section (counter top, eye heights for standing and wheelchair users, staff walkway, items by others dashed). Fixing detail through a foot or cleat at 1:1 or 1:2, foot or fixing layout plan, set-out checks, a 3D of the base. Mark every point [NRS] (from the design) or [Samaya] (our proposal for approval).
+- **Every sheet:** the 6-column grid, no empty block bigger than a quarter column by a row, Revit view titles off and own titles written under the dimensions (Revit titles do not follow dimensions added after placing), key plan, suitability code S3 for a review issue, internal revision P01 (no number, "P01" in the description) until the formal issue. Signers stay as they are until the user names them.
+- Tool (Aseer setwork): `22_Revit_Files/Rvt/Setwork/scripts/item_set.mjs <data/item_sets/<SW>.json> A|B|C|all` with `set_lib.mjs`; the per-item JSON holds the tags, legend, links, sections, details, coordination and UX data. First sample: CA.01_SW_02 main counter, JW-4049A to C.
+- **D coordination (user, same day: "Coordination plan missing"):** a full sheet for every item with services near it, not a crop on C. D1 the whole room at 1:50 (ARCH walls, doors, floor; STR; grids drawn on the sheet; item red, other setwork and the NRS joinery copies in the ARCH link light grey and see-through, `set_view_overrides` transparency 70), MEP coloured by `colourByDiscipline`. D2 an MEP plan round the item at 1:25 with numbered service tags, clearance dimensions and set-out from two grids. D3 a reflected ceiling plan at 1:25 with the item outline, glass guard and till dashed. D4 a section at 1:25 with links shown (not isolated) and a height chain from slab to ceiling. D5 a 3D with the links shown (`create_3d_view`, not `unit3d`, which hides links). A clash and clearance table of every service within 1.5 m (`scripts/services_near.mjs <item>`: link boxes in host coordinates, plan and vertical gap), a colour key, a symbol key, open points and the models used. Check the newest model of every discipline before linking; when a discipline has only a survey or no model, say so on the sheet and add it to the RFI list. A link whose grids do not match is moved by the grid offset (Aseer ELEC survey: -1344 / +32428) and pinned. C keeps only the set-out plan and points to D.
+
+### The general set tool and its checks (Aseer setwork rollout, 29 Nov 2026)
+
+Tools (in the project's `scripts/`, made to be copied):
+- `item_set_auto.mjs` writes each item's set config from the model.
+- `item_set2.mjs` builds sheets A–D.
+- `run_items.sh` runs both, renders every sheet and checks it.
+- `check_render.py` is the automatic check.
+
+Rules learned from the pilots and peer QC:
+- **Fill by search, not by eye.** Sheet B tries every section scale (1:5–1:50), detail scale (1:1 or 1:2) and long-section scale (1:5–1:25). It shelf-packs sections, details and the long section over the full width, and keeps the layout with the most drawing area, counting details double. Leftover space goes to the keynotes (under a short view, or at the end of the last row) and to 3D views:
+  - a corner build-up, cut to the first 450 mm;
+  - a view from below, only when it reads at 1:25 or larger.
+- **Sections cut the item from the floor up.** Cross sections look up to half the length (max 1200 mm) so the next frame shows beyond. Every section, and every detail that reaches the floor, gets an FFL line.
+- **Details:** dimension on the crop edge, never through the solid. Draw pads only under short feet, clamped to the view.
+- **C3 fixing detail:**
+  - The crop follows the parts that touch, from the floor up; it never shows a blank crop above a foot.
+  - Labels for parts not drawn get no leader.
+  - Label rows are spaced by their real text height.
+- **D coordination:**
+  - The dimension chain starts at FFL, never at the slab 100 mm below, because breaks() would drop FFL and print a wrong height.
+  - Service tags stay inside their view and 11 mm apart.
+  - The clash count must equal the clash rows. ARCH placeholders of the item are a "Remove (ARCH)" note, not a clash.
+- **Section marks on elevations:** a stub at the view edge plus a bubble under the dimensions, with no line through the dimension string. Plan bubbles never stack; move them to the other end of the line or along it.
+- **check_render.py fails a sheet when:**
+  - a recorded view box (every placed view, 3D views included) has under 0.4% ink;
+  - more than 50% of the 40 mm cells of the drawing area have no ink and no view;
+  - the render is not the sheet shape, which means something is drawn outside the sheet.
+  - Calibration: the faulty JW-4028B, C and D sheets were 60–68% empty; good sheets run 28–49%.
+- **Tag leaders stay in their view.** A long duct or tray can have its centre outside the coordination view: the tag point is the middle of the part inside the view, and the leader start is clamped to the view edge. A leader running off the view is caught by the OUTSIDE check (render not the sheet shape).
+- **3D views never cover the plan.** A north-up plan (item running along y) sits in the side column and runs down the sheet; a 3D area that meets it keeps the bigger of the part beside it or under it.
+- **Empty table cells print "-".** Revit fails create_text_notes on an empty string ("Object reference not set").
+- **Fill-only fails.** A small item at its largest fitting scale can stay over 50% empty. It counts as good for retiring the old sheet and for the set PDF when nothing else failed (no BLANK, no OUTSIDE), and the status report lists it as "below the fill standard".
+- **Independent review.** After the automatic check, a subagent reviews each batch with hard fail rules: blank view, no junction, doubled or overlapping dimensions, text overlap, more than half empty, leaders to nothing, titles detached from their views. Fix the tool, never one sheet by hand.
+- **One writer.** Pin `REVIT_MCP_PORT` and run `one_writer_check.mjs` before every write batch (see revit-bridge.md, "One model, one Revit").

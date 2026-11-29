@@ -36,8 +36,11 @@ function portFor(document) {
   if (process.env.REVIT_MCP_PORT) return Number(process.env.REVIT_MCP_PORT);
   if (document) {
     const d = document.toLowerCase();
-    const hit = instances().find((i) => i.documents?.some((x) => x.title?.toLowerCase() === d || x.path?.toLowerCase() === d));
-    if (hit) return hit.port;
+    const hits = instances().filter((i) => i.documents?.some((x) => x.title?.toLowerCase() === d || x.path?.toLowerCase() === d));
+    // The same model open in two Revits: calls could land in either copy (one of them read-only) and work is lost when the
+    // wrong one is closed (Aseer setwork, 29 Nov 2026). Refuse until only one copy is open, or the session pins a port.
+    if (hits.length > 1) throw new Error(`${document} is open in ${hits.length} Revits (pid/port ${hits.map((i) => `${i.pid}/${i.port}`).join(", ")}). Close the extra copies, or pin this session with REVIT_MCP_PORT.`);
+    if (hits.length) return hits[0].port;
   }
   return 48884;
 }
