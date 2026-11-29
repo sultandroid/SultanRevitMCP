@@ -53,3 +53,18 @@ inside the faces), so the fix is wider foot lines or anchors, not heavier steel.
 Split the comments the way the reviewer asks: design-basis items to close now, and detailed verifications for the
 formal submission. Before writing new work, check which comments the report already answers (deflection table,
 reaction table, support statement, pedestal statement) and point to the section instead of redoing it.
+
+## Sample report to Rev 01 (12.04_SC_01, Type 4-A, 29 Nov 2026)
+
+`projects/aseer/showcases/t4a_model.mjs` -> `robot_showcase.ps1` -> `showcase_checks.mjs` -> `showcase_figures.mjs` ->
+`t4a_note.mjs` (spec built from the checks, so the summary cannot disagree) -> `build_calc_note.mjs`. Lessons:
+- GBH quote the frame *outside* the tubes (1384 x 780); the analysis uses centrelines (1344 x 740). Rev 1 mixed them.
+- Take the steel mass from GBH's model (170.3 kg) and apply what is not modelled as weight; never a factor.
+- 500 kg payload (4-A) on a 4 mm top plate governs at 0.82: state a minimum payload base (400 x 400) or a spreader.
+- On levellers alone the case tips (FS 1.23) and slides (1.40): the floor fixings are structural. Model feet both ways
+  and report fixing tension/shear (0.9D + 1.6L uplift combos, seismic x 2.5), no concrete capacity until cores.
+- Welds on 2 mm tubes: 3 mm fillet (J2.4); check the wall at the toe for normal stress against 0.9 Fy t (J4-1) and
+  shear against 0.6 Fy t (J4-3). Comparing bending stress with the shear capacity alone wrongly gave 1.09.
+- Robot's box section is heavier than EN 10219 (320 vs 294 mm2): fine for strength, but remove the excess before
+  the stability check.
+- Hidden Word hung on Documents.Open; `docx_to_pdf.ps1` now runs Word visibly with a plain Open.
