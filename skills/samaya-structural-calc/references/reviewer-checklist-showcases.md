@@ -68,3 +68,20 @@ reaction table, support statement, pedestal statement) and point to the section 
 - Robot's box section is heavier than EN 10219 (320 vs 294 mm2): fine for strength, but remove the excess before
   the stability check.
 - Hidden Word hung on Documents.Open; `docx_to_pdf.ps1` now runs Word visibly with a plain Open.
+
+## Design Basis Rev 02 (review meeting, 29 Nov 2026)
+
+- Payloads by two load categories only: S 250 kg and L 500 kg, one category per type (so one frame per type).
+  A type is L if any of its cases holds more than 250 kg. Check the object schedule per case: in Rev V3 only
+  12.04_SC_03 (OB237 stone, 413.5 kg, an 800 x 800 case) needs L, so all of Type 4 is L.
+- The CG object schedule writes decimals with commas ("72,5kg", "5,22kg"): parse the comma, or 72.5 kg reads as 725.
+- Reviewer positions: Ip 1.5 for showcases (code gives 1.0; adopted, Fp min 0.038 Wp at or below grade);
+  deflection span/480, span/500 for glass, door and hood supports; glass 80-85 mm outside 50 x 50 frames
+  modelled; plinths load the bottom deck; all showcases anchored, fixity as the detail acts; FX..MZ at every support.
+- Existing concrete: assessment R01 (35 MPa design, rebound 25.9-62.1 MPa) and ACES cores (29.0-40.1 MPa basement,
+  30.5 MPa lower ground). Anchors use f'c 25 MPa until stage 2 cores. 20.7 MPa has no source.
+- Word COM: never add a paragraph after one that a table follows (Next() lands inside the table, and CopyTable's
+  fallback then overwrote another table). Insert after the heading instead; at the end of the document use
+  Content.InsertParagraphAfter and Paragraphs.Last. A plain Open + ExportAsFixedFormat in visible Word exported
+  the review PDF when docx_to_pdf.ps1 hung again. pdf_pages.ps1 -Pages through powershell -File reads "2,4,7"
+  as one number; call it with -Command.
