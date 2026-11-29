@@ -85,3 +85,4 @@ reaction table, support statement, pedestal statement) and point to the section 
   Content.InsertParagraphAfter and Paragraphs.Last. A plain Open + ExportAsFixedFormat in visible Word exported
   the review PDF when docx_to_pdf.ps1 hung again. pdf_pages.ps1 -Pages through powershell -File reads "2,4,7"
   as one number; call it with -Command.
+- The user wants the basis short and plain, with every change from the review comments highlighted yellow (4 pages, no separate comment table). In a script, never name a variable like a parameter ($src is $Src: PowerShell names ignore case and the string type converts the COM object).
