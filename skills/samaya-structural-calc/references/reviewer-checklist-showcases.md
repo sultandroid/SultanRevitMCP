@@ -40,6 +40,14 @@ SDC A needs only Section 1.4 (Section 11.7); the project still checks Chapter 13
 overstrength 2.5, Ip 1.0, Fp not less than 0.3 SDS Ip Wp = 0.025 Wp, Ev = 0.2 SDS D. Visitor and maintenance loads
 then usually govern the frame. Have the structural engineer confirm these values before they enter a report.
 
+## Sample run to Rev 01 (11.03_SC_01, Type 6b, 29 Nov 2026)
+
+Robot model 79 nodes, 144 bars SHS 40x40x3, 8 pinned feet; equilibrium closed in every case. Members 0.18, welds 0.24,
+deflection tiny, no uplift, 26 Hz. But overturning across the depth under the 1.9 kN visitor push is FS 1.45 (< 1.5):
+Rev 1 showed 1.62 only because its steel x 1.30 and glass + 8 % allowances added weight. Lesson: stability is the check
+that allowances hide; once loads are itemised, re-check it first. The arm is set by the foot line (feet 155 to 208 mm
+inside the faces), so the fix is wider foot lines or anchors, not heavier steel.
+
 ## Answering a reviewer
 
 Split the comments the way the reviewer asks: design-basis items to close now, and detailed verifications for the
