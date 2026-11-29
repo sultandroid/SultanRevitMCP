@@ -3,7 +3,7 @@
 # two load categories, Ip 1.5, L/480 and L/500, glass offset, plinth load path, backboards and Corian,
 # all showcases anchored with FX..MZ at every support, existing slab data.
 # Usage: powershell -File design_basis_rev02.ps1 -Src <Rev01.docx> -Dst <Rev02.docx>
-param([string]$Src, [string]$Dst)
+param([string]$Src, [string]$Dst, [string]$Snaps)  # Snaps: folder with the code page images 01.png .. 12.png (Appendix A)
 $ErrorActionPreference = 'Stop'
 Copy-Item $Src $Dst -Force
 # Word runs visibly: hidden Word has hung on Open
@@ -58,7 +58,7 @@ Say $p 'Rev 02 (29 Nov 2026) follows the design basis review meeting. Text added
 HLPart $p 'highlighted'
 
 # ---- 1 codes
-Say (P 'The contract basis is Saudi Building Code 2018') 'Saudi Building Code 2018 (Employer''s Requirements R02, 1.5), with the editions it adopts: AISC 360-10 for steel and ACI 318-14 for anchors.'
+Say (P 'The contract basis is Saudi Building Code 2018') 'Saudi Building Code 2018 (Employer''s Requirements R02, 1.5), with the editions it adopts: AISC 360-10 for steel and ACI 318-14 for anchors. Code pages referred to as [A1] to [A12] are in Appendix A.'
 Fill (FindTable 'REFERENCE') @(
  @('REFERENCE','USED FOR'),
  @('SBC 201-18','Occupancy and risk category'),
@@ -125,8 +125,8 @@ Fill $t @(
 
 # ---- 5 combinations
 Say (P 'For service checks, use unfactored') 'Service: unfactored loads that can act together.'
-Say (P 'For strength, use SBC 301-18') 'Strength: SBC 301-18 Section 2.3, including 1.4D and 1.2D + 1.6L.'
-Say (P 'For seismic checks, use') 'Seismic: 1.2D + Ev + Eh + L and 0.9D - Ev + Eh. Anchors take the seismic forces times 2.5 (overstrength). Exhibits never count as ballast.'
+Say (P 'For strength, use SBC 301-18') 'Strength: SBC 301-18 Section 2.3, including 1.4D and 1.2D + 1.6L [A1].'
+Say (P 'For seismic checks, use') 'Seismic: 1.2D + Ev + Eh + L and 0.9D - Ev + Eh. Anchors take the seismic forces times 2.5 (overstrength) [A4, A12]. Exhibits never count as ballast.'
 
 # ---- 6 seismic
 Say (P 'Site data are from geotechnical report') 'Site data from geotechnical report SE/MK/GEO/RPT-002, Table 4.'
@@ -138,18 +138,18 @@ Fill (FindTable 'PARAMETER') @(
  @('SMS, SM1','0.126 g, 0.054 g'),
  @('SDS, SD1','0.084 g, 0.036 g'),
  @('Risk category','III (building only; its Ie = 1.25 is not used for showcases)'),
- @('Seismic design category','A'),
- @('!Importance factor Ip','!1.5, as the reviewer asked (the code would allow 1.0)'),
+ @('Seismic design category','A (SBC 301 Sections 11.6 and 11.7) [A2, A3]'),
+ @('!Importance factor Ip','!1.5, as the reviewer asked (SBC 301 Section 13.1.3 would allow 1.0) [A5]'),
  @('ap, Rp, overstrength','1.0, 2.5, 2.5'),
- @('!Horizontal force Fp','!0.038 Wp at or below grade (code minimum governs); not more than 0.202 Wp'),
- @('Vertical effect Ev','0.017 D, up and down'))
-Say (P 'In Seismic Design Category A the code') 'Category A needs only Section 1.4, but every showcase is still checked to Chapter 13. Wp includes the payload.'
+ @('!Horizontal force Fp','!0.038 Wp at or below grade (code minimum governs); not more than 0.202 Wp (SBC 301 Section 13.3.1) [A6, A7]'),
+ @('Vertical effect Ev','0.2 SDS D = 0.017 D, up and down (SBC 301 Sections 12.4 and 13.3.1.5) [A4, A7]'))
+Say (P 'In Seismic Design Category A the code') 'In Category A, SBC 301 Section 11.7 [A3] requires only Section 1.5 and exempts nonstructural components from seismic design. As a project rule, every showcase is still checked to Chapter 13. Wp includes the payload.'
 
 # ---- 7 limits
 Fill (FindTable 'CHECK') @(
  @('CHECK','LIMIT'),
- @('Steel','AISC 360-10, LRFD. Ratio not more than 1.00 for members, welds, bolts, levellers and anchors.'),
- @('Torsion','Where glass, doors or loads are offset, check torsion with bending (H3) and report the torque.'),
+ @('Steel','AISC 360-10, LRFD. Ratio not more than 1.00 for members, welds, bolts, levellers and anchors. Fillet welds: minimum size SBC 306 Table 10-4, strength Table 10-5 [A9, A10].'),
+ @('Torsion','Where glass, doors or loads are offset, check torsion with bending (SBC 306 Section 8.3.2) and report the torque [A8].'),
  @('!Deflection','!Frame and deck: L/480. Members holding glass, doors or the hood: L/500. Cantilevers: 2L. A 2.4 m span may deflect 5 mm.'),
  @('!Glazing','!11.52 mm low-iron laminated glass (2 x 5 mm + 1.52 PVB), fixed for the project. Report stress, deflection and fixings.'),
  @('!Stability','!Overturning safety factor 1.5 on permanent weight; anchors take any shortfall and all sliding (no friction).'),
@@ -165,7 +165,7 @@ Say (P 'Anchored base plates') '!Fixed: a welded base plate with at least four a
 $a4 = P 'The summary table, the model and the drawings must show'
 Say $a4 '!Levelling feet only set the level; the anchors take uplift and horizontal loads.'
 $a5 = After $a4 'x'; Say $a5 '!Most showcases sit in Basement 2 on the slab on grade. The G3 table sits in Basement 1 on the ribbed slab, anchored into the ribs. Anchor length follows the floor build-up at each location.'
-$a6 = After $a5 'x'; Say $a6 '!Concrete: the assessment report R01 gives a design strength of 35 MPa; cores gave 29 to 40 MPa in the basement and 30.5 MPa in the lower ground floor. Anchors use f''c = 25 MPa until the stage 2 cores. The 20.7 MPa in the sample reports is not used.'
+$a6 = After $a5 'x'; Say $a6 '!Concrete: the assessment report R01 gives a design strength of 35 MPa; cores gave 29 to 40 MPa in the basement and 30.5 MPa in the lower ground floor. Anchors are designed to SBC 304 Chapter 17 [A11, A12] with f''c = 25 MPa until the stage 2 cores. The 20.7 MPa in the sample reports is not used.'
 
 # ---- 9 loads on the building
 Say (P 'Each report gives the loaded case weight') 'Each report gives the case weight and the reactions at every support:'
@@ -181,6 +181,35 @@ $last = P 'Samaya coordinates the support and fixing locations'
 Say $last 'Samaya collects all tables in one schedule. The building engineer checks the slab separately; any strengthening is outside the showcase scope.'
 HLPart $last 'The building engineer checks the slab separately; any strengthening is outside the showcase scope.'
 
+# appended at the end of the document (Next() of the last paragraph is null)
+function Append([string]$t, $ref) { $d.Content.InsertParagraphAfter(); $n = $d.Paragraphs.Last; SetText $n $t; Fmt $n $ref; $n.Range.HighlightColorIndex = 0; return $n }
+# ---- Appendix A: code extracts, one page each (licensed SBC copies; for the review only)
+$caps = @(
+ 'SBC 301-AR-18, Section 2.3.2, p. 10: strength load combinations',
+ 'SBC 301-AR-18, Section 11.6, p. 41: seismic design category',
+ 'SBC 301-AR-18, Section 11.7, p. 42: Seismic Design Category A',
+ 'SBC 301-AR-18, Section 12.4, p. 48: seismic load effects and overstrength',
+ 'SBC 301-AR-18, Section 13.1.3, p. 64: component importance factor Ip',
+ 'SBC 301-AR-18, Section 13.3.1, p. 67: seismic design force Fp',
+ 'SBC 301-AR-18, Sections 13.3.1.4 and 13.3.1.5, p. 68: Fp directions and vertical force 0.2 SDS Wp',
+ 'SBC 306-CR-18, Section 8.3.2, p. 82: HSS under combined torsion, shear, flexure and axial force',
+ 'SBC 306-CR-18, Table 10-4, p. 116: minimum size of fillet welds',
+ 'SBC 306-CR-18, Table 10-5, p. 118: design strength of welded joints',
+ 'SBC 304-CR-18, Sections 17.1 and 17.2, p. 118: anchoring to concrete',
+ 'SBC 304-CR-18, Section 17.2.3.4, p. 119: anchors under earthquake load')
+if ($Snaps) {
+  $body = P 'Samaya collects all tables'; $hd = P '9  LOADS ON THE BUILDING'
+  $ha = Append 'APPENDIX A  CODE EXTRACTS' $hd; $ha.PageBreakBefore = -1
+  $ia = Append 'Pages from the codes this basis refers to, marked [A1] to [A12] in the text. The Arabic SBC 301-AR-18 refers to the English SBC 301-CR-18 for its equations and tables (Eq. 13.3-1, Tables 11.4-1, 11.6-1 and 13.5-1); those pages will be added when the CR edition is available.' $body
+  for ($k = 0; $k -lt $caps.Count; $k++) {
+    $img = Join-Path $Snaps ('{0:00}.png' -f ($k + 1))
+    $c = Append ('[A' + ($k + 1) + ']  ' + $caps[$k]) $body; $c.Range.Font.Bold = 1; $c.KeepWithNext = -1; if ($k -gt 0) { $c.PageBreakBefore = -1 }
+    $pp = Append '' $body; $pp.Alignment = 1
+    $pic = $d.InlineShapes.AddPicture($img, $false, $true, $pp.Range)
+    $pic.LockAspectRatio = -1; $q = [math]::Min(470 / $pic.Width, ($(if ($k -eq 0) { 540 } else { 600 })) / $pic.Height); $pic.Width = $pic.Width * $q
+    $pic.Line.Visible = -1; $pic.Line.ForeColor.RGB = 0xBBBBBB
+  }
+}
 # ---- layout: sections flow on, tables kept whole, every row line drawn
 foreach ($q in $d.Paragraphs) { if (-not $q.Range.Information(12) -and $q.Range.Text -match '^\d{1,2}  [A-Z]') { $q.PageBreakBefore = 0 } }
 $d.Content.Find.Execute('^m', $false,$false,$false,$false,$false,$true,0,$false,'',2) | Out-Null

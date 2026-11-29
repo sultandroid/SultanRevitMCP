@@ -86,3 +86,4 @@ reaction table, support statement, pedestal statement) and point to the section 
   the review PDF when docx_to_pdf.ps1 hung again. pdf_pages.ps1 -Pages through powershell -File reads "2,4,7"
   as one number; call it with -Command.
 - The user wants the basis short and plain, with every change from the review comments highlighted yellow (4 pages, no separate comment table). In a script, never name a variable like a parameter ($src is $Src: PowerShell names ignore case and the string type converts the COM object).
+- Code snapshots: SBC 301-AR-18 (in .claude uploads), SBC 306-CR and 304-CR (Aseer 04_Docs/.../02_SBC) render with tools/pdf_pages.ps1 and go in Appendix A, referenced [A1]..[A12]. The AR edition sends equations and tables to SBC 301-CR-18, which we do not have. SBC 301 11.7: SDC A needs only Section 1.5 and exempts nonstructural components, so showcase seismic checks are a project rule. Never commit the code images (licensed).
