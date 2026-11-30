@@ -214,13 +214,13 @@ if ($Snaps) {
     $pic.Line.Visible = -1; $pic.Line.ForeColor.RGB = 0xBBBBBB
   }
 }
-# ---- issuer: Samaya Factory (header logo and footer name); the first page keeps the project name only, no party logos
-$FL = 'C:\Users\user\samaya-doc-style-guide\assets\logos\samaya-factory-logo.png'
+# ---- issuer: Glasbau Hahn (header logo and footer name); the first page keeps the project name only, no party logos
+$FL = 'C:\Users\user\OneDrive - SAMAYA INVESTMENT\Samaya\Technical Office\Bim Unit\Aseer-Museum\24_Subcontractors\05_Showcases_Contractor\09_Submittals\Submittal 13 06-26-2026 2\Glasbau Hahn Logo.png'
 foreach ($s in $d.Sections) {
   $hd = $s.Headers.Item(1)
   if ($hd.Range.InlineShapes.Count -gt 0) { $old = $hd.Range.InlineShapes.Item(1); $h0 = $old.Height; $r = $old.Range; $old.Delete()
     $nl = $hd.Range.InlineShapes.AddPicture($FL, $false, $true, $r); $nl.LockAspectRatio = -1; $nl.Height = $h0 }
-  foreach ($ft in $s.Footers) { $ft.Range.Find.Execute('Samaya Investment Company', $false,$false,$false,$false,$false,$true,1,$false,'Samaya Factory',2) | Out-Null } }
+  foreach ($ft in $s.Footers) { $ft.Range.Find.Execute('Samaya Investment Company', $false,$false,$false,$false,$false,$true,1,$false,'Glasbau Hahn',2) | Out-Null } }
 # ---- layout: sections flow on, tables kept whole, every row line drawn
 foreach ($q in $d.Paragraphs) { if (-not $q.Range.Information(12) -and $q.Range.Text -match '^\d{1,2}  [A-Z]') { $q.PageBreakBefore = 0 } }
 $d.Content.Find.Execute('^m', $false,$false,$false,$false,$false,$true,0,$false,'',2) | Out-Null
@@ -235,7 +235,7 @@ foreach ($t in $d.Tables) {
   $after = $t.Range; $after.Collapse(0); $np = $after.Paragraphs.Item(1)
   if ($np.SpaceBefore -lt 6) { $np.SpaceBefore = 6 }
 }
-foreach ($kv in @(@('Author','Samaya Factory'), @('Title','Aseer showcases - structural design basis Rev 02'), @('Comments',''))) { try { $pr = $d.BuiltInDocumentProperties; $it = [System.__ComObject].InvokeMember('Item', [Reflection.BindingFlags]::GetProperty, $null, $pr, @($kv[0])); [System.__ComObject].InvokeMember('Value', [Reflection.BindingFlags]::SetProperty, $null, $it, @($kv[1])) } catch {} }
+foreach ($kv in @(@('Author','Glasbau Hahn'), @('Title','Aseer showcases - structural design basis Rev 02'), @('Comments',''))) { try { $pr = $d.BuiltInDocumentProperties; $it = [System.__ComObject].InvokeMember('Item', [Reflection.BindingFlags]::GetProperty, $null, $pr, @($kv[0])); [System.__ComObject].InvokeMember('Value', [Reflection.BindingFlags]::SetProperty, $null, $it, @($kv[1])) } catch {} }
 $d.Repaginate()
 $d.Save()
 } finally { $d.Close(0); $w.Quit() }
