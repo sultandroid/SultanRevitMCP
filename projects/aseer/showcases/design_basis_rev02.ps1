@@ -93,7 +93,7 @@ CopyTable $c1 @(
 Fill (FindTable 'TYPE') @(
  @('TYPE','SIZE (MM)','CATEGORY','MAIN CHECKS'),
  @('1. Long wall','8,390 x 1,071; 8,390 x 920; 7,780 x 920','!S, each bay','Bay loads, door rails, deck bearing'),
- @('2. G8 wall','2,600 x 1,000 x 2,450','!S','Panel and mount loads. Only if kept (CG asked for a solid wall)'),
+ @('2. G8 wall','2,600 x 1,000 x 2,450','!-','!Cancelled. Replaced by a display wall (decision closed). No calculation.'),
  @('3. G3 table','5,200 x 900 x 1,090','!S, each bay','Deck loads, hood lift. Basement 1 ribbed slab'),
  @('4-A. G12 large','1,400 x 800 x 2,000','!L','Off-centre loads, welds, hood lift'),
  @('4-B. G12 compact','800 x 800 x 2,000','!L','Stone case 12.04_SC_03, narrow base'),
@@ -107,8 +107,8 @@ Fill (FindTable 'TYPE') @(
 Say (P 'Use the higher of the stated target') '!Payload as one block at the worst deck position: centre, quarter points, edges. For each bay: all bays loaded, then one bay alone. Check the empty case too.'
 Say (P 'Check bearing area, height and eccentricity') '!A Small type that later gets more than 250 kg becomes Large. GBH to confirm one set of sections per category.'
 $srcP = P 'Sources: D16'
-Say $srcP 'Sources: GBH Submittals 16 and 18, GBH weights schedule, MoC object schedule Rev V3 (weights exclude mounts). The rock stone foundation is outside this basis.'
-HLPart $srcP 'The rock stone foundation is outside this basis.'
+Say $srcP 'Sources: GBH Submittals 16 and 18, GBH weights schedule, MoC object schedule Rev V3 (weights exclude mounts). The G8 display wall and the rock stone foundation are outside this basis.'
+HLPart $srcP 'The G8 display wall and the rock stone foundation are outside this basis.'
 
 # ---- 4 loads
 Say (P 'Use SI units and 9.80665') 'g = 9.80665 m/s2. Apply each load where it acts.'
