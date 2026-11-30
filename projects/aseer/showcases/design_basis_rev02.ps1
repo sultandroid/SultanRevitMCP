@@ -142,7 +142,7 @@ Fill (FindTable 'PARAMETER') @(
  @('SDS, SD1','0.084 g, 0.036 g'),
  @('Risk category','III (building only, Ie 1.25 not used for showcases)'),
  @('Seismic design category','A (SBC 301 11.6 and 11.7, A2, A3)'),
- @('!Importance factor Ip','!1.5 at the reviewer''s request (code allows 1.0, SBC 301 13.1.3, A5)'),
+ @('!Importance factor Ip','!1.5 (SBC 301 13.1.3, A5)'),
  @('ap, Rp, overstrength','1.0, 2.5, 2.5'),
  @('!Horizontal force Fp','!0.038 Wp at or below grade (code minimum), max 0.202 Wp (SBC 301 13.3.1, A6, A7)'),
  @('Vertical effect Ev','0.2 SDS D = 0.017 D, up and down (SBC 301 12.4 and 13.3.1.5, A4, A7)'))
