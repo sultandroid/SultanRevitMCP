@@ -87,3 +87,10 @@ reaction table, support statement, pedestal statement) and point to the section 
   as one number; call it with -Command.
 - The user wants the basis short and plain, with every change from the review comments highlighted yellow (4 pages, no separate comment table). In a script, never name a variable like a parameter ($src is $Src: PowerShell names ignore case and the string type converts the COM object).
 - Code snapshots: SBC 301-AR-18 (in .claude uploads), SBC 306-CR and 304-CR (Aseer 04_Docs/.../02_SBC) render with tools/pdf_pages.ps1 and go in Appendix A, referenced [A1]..[A12]. The AR edition sends equations and tables to SBC 301-CR-18, which we do not have. SBC 301 11.7: SDC A needs only Section 1.5 and exempts nonstructural components, so showcase seismic checks are a project rule. Never commit the code images (licensed).
+
+## Review of 12.04_SC_01 Rev 3 (Code C, 41 comments) -> Rev 04
+- Put the payload on the rims too (front rim and end rim mid-spans), not only on the deck: with 500 kg on the rim the SHS 40x40x2 rim and its joints failed (1.10 member, 1.56 joint K3). Rev 04: SHS 40x40x3 throughout (same outside size), all OK.
+- Check the deck plate deflection, not only its strength: the 4 mm plate deflected 4.77 mm one-way (1.62 mm two-way) against L/480 = 0.70 mm. 6 mm plate, four edges: 0.48 mm.
+- Check welded HSS joints to AISC K2/K3 (beta = 1.0: branch local yielding, sidewall yielding, K3-13), not just the fillet weld.
+- Report absolute and rim-relative-to-posts displacements, Rayleigh frequency per configuration (empty, loaded, hood raised -> unit stiffness), B2, posts at K = 2, 0.93 t sensitivity, Robot box I scaling, full combination list, reaction envelope with concurrent values.
+- Never give a Robot load case a number already used by a combination (20-23 collided with SLS combos 20-24 and silently mixed results).

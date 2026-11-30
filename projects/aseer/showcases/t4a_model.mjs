@@ -16,7 +16,9 @@ const fy = [0.080 - t / 2, 0.680 - t / 2];   // (outer 80 / 680)
 const nodes = []; const key = {}; let nid = 0;
 const node = (x, y, z, sup = false) => { const k = [x, y, z].map(v => v.toFixed(4)).join(','); if (key[k]) return key[k]; nodes.push({ id: ++nid, x: +x.toFixed(4), y: +y.toFixed(4), z: +z.toFixed(4), ...(sup ? { sup: true } : {}) }); return key[k] = nid; };
 const bars = []; let bid = 0;
-const bar = (a, b, grp) => bars.push({ id: ++bid, n1: a, n2: b, grp, sec: 'SHS 40x40x2' });
+// Rev 04: SHS 40x40x3 throughout (same outside size as the GBH 40x40x2; the 2 mm wall failed with the payload on the rim, review comments 1, 9, 11, 12)
+const SEC = 'SHS 40x40x3', SEC_KGM = 3.30;
+const bar = (a, b, grp) => bars.push({ id: ++bid, n1: a, n2: b, grp, sec: SEC });
 const chain = (pts, grp) => { for (let i = 0; i < pts.length - 1; i++) bar(pts[i], pts[i + 1], grp); };
 // top (deck) frame: perimeter with nodes at quarter points, cross members at the quarter points, longitudinal at mid-depth
 const ym = Ly / 2;
@@ -44,14 +46,15 @@ const sum = a => a.reduce((s, b) => s + b.len, 0);
 const by = f => bars.filter(f);
 const isZ = (b, z) => Math.abs(N[b.n1].z - z) < 1e-6 && Math.abs(N[b.n2].z - z) < 1e-6;
 const topPer = by(b => b.grp === 'top perimeter'), deckAll = by(b => isZ(b, zt)), botPer = by(b => b.grp === 'bottom' && (Math.abs(N[b.n1].y - N[b.n2].y) < 1e-9 ? (N[b.n1].y === 0 || N[b.n1].y === +Ly.toFixed(4)) : (N[b.n1].x === 0 || N[b.n1].x === +Lx.toFixed(4))));
-const tubeLen = sum(bars), tubeKgEN = tubeLen * 2.31;
+const tubeLen = sum(bars), tubeKgEN = tubeLen * SEC_KGM, tubeKg2 = tubeLen * 2.31;   // tubeKg2: the GBH 2 mm tubes inside its frame mass
 // ---- itemised permanent loads (kg)
 const glassArea = 1.392 * 0.792 + 2 * 1.392 * 0.9935 + 2 * 0.769 * 0.9935;             // hood top + long sides + short sides (A-1809 sheet 2)
 const glassKgM2 = 2 * 5 * 2500 / 1000 + 1.52 * 1070 / 1000;                             // 11.52 = 2 x 5 mm glass + 1.52 mm PVB
 const items = {
   frameGBH: 170.3,                       // GBH Inventor model mass of the welded frame (incl. top plate and plates), 12.04_SC_03 Rev 0
-  tubesModelled: +tubeKgEN.toFixed(1),   // SHS 40x40x2 modelled bars at 2.31 kg/m (Robot self weight, case G1)
-  topPlate: +(1.224 * 0.624 * 0.004 * 7850).toFixed(1), // 4 mm, 1224 x 624 (GBH support plan)
+  tubesModelled: +tubeKgEN.toFixed(1),   // SHS 40x40x3 modelled bars at 3.30 kg/m (Robot self weight, case G1)
+  // Rev 04: 6 mm deck plate (the GBH 4 mm plate failed L/480 under the 500 kg payload, review comment 14), 1224 x 624
+  topPlate: +(1.224 * 0.624 * 0.006 * 7850).toFixed(1),
   corianDeck: +(1.400 * 0.800 * 0.012 * 1750).toFixed(1),
   corianSides: +((1.400 * 0.995 + 2 * 0.800 * 0.995) * 0.006 * 1750).toFixed(1),      // back + two ends, 6 mm (A-1809 detail)
   revisionDoor: +(1.400 * 0.995 * (0.0015 * 7850 + 0.006 * 1750)).toFixed(1),          // front: 1.5 mm powder-coated steel + 6 mm Corian
@@ -61,7 +64,10 @@ const items = {
   actuators: 14,                         // 4 Tandem linear units on the end frames
   silicaLockLights: 14,                  // silica box and tray, Abloy lock and T-handle, 2 precision spots (deck)
 };
-items.unmodelledSteel = +(items.frameGBH - items.tubesModelled - items.topPlate).toFixed(1);
+// the GBH frame mass includes its 4 mm plate: the rest of the frame is that mass less the tubes and the 4 mm plate
+const plate4 = 1.224 * 0.624 * 0.004 * 7850;
+items.unmodelledSteel = +(items.frameGBH - tubeKg2 - plate4).toFixed(1);
+const deckPlateT = 6;
 items.hoodRing = +(1700 / g - items.hoodGlass).toFixed(1);
 const hood = items.hoodGlass + items.hoodRing;
 const payloadKg = 500;                   // basis Rev 02 Section 3: Type 4 is load category L, 500 kg (OB237 413.5 kg in 12.04_SC_03; OB238 180 kg here)
@@ -91,6 +97,9 @@ const cNode = nodeAt(Lx / 2, ym, zt), qNode = nodeAt(Lx / 4, ym, zt);
 const nodal = {
   Q1: [[cNode, 0, 0, -kN(payloadKg)]],                    // 500 kg at the deck centre
   Q2: [[qNode, 0, 0, -kN(payloadKg)]],                    // 500 kg at mid-span of the quarter cross member (most flexible point)
+  // Rev 04 (review comment 9): eccentric payload positions on the rim
+  Q3: [[nodeAt(Lx / 4, 0, zt), 0, 0, -kN(payloadKg)]],    // 500 kg at mid-span of the long-side rim, between posts (front edge)
+  Q4: [[nodeAt(0, ym, zt), 0, 0, -kN(payloadKg)]],        // 500 kg at mid-span of the end rim member
   M: [[cNode, 0, 0, -1500]],
   G3o: actNodes.map(n => [n, 0, 0, -kN(hood) / 4]),       // hood raised: its weight on the 4 actuator brackets
 };
@@ -120,9 +129,14 @@ loads.EX = sx.bl; loads.EY = sy.bl; nodal.EX = sx.nl; nodal.EY = sy.nl;
 const travel = 1.005, hoodPush = 500, armHo = 0.070 + travel;   // hood seat 70 mm above the rim tube centreline, plus the travel
 nodal.HoX = actNodes.map(n => [n, hoodPush / 4, 0, 0, 0, hoodPush / 4 * armHo, 0]);
 nodal.HoY = actNodes.map(n => [n, 0, hoodPush / 4, 0, -hoodPush / 4 * armHo, 0, 0]);
+// Rev 04 (review comment 25): 1 g sideways on the permanent masses (hood closed) and on the payload, for the first frequency of
+// the empty and the loaded case (f = 1 / 2pi x sqrt(g / sway)); these cases enter no combination
+const lat1g = dir => { const bl = []; for (const k of ['G1b', 'G2', 'G3', 'G4']) for (const r of loads[k]) bl.push([r[0], dir === 'X' ? -r[3] : 0, dir === 'Y' ? -r[3] : 0, 0]); return bl; };
+loads.RX = lat1g('X'); loads.RY = lat1g('Y');
+nodal.RQX = [[cNode, kN(payloadKg), 0, 0]]; nodal.RQY = [[cNode, 0, kN(payloadKg), 0]];
 const cases = [
-  { no: 1, key: 'G1', name: 'G1 Modelled SHS 40x40x2 frame, self weight', nature: 'perm', dead: [0, 0, -1] },
-  { no: 2, key: 'G1b', name: 'G1b Rest of the GBH frame: top plate 4 mm, flats, angles, 35x35 and 50x30 tubes, plates', nature: 'perm' },
+  { no: 1, key: 'G1', name: `G1 Modelled ${SEC} frame, self weight`, nature: 'perm', dead: [0, 0, -1] },
+  { no: 2, key: 'G1b', name: `G1b Rest of the GBH frame: deck plate ${deckPlateT} mm, flats, angles, 35x35 and 50x30 tubes, plates`, nature: 'perm' },
   { no: 3, key: 'G2', name: 'G2 Corian deck 12 mm, Corian sides 6 mm, front revision door', nature: 'perm' },
   { no: 4, key: 'G3', name: 'G3 Glass hood closed on the deck rim, with eccentricity torque', nature: 'perm' },
   { no: 5, key: 'G4', name: 'G4 Equipment: motor and pump, electrics, 4 linear units, silica box, lock, spots', nature: 'perm' },
@@ -138,6 +152,12 @@ const cases = [
   { no: 15, key: 'G3o', name: 'G3 open: hood raised on the 4 linear units (replaces G3)', nature: 'live' },
   { no: 16, key: 'HoX', name: `Ho Push ${hoodPush / 1000} kN X on the raised hood bottom edge (${Math.round(armHo * 1000)} above the brackets)`, nature: 'live' },
   { no: 17, key: 'HoY', name: `Ho Push ${hoodPush / 1000} kN Y on the raised hood bottom edge (${Math.round(armHo * 1000)} above the brackets)`, nature: 'live' },
+  { no: 18, key: 'Q3', name: 'Q3 Payload 500 kg at mid-span of the long-side rim (front edge)', nature: 'live' },
+  { no: 19, key: 'Q4', name: 'Q4 Payload 500 kg at mid-span of the end rim member', nature: 'live' },
+  { no: 80, key: 'RX', name: 'R 1 g sideways X on the permanent masses (frequency only)', nature: 'live', dead: [1, 0, 0] },
+  { no: 81, key: 'RY', name: 'R 1 g sideways Y on the permanent masses (frequency only)', nature: 'live', dead: [0, 1, 0] },
+  { no: 82, key: 'RQX', name: 'R 1 g sideways X on the payload at the deck centre (frequency only)', nature: 'live' },
+  { no: 83, key: 'RQY', name: 'R 1 g sideways Y on the payload at the deck centre (frequency only)', nature: 'live' },
 ];
 const D = f => [[1, f], [2, f], [3, f], [4, f], [5, f]];
 const Do = f => [[1, f], [2, f], [3, f], [5, f], [15, f]];
@@ -178,17 +198,30 @@ const combos = [
   { no: 66, name: '0.9D (hood raised) + 1.6Ho+Y (uplift)', type: 'ULS', f: [...Do(0.9), [17, 1.6]] },
   { no: 67, name: '0.9D (hood raised) + 1.6Ho-Y (uplift)', type: 'ULS', f: [...Do(0.9), [17, -1.6]] },
   { no: 68, name: 'SLS D (hood raised) + Ho+Y', type: 'SLS', f: [...Do(1), [17, 1]] },
+  // Rev 04 (review comment 9): eccentric payload positions Q3 (front rim) and Q4 (end rim)
+  { no: 70, name: '1.2D + 1.6Q3', type: 'ULS', f: [...D(1.2), [18, 1.6]] },
+  { no: 71, name: '1.2D + 1.6Q3 + 1.6L+Y', type: 'ULS', f: [...D(1.2), [18, 1.6], [10, 1.6]] },
+  { no: 72, name: '1.2D + 1.6Q3 + 1.6L-Y', type: 'ULS', f: [...D(1.2), [18, 1.6], [11, 1.6]] },
+  { no: 73, name: '1.2D + 1.6Q4', type: 'ULS', f: [...D(1.2), [19, 1.6]] },
+  { no: 74, name: '1.2D + 1.6Q4 + 1.6L+X', type: 'ULS', f: [...D(1.2), [19, 1.6], [8, 1.6]] },
+  { no: 75, name: '1.2D + 1.6Q4 + 1.6L-X', type: 'ULS', f: [...D(1.2), [19, 1.6], [9, 1.6]] },
+  { no: 76, name: '1.217D + Q3 + EY', type: 'ULS', f: [...D(1.2 + ev), [18, 1], [14, 1]] },
+  { no: 77, name: '1.217D + Q3 - EY', type: 'ULS', f: [...D(1.2 + ev), [18, 1], [14, -1]] },
+  { no: 78, name: 'SLS D + Q3', type: 'SLS', f: [...D(1), [18, 1]] },
+  { no: 79, name: 'SLS D + Q4', type: 'SLS', f: [...D(1), [19, 1]] },
 ];
 const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, fu: 3.6e8, rho: 7850 }, nodes, bars, supports: nodes.filter(n => n.sup).map(n => n.id), loads, moments, nodal, cases, combos,
-  meta: { job: '12.04_SC_01', section: 'SHS 40x40x2', items, hood, payloadKg, eX, eY, wHood, FvX, FvY, hArm, kh, ev, omega, Lx, Ly, zb, zm, zt, fx, fy, yAct,
+  meta: { job: '12.04_SC_01', section: SEC, items, hood, payloadKg, eX, eY, wHood, FvX, FvY, hArm, kh, ev, omega, Lx, Ly, zb, zm, zt, fx, fy, yAct,
     visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 500, default: 480 },
     // basis Rev 02 Section 8: f'c 25 MPa (equivalent strength of the ACES cores). GBH (M. Allitou, 11.11.2026): 4 x M10 Hilti
     // injected (chemical) anchors per case, one per foot; rod taken as grade 5.8 (As 58 mm2, futa 500 MPa), hef 60 mm, cracked concrete
     anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0, As: 58, futa: 500, product: 'Hilti injected anchor, M10 rod 5.8' },
     hoodOpen: { travel, push: hoodPush, arm: +armHo.toFixed(3), cases: { X: 16, Y: 17 }, combos: [60, 61, 62, 63, 64, 65, 66, 67] },
+    deckPlate: { t: deckPlateT, bayX: +(Lx / 4 * 1000).toFixed(0), bayY: +(ym * 1000).toFixed(0), base: 400 },
+    rayleigh: { D: { X: 80, Y: 81 }, Q: { X: 82, Y: 83 } }, payloadCases: { Q1: 6, Q2: 7, Q3: 18, Q4: 19 },
     anchored: true, tubeLen: +tubeLen.toFixed(3), cNode, qNode, actNodes } };
 fs.writeFileSync(process.argv[2], JSON.stringify(model, null, 1));
 console.log(`nodes ${nodes.length}, bars ${bars.length}, supports ${model.supports.join(',')}; tubes ${tubeLen.toFixed(2)} m = ${tubeKgEN.toFixed(1)} kg`);
 console.log('items', JSON.stringify(items), 'hood', hood.toFixed(1));
-const Dkg = items.frameGBH + items.corianDeck + items.corianSides + items.revisionDoor + hood + items.motorPump + items.electrical + items.actuators + items.silicaLockLights;
+const Dkg = items.unmodelledSteel + items.tubesModelled + items.topPlate + items.corianDeck + items.corianSides + items.revisionDoor + hood + items.motorPump + items.electrical + items.actuators + items.silicaLockLights;
 console.log(`D = ${Dkg.toFixed(1)} kg = ${(kN(Dkg) / 1000).toFixed(3)} kN; e ${(eX * 1000).toFixed(1)} / ${(eY * 1000).toFixed(1)} mm; hood ${(wHood / 1000).toFixed(3)} kN/m; visitor X ${FvX.toFixed(0)} Y ${FvY.toFixed(0)} N; hArm ${hArm.toFixed(3)}`);
