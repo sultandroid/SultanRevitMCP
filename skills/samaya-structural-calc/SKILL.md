@@ -19,8 +19,9 @@ Before selecting a member, support frame or anchor arrangement, read [preliminar
 2. Member checks to the code the user names. Saudi jobs: SBC 301 loads, SBC 306 steel (LRFD), SBC 304 anchors, in the
    editions the contract's SBC adopts (SBC 2018: AISC 360-10, ACI 318-14), never a later edition swapped in.
    Compression members: use the real braced length (between posts, between screws), not the analysis bar length.
-   Showcases, glass cases and furniture frames: run [reviewer checklist](references/reviewer-checklist-showcases.md)
-   (torsion, glass eccentricity, itemised loads, support model, seismic Ip vs Ie, no concrete strength without cores).
+   Showcases and glass display cases: use the separate skill [samaya-showcase-calc](../samaya-showcase-calc/SKILL.md)
+   (its [reviewer checklist](../samaya-showcase-calc/references/reviewer-checklist.md): torsion, glass eccentricity,
+   itemised loads, rim payloads, joints K2/K3, support model, seismic Ip, concrete from cores).
    The executive summary is generated from the check tables: a ratio above 1.00 is FAILS, never PASS.
    Showcase frames: model JSON (pattern `projects/aseer/showcases/sc01_model.mjs`: itemised loads, glass torque, visitor
    force + couple, Eh/Ev) -> `tools/robot/robot_showcase.ps1` (refuses to run over a model open in Robot) ->
