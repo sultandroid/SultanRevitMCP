@@ -78,7 +78,8 @@ const open = [
   ["Linear lifting units: product data at full travel, stiffness, safety functions (comments 31, 33, 35)", `Each unit to carry, at full travel (ULS): ${f2(2.4 * hoW)} kN vertical, ${f2(1.6 * 2 * hoV)} kN shear, ${f2(brkt)} kN m bending; lateral stiffness at least ${f1(kUnit)} N/mm (Table 4.8).`, "GBH"],
   ["Lifting unit brackets, bolts, welds (comment 34)", `Detail with the bracket across the full 40 mm tube face; demand ${f2(brkt)} kN m against ${f2(JC.McIp)} kN m (Table 4.5).`, "GBH"],
   ["Levelling feet: certified data for the whole foot (comment 16)", `Axial ${f2(lev.demand)} kN ULS at maximum adjustment, with thread engagement and eccentricity.`, "GBH"],
-  ["Floor fixings to Table 4.7 (comments 17, 18)", "Show the Hilti HIT-HY 200-A V3 / HAS-U M10 specification of Table 4.7 on the drawings; submit the ETA-18/0972 copy and the installer's Hilti training record.", "GBH"],
+  ["Floor fixings to Table 4.7 (comments 17, 18)", "Show the Hilti HIT-HY 200-A V3 / HAS-U M10 specification of Table 4.7 on the drawings; submit the ETA-19/0601 copy and the installer's Hilti training record.", "GBH"],
+  ["Rod grade and embedment against ETA-19/0601", `Match the rod grade (5.8) and hef ${A.hef} mm with the HAS-U tables of ETA-19/0601 before they go on the drawings.`, "Samaya (A. Gad)"],
   ["Omitted frame parts: 35x35 and 50x30 tubes, flats, angles, plates (comment 4)", "Local checks with their details for their own tributary loads (Section 3.1).", "GBH"],
   ["Weld procedure (WPS / PQR) for 3 mm fillets on 3 mm tubes (comment 12)", "Qualified procedure to ISO 15614-1 or AWS D1.1.", "GBH"],
   ["Equipment weights and positions (comment 10)", `Catalogue values, ${f0(it.motorPump + it.electrical + it.actuators + it.silicaLockLights)} kg (Table 2.4). Replace with weighed values.`, "GBH"],
@@ -207,7 +208,7 @@ IMG("04_visitor.png", "Figure 3.4  Visitor push and its path to the frame", 120)
 T(["Case", "Applied FZ (kN)", "Reactions FZ (kN)", "Applied FX / FY (kN)", "Reactions FX / FY (kN)"], C.equilibrium.filter(e => e.case < 80).map(e => [`${e.case} ${e.name.split(":")[0].slice(0, 30)}`, f2(e.appliedFZ), f2(e.reactFZ), `${f2(e.appliedFX)} / ${f2(e.appliedFY)}`, `${f2(e.reactFX)} / ${f2(e.reactFY)}`]), [55, 25, 25, 30, 30], "Table 3.1  Equilibrium: applied loads against the sum of Robot's reactions", 7.5);
 IMG("06_deformed.png", "Figure 3.5  Deformed shape under D + Q2 (service)");
 H2("3.2  Location on the building grids");
-P(`From the layout ${LOC.source} (DWG): ${locTxt}, between grids ${G.x[0].name} and ${G.x[1].name} and between grids ${G.y[0].name} and ${G.y[1].name}, ${LOC.level}. The long side (1400 mm) runs parallel to the number grids. The four fixings are measured from the same two grids, so the building structural engineer can place each one on the slab drawings.`);
+P(`Basis Section 2 item 8. From the layout ${LOC.source} (DWG): ${locTxt}, between grids ${G.x[0].name} and ${G.x[1].name} and between grids ${G.y[0].name} and ${G.y[1].name}, ${LOC.level}. The long side (1400 mm) runs parallel to the number grids. The four fixings are measured from the same two grids, so the building structural engineer can place each one on the slab drawings.`);
 IMG("08_keyplan.png", `Figure 3.6  Key plan: 12.04_SC_01 on grids ${G.x[0].name}-${G.x[1].name} / ${G.y[0].name}-${G.y[1].name} (red dots: floor fixings)`, 150);
 T(["Point", `From grid ${G.x[0].name} (mm)`, `From grid ${G.y[0].name} (mm)`, "Load (Appendix D)"], [
   ["Case centre", KP.centre.fromGx.toLocaleString("en"), KP.centre.fromGy.toLocaleString("en"), `${f2(loaded)} kN loaded case`],
@@ -241,17 +242,17 @@ T(["Location (comment 15)", "Demand (ULS)", "Capacity", "Ratio", "Result"], [
   ["Fixing bracket to the anchor", `${f2(Vmax)} kN shear, ${f2(Tmax)} kN tension`, "6 mm plate, M10 hole: bearing 38.9 kN (Table 4.7)", f2(Vmax / 38.9), ok(Vmax / 38.9)],
 ], [62, 30, 42, 15, 16], "Table 4.5  Local load transfer", 7.5);
 H2("4.5  Floor fixings");
-P(`Each foot has one Hilti HIT-HY 200-A V3 injected anchor with an HAS-U M${A.d} rod (the system GBH proposed, email 11.11.2026; ETA-18/0972). Its size and embedment are set by this calculation and are binding on the drawings and on site (Table 4.7): grade 5.8 rod, hef = ${A.hef} mm, cracked concrete, f'c = ${A.fc} MPa from the slab core tests (basis Section 8). Seismic shares are multiplied by the overstrength 2.5 (basis Section 5); the extra earthquake rules of 17.2.3 apply from SDC C and do not apply here (basis [A11]). Steel: phi Nsa = 0.75 x ${A.As} x ${A.futa} = ${f2(0.75 * A.As * A.futa / 1000)} kN (17.4.1); phi Vsa = 0.65 x 0.6 x ${A.As} x ${A.futa} = ${f2(0.39 * A.As * A.futa / 1000)} kN (17.5.1). Breakout: Nb = kc sqrt(f'c) hef^1.5 = ${A.kc} x ${Math.sqrt(A.fc)} x ${A.hef}^1.5 = ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (17.4.2.2), phi ${A.phiN}. Pry-out: Vcp = ${A.kcp} Ncb (17.5.3), phi ${A.phiV}. Bond: the cracked bond stress needed is tau = T / (phi pi d hef) (17.4.5). Interaction (T/phi N + V/phi V) / 1.2 (17.6.3).`);
+P(`Each foot has one Hilti HIT-HY 200-A V3 injected anchor with an HAS-U M${A.d} rod (the system GBH proposed, email 11.11.2026; ETA-19/0601). Its size and embedment are set by this calculation and are binding on the drawings and on site (Table 4.7): grade 5.8 rod, hef = ${A.hef} mm, cracked concrete, f'c = ${A.fc} MPa from the slab core tests (basis Section 8). Seismic shares are multiplied by the overstrength 2.5 (basis Section 5); the extra earthquake rules of 17.2.3 apply from SDC C and do not apply here (basis [A11]). Steel: phi Nsa = 0.75 x ${A.As} x ${A.futa} = ${f2(0.75 * A.As * A.futa / 1000)} kN (17.4.1); phi Vsa = 0.65 x 0.6 x ${A.As} x ${A.futa} = ${f2(0.39 * A.As * A.futa / 1000)} kN (17.5.1). Breakout: Nb = kc sqrt(f'c) hef^1.5 = ${A.kc} x ${Math.sqrt(A.fc)} x ${A.hef}^1.5 = ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (17.4.2.2), phi ${A.phiN}. Pry-out: Vcp = ${A.kcp} Ncb (17.5.3), phi ${A.phiV}. Bond: the cracked bond stress needed is tau = T / (phi pi d hef) (17.4.5). Interaction (T/phi N + V/phi V) / 1.2 (17.6.3).`);
 T(["Foot", "T (kN)", "phi Nsa / phi Ncb", "V (kN)", "phi Vsa / phi Vcp", "Bond needed (MPa)", "T ratio", "V ratio", "T + V", "Result"], anc.map(x => [x.support, f2(x.tension), `${f2(x.phiNsa)} / ${f2(x.phiNcb)}`, f2(x.shear), `${f2(x.phiVsa)} / ${f2(x.phiVcp)}`, f2(x.tauReq), f2(x.rT), f2(x.rV), f2(x.rTV), ok(Math.max(x.rT, x.rV, x.rTV))]), [10, 13, 24, 13, 24, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings, Hilti M10 injected: ULS demand against steel and concrete capacity (kN)", 7.5);
 T(["Item (comments 17, 18, 20)", "Required (show on the GBH drawings; check on site)", "Basis"], [
-  ["Anchor system", "Hilti HIT-HY 200-A V3 injection mortar, HAS-U threaded rod", "GBH proposal; ETA-18/0972"],
+  ["Anchor system", "Hilti HIT-HY 200-A V3 injection mortar, HAS-U threaded rod", "GBH proposal; ETA-19/0601"],
   ["Rod", `M${A.d}, grade 5.8 or stronger, with washer and nut; one per foot, 4 per case`, `Table 4.6: steel ratio ${f2(Math.max(...anc.map(x => x.tension / x.phiNsa)))}`],
   ["Embedment hef", `${A.hef} mm minimum into structural concrete, measured below screed and floor finish; drill depth = finish + ${A.hef} mm`, "Breakout, bond (Table 4.6)"],
   ["Edge distance", `${1.5 * A.hef} mm minimum (1.5 hef) from any slab edge, joint, trench or opening`, "No edge reduction (17.4.2.4)"],
   ["Spacing", `${f0((m.fx[1] - m.fx[0]) * 1000)} x ${f0((m.fy[1] - m.fy[0]) * 1000)} mm (feet); at least ${3 * A.hef} mm (3 hef) between any two anchors`, "No group overlap"],
   ["Concrete", `At least ${2 * A.hef} mm structural concrete; cores: 110 mm top layer over at least 105 mm slab on grade (10 mm bar): 215 mm or more`, "f'c 25 MPa (ACES cores)"],
   ["Positions", "Set out from grids 3 and د as Table 3.2; scan for reinforcement before drilling and shift no more than 10 mm", "Section 3.2"],
-  ["Drilling, cleaning, curing, torque", "Hammer drilling, hole cleaning, injection, curing time and installation torque to the Hilti instructions (MPII) for HAS-U M10; installer trained by Hilti", "ETA-18/0972"],
+  ["Drilling, cleaning, curing, torque", "Hammer drilling, hole cleaning, injection, curing time and installation torque to the Hilti instructions (MPII) for HAS-U M10; installer trained by Hilti", "ETA-19/0601"],
   ["Fixing bracket", "6 mm S235 plate, M10 standard hole (12 mm), at least 18 mm from the hole to any plate edge, 3 mm fillet weld all round to the foot", `Bearing 0.75 x 2.4 x 10 x 6 x 360 = 38.9 kN against ${f2(Vmax)} kN`],
   ["Bearing under the foot pad", `${f2(lev.demand)} kN on 100 x 100 mm = ${f1(lev.demand * 1000 / 10000)} MPa against 0.65 x 0.85 x 25 = 13.8 MPa`, "OK"],
 ], [32, 88, 45], "Table 4.7  Floor fixing specification, set by this calculation (binding on drawings and installation)", 7.5);
@@ -334,7 +335,7 @@ const R4 = [
   ["14", "Deck plate deflection", `${tp} mm plate: ${f2(dQ)} mm against ${f2(dLim)} mm (Table 4.4)`],
   ["15", "Local load transfer", "Table 4.5"],
   ["16", "Levelling feet data", "Rod checked (Section 4.4); certified foot data by GBH (Table 1.2)"],
-  ["17", "Hilti system", "Hilti HIT-HY 200-A V3 with HAS-U M10 5.8, hef 60 mm, set by this calculation (Table 4.7); ETA-18/0972"],
+  ["17", "Hilti system", "Hilti HIT-HY 200-A V3 with HAS-U M10 5.8, hef 60 mm, set by this calculation (Table 4.7); ETA-19/0601"],
   ["18", "Complete anchorage check", "Steel, breakout, bond, pry-out, interaction (Table 4.6); edge, spacing, thickness, installation (Table 4.7)"],
   ["19", "Anchorage load path", "Section 3.3"],
   ["20", "Existing slab", "Table 4.7 (cores, thickness, bearing); edge distance set out on site"],
