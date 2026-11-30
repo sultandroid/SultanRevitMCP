@@ -200,7 +200,7 @@ $caps = @(
 if ($Snaps) {
   $body = P 'Samaya collects all tables'; $hd = P '9  LOADS ON THE BUILDING'
   $ha = Append 'APPENDIX A  CODE EXTRACTS' $hd; $ha.PageBreakBefore = -1
-  $ia = Append 'Pages from the codes this basis refers to, marked [A1] to [A12] in the text. The Arabic SBC 301-AR-18 refers to the English SBC 301-CR-18 for its equations and tables (Eq. 13.3-1, Tables 11.4-1, 11.6-1 and 13.5-1); those pages will be added when the CR edition is available.' $body
+  $ia = Append 'Pages from the codes this basis refers to, marked [A1] to [A12] in the text; the clauses used are boxed in yellow. The Arabic SBC 301-AR-18 refers to the English SBC 301-CR-18 for its equations and tables (Eq. 13.3-1, Tables 11.4-1, 11.6-1 and 13.5-1); those pages will be added when the CR edition is available.' $body
   for ($k = 0; $k -lt $caps.Count; $k++) {
     $img = Join-Path $Snaps ('{0:00}.png' -f ($k + 1))
     $c = Append ('[A' + ($k + 1) + ']  ' + $caps[$k]) $body; $c.Range.Font.Bold = 1; $c.KeepWithNext = -1; if ($k -gt 0) { $c.PageBreakBefore = -1 }
