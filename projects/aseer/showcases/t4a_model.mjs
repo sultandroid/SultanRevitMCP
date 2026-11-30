@@ -185,7 +185,7 @@ const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, 
     // basis Rev 02 Section 8: f'c 25 MPa (equivalent strength of the ACES cores). GBH (M. Allitou, 11.11.2026): 4 x M10 Hilti
     // injected (chemical) anchors per case, one per foot; rod taken as grade 5.8 (As 58 mm2, futa 500 MPa), hef 60 mm, cracked concrete
     anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0, As: 58, futa: 500, product: 'Hilti injected anchor, M10 rod 5.8' },
-    hoodOpen: { travel, push: hoodPush, arm: +armHo.toFixed(3), cases: { X: 16, Y: 17 } },
+    hoodOpen: { travel, push: hoodPush, arm: +armHo.toFixed(3), cases: { X: 16, Y: 17 }, combos: [60, 61, 62, 63, 64, 65, 66, 67] },
     anchored: true, tubeLen: +tubeLen.toFixed(3), cNode, qNode, actNodes } };
 fs.writeFileSync(process.argv[2], JSON.stringify(model, null, 1));
 console.log(`nodes ${nodes.length}, bars ${bars.length}, supports ${model.supports.join(',')}; tubes ${tubeLen.toFixed(2)} m = ${tubeKgEN.toFixed(1)} kg`);

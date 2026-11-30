@@ -40,11 +40,12 @@ const h = S.B - 3 * S.t, Aw = 2 * h * S.t, Vn = 0.6 * Fy * Aw; // G5, Cv = 1 (h/
 const Tn = 0.6 * Fy * S.C;                               // H3.1, h/t <= 2.45 sqrt(E/Fy)
 const Pn_c = L => { const KL = L * 1000, Fe = Math.PI ** 2 * E / (KL / S.r) ** 2; const Fcr = Fy / Fe <= 2.25 ? 0.658 ** (Fy / Fe) * Fy : 0.877 * Fe; return Fcr * S.A; };
 const bars = {}; for (const r of R.bars) { const [id, cn, x, FX, FY, FZ, MX, MY, MZ] = r; ((bars[id] ||= {})[cn] ||= []).push({ x, FX, FY, FZ, MX, MY, MZ }); }
-const members = [];
-for (const b of M.bars) {
+// worst member point per bar over a given set of combinations; a combination with no result for a bar is reported as missing
+const missing = [];
+const memberWorst = combos => M.bars.map(b => {
   const L = Math.hypot(N[b.n2].x - N[b.n1].x, N[b.n2].y - N[b.n1].y, N[b.n2].z - N[b.n1].z);
   let worst = null;
-  for (const cn of uls) for (const p of bars[b.id][cn]) {
+  for (const cn of combos) { const pts = bars[b.id]?.[cn]; if (!pts || !pts.length) { missing.push({ bar: b.id, combo: cn }); continue; } for (const p of pts) {
     const P = p.FX; // Robot: + = compression
     const Pc = P >= 0 ? phi * Pn_c(L) : phi * Pn_t;
     const pr = Math.abs(P) * 1 / Pc;
@@ -55,10 +56,17 @@ for (const b of M.bars) {
     const h36 = (pr + mr) + (vr + tr) ** 2;               // H3-6, used for every point (conservative)
     const ratio = Math.max(h11, h36, vr + tr);
     if (!worst || ratio > worst.ratio) worst = { bar: b.id, grp: b.grp, L: +L.toFixed(3), combo: cn, comboName: cases[cn].name, x: p.x, P: +(P / 1000).toFixed(3), My: +(p.MY / 1000).toFixed(4), Mz: +(p.MZ / 1000).toFixed(4), V: +(Math.max(Math.abs(p.FY), Math.abs(p.FZ)) / 1000).toFixed(3), T: +(p.MX / 1000).toFixed(5), h11: +h11.toFixed(3), h36: +h36.toFixed(3), tr: +tr.toFixed(3), ratio: +ratio.toFixed(3) };
-  }
-  members.push(worst);
-}
-members.sort((a, b) => b.ratio - a.ratio);
+  } }
+  return worst;
+});
+const members = memberWorst(uls).filter(Boolean).sort((a, b) => b.ratio - a.ratio);
+if (missing.length) console.log('WARNING missing bar results', missing.length, JSON.stringify(missing.slice(0, 5)));
+// a named group of combinations checked on its own (e.g. the hood raised): the maximum over THOSE combinations for every bar,
+// and "complete" only if every bar has results for every combination of the group. The report shows NOT VERIFIED otherwise.
+const groupCheck = combos => { const m0 = missing.length; const w = memberWorst(combos); const miss = missing.splice(m0);
+  const got = w.filter(Boolean).sort((a, b) => b.ratio - a.ratio);
+  return { combos, complete: miss.length === 0 && got.length === M.bars.length && combos.length > 0, missing: miss.length, max: got[0] || null, top: got.slice(0, 5) }; };
+const hoodRaised = meta.hoodOpen?.combos ? groupCheck(meta.hoodOpen.combos) : null;
 // ---- member-end fillet welds, 3 mm all round (box weld group 40 x 40), elastic line method
 const a = 3, throat = 0.707 * a; // 3 mm = AISC 360-10 Table J2.4 minimum for parts up to 6 mm
 const Lw = 4 * S.B, Sw = S.B * S.B + S.B * S.B / 3, Jw = (2 * S.B) ** 3 / 6, c = Math.SQRT2 * S.B / 2; // mm, mm2, mm3 (line properties)
@@ -67,7 +75,7 @@ const wallT = 0.9 * Fy * S.t, wallV = 1.0 * 0.6 * Fy * S.t; // N/mm, tube wall a
 const welds = [];
 for (const b of M.bars) {
   let worst = null;
-  for (const cn of uls) for (const p of bars[b.id][cn].filter(q => q.x === 0 || q.x === 1)) {
+  for (const cn of uls) for (const p of (bars[b.id]?.[cn] || []).filter(q => q.x === 0 || q.x === 1)) {   // missing results already reported above
     const fn = Math.abs(p.FX) / Lw + (Math.abs(p.MY) + Math.abs(p.MZ)) * 1000 / Sw;     // N/mm normal
     const ft = Math.abs(p.MX) * 1000 * c / Jw;                                          // N/mm from torsion
     const fv = Math.hypot(Math.abs(p.FY) / Lw + ft, Math.abs(p.FZ) / Lw + ft);
@@ -150,7 +158,7 @@ const levCap = 0.9 * 240 * 58;
 const levMax = Math.max(...R.reactions.filter(r => uls.includes(r[1])).map(r => r[4]));
 const out = {
   meta: { section: S, selfA, Pn_t, Mn, Vn, Tn, weldCap, wallT, wallV, steelLength: +steelLen.toFixed(2), steelMassEN: +(steelLen * 3.30).toFixed(1) },
-  equilibrium: equil, members: members.slice(0, 12), allMembers: members, allWelds: welds, maxMember: members[0], welds: welds.slice(0, 8), maxWeld: welds[0], deflection: defl.slice(0, 8), maxDefl: defl[0],
+  equilibrium: equil, hoodRaised, members: members.slice(0, 12), allMembers: members, allWelds: welds, maxMember: members[0], welds: welds.slice(0, 8), maxWeld: welds[0], deflection: defl.slice(0, 8), maxDefl: defl[0],
   feet, uplift, cg: { x: +(cg.x * 1000).toFixed(0), y: +(cg.y * 1000).toFixed(0), D: +(Dtot / 1000).toFixed(3) }, stability: stab,
   frequency: { swayMm: +dispE.toFixed(3), f: +freq.toFixed(1), limit: 2.9 },
   loadedWeight: +((Dtot + 0 + M.meta.payloadKg * g) / 1000).toFixed(2), anchors, leveller: { demand: +(levMax / 1000).toFixed(2), cap: +(levCap / 1000).toFixed(2), ratio: +(levMax / levCap).toFixed(3) },
