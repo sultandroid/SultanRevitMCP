@@ -2,7 +2,7 @@
 # and writes results JSON: bar forces at 5 points, bar deflections (SLS), node displacements, support reactions.
 # Model JSON (m, N): material {name,E,fy,fu,rho}; nodes [{id,x,y,z,sup}]; bars [{id,n1,n2,sec,grp}] (sec "SHS BxBxt");
 # supports [ids] (pinned feet); loads {KEY: [[bar, px, py, pz] N/m global]}; moments {KEY: [[bar, mx, my] N m/m global]};
-# nodal {KEY: [[node, fx, fy, fz] N]}; cases [{no,key,name,nature: perm|live|seis|acc, dead: [cx,cy,cz]}];
+# nodal {KEY: [[node, fx, fy, fz(, mx, my, mz)] N, N m]}; cases [{no,key,name,nature: perm|live|seis|acc, dead: [cx,cy,cz]}];
 # combos [{no,name,type: ULS|SLS,f: [[case,factor]]}]. Code: AISC 360-10 (SBC 306-18). Never closes a user's model:
 # it refuses to run when Robot already has a project open.
 param([Parameter(Mandatory)][string]$Model, [Parameter(Mandatory)][string]$Rtd, [Parameter(Mandatory)][string]$Results)
@@ -64,6 +64,8 @@ foreach ($c in $M.cases) {
   foreach ($ld in $M.nodal.($c.key)) {
     $i = $case.Records.New([RobotOM.IRobotLoadRecordType]::I_LRT_NODE_FORCE); $r = $case.Records.Get($i)
     $r.SetValue([RobotOM.IRobotNodeForceRecordValues]::I_NFRV_FX, [double]$ld[1]); $r.SetValue([RobotOM.IRobotNodeForceRecordValues]::I_NFRV_FY, [double]$ld[2]); $r.SetValue([RobotOM.IRobotNodeForceRecordValues]::I_NFRV_FZ, [double]$ld[3])
+    # optional nodal moments [node, fx, fy, fz, mx, my, mz] (N m), e.g. a raised hood's push carried by its lifting units
+    if ($ld.Count -ge 7) { $r.SetValue([RobotOM.IRobotNodeForceRecordValues]::I_NFRV_CX, [double]$ld[4]); $r.SetValue([RobotOM.IRobotNodeForceRecordValues]::I_NFRV_CY, [double]$ld[5]); $r.SetValue([RobotOM.IRobotNodeForceRecordValues]::I_NFRV_CZ, [double]$ld[6]) }
     $r.Objects.FromText([string]$ld[0])
   }
 }

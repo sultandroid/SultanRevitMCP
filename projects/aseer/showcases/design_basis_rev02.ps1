@@ -121,6 +121,7 @@ Fill $t @(
  @('!Plinths','!A plinth inside the case loads the bottom deck, then the frame and the supports.'),
  @('Visitors','Visitor loads from the specification at the accessible positions.'),
  @('Operation','Access and opening loads, with the case open and closed.'),
+ @('!Lifting hoods','!Cases without sliding doors open by lifting the hood about its own height. Check it raised: hood weight on its lifting units (half the hood on one unit for the unit rating) and a 0.5 kN push in any direction at the hood bottom edge, for the frame, the units, stability and the fixings.'),
  @('Temperature, earthquake, other','Thermal movement; seismic as Section 6 in both directions. No wind, snow or rain indoors.'))
 
 # ---- 5 combinations

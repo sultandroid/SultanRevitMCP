@@ -29,6 +29,12 @@ const dTop = C.deflection[0], thermal = 12e-6 * 12 * 1384;
 const Dkg = Dreal * 1000 / g, loaded = Dreal + kN(m.payloadKg);
 const mem = C.maxMember, wld = C.maxWeld, lev = C.leveller;
 const torsionMax = C.allMembers.reduce((a, b) => (Math.abs(b.T) > Math.abs(a.T) ? b : a));
+// hood raised by about its own height and pushed at its bottom edge (combinations 60 to 68)
+const HO = m.hoodOpen, hoCombos = M.combos.filter(c => c.no >= 60 && c.no <= 67).map(c => c.no);
+const hoMem = C.allMembers.filter(r => hoCombos.includes(r.combo)).reduce((a, b) => (b.ratio > a.ratio ? b : a), { ratio: 0 });
+const hoV = HO.push / 4 / 1000, hoM = hoV * HO.arm, hoW = kN(m.hood) / 4;
+const hoH = (m.zt + HO.arm), hoMot = HO.push / 1000 * hoH;
+const hoFS = Math.min(...st.filter(x => x.dir.endsWith("Y")).map(x => x.Mres / hoMot));
 // ---- key results (summary is generated from these rows)
 const key = [
   ["Members, combined forces and torsion", "SBC 306 (AISC 360-10) H1-1, H3-6", `bar ${mem.bar} (${mem.grp}), ${cname[mem.combo]}`, f2(mem.ratio), ok(mem.ratio)],
@@ -39,6 +45,7 @@ const key = [
   ["Overturning on levellers alone", "basis 7: FS >= 1.5, D only", `visitor ${stMin.dir}`, `FS ${f2(stMin.FSoverturnVisitor)}`, stMin.FSoverturnVisitor >= 1.5 ? "OK" : "FAILS without fixings"],
   ["Sliding on levellers alone", "basis 7: FS >= 1.5, friction 0.3", "visitor Y", `FS ${f2(slideMin)}`, slideMin >= 1.5 ? "OK" : "FAILS without fixings"],
   ["Floor fixings, concrete side", "SBC 304 17.4.2, 17.5.3, 17.6; f'c 25 MPa", `M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
+  [`Hood raised ${f0(HO.travel * 1000)} mm, pushed ${f2(HO.push / 1000)} kN`,"basis 4: lifting hoods; H1-1, H3-6", `bar ${hoMem.bar} (${hoMem.grp}), ${cname[hoMem.combo]}`, f2(hoMem.ratio), ok(hoMem.ratio)],
   ["First natural frequency", "basis 7: above 2.9 Hz", `${f1(C.frequency.f)} Hz`, "-", C.frequency.f > 2.9 ? "OK" : "FAILS"],
 ];
 const body = [];
@@ -64,6 +71,7 @@ T(["Item", "Status in this report", "Owner"], [
   ["Floor fixing product", `A-1809 shows the fixing, not the product. Checked as M${A.d}, hef ${A.hef} mm (Section 4.5); the product steel and pull-out values to be added.`, "GBH"],
   ["Slab concrete at the case", "f'c 25 MPa used (basis Section 8: below the cores, 29 to 40 MPa); stage 2 cores to confirm.", "Samaya / building engineer"],
   ["Weld size on the fabrication drawings", "3 mm fillet all round (this report).", "GBH"],
+  ["Linear units, hood raised", `Product data to show, at full travel: ${f2(2 * hoW)} kN vertical (half the hood on one unit, uneven lift), ${f2(1.6 * hoV)} kN shear and ${f2(1.6 * hoM)} kN m bending per unit (Table 4.7).`, "GBH"],
 ], [62, 78, 25], "Table 1.2  Open inputs (the report is a draft until these are closed)", 8);
 // ================= 2 DESIGN BASIS
 body.push({ h1: "2  Design basis", noBreak: true });
@@ -120,13 +128,15 @@ T(["No", "Case", "Nature", "Value and position"], [
   ["12", "M maintenance", "Live", "1.5 kN at the deck centre, payload removed"],
   ["13, 14", "Eh X, Y", "Seismic", "Fp = 0.038 Wp at every mass, payload included"],
   ["15", "G3 open", "Operating", "Hood on the 4 linear units; replaces case 4"],
+  ["16, 17", "Ho push X, Y", "Live", `Hood raised ${f0(HO.travel * 1000)} mm (its own height): ${f2(HO.push / 1000)} kN at its bottom edge, any direction; per linear unit ${f2(hoV)} kN + ${f2(hoM)} kN m at the bracket`],
 ], [14, 45, 20, 86], "Table 2.5  Load cases", 8);
 T(["Group", "Combinations (SBC 301-18 Section 2.3)"], [
   ["Service", "D;  D + Q1;  D + Q2;  D + M;  D + Q2 + L+Y"],
   ["Strength", "1.4D;  1.2D + 1.6Q1;  1.2D + 1.6Q2;  1.2D + 1.6Q2 + 1.6L (each direction);  1.2D + 1.6M;  1.2D (hood raised) + 1.6Q2"],
   ["Uplift at the fixings", "0.9D + 1.6L (each direction): visitor push on the empty case"],
   ["Seismic", "(1.2 + 0.017)D + Q2 +/- Eh;  (0.9 - 0.017)D +/- Eh (Ev = 0.2 SDS D = 0.017 D); fixings take Eh x overstrength 2.5"],
-], [30, 135], "Table 2.6  Load combinations (26 in Robot)", 8);
+  ["Hood raised", "1.2D (raised) + 1.6Q2 +/- 1.6Ho (X, Y);  0.9D (raised) +/- 1.6Ho (uplift);  service D (raised) + Ho"],
+], [30, 135], `Table 2.6  Load combinations (${M.combos.length} in Robot)`, 8);
 T(["Parameter", "Value", "Reference"], [
   ["Site class; Ss; S1", "C; 0.105 g; 0.032 g", "Geotechnical report, Table 4"],
   ["Fa; Fv", "1.2; 1.7", "SBC 301 Tables 11.4-1, 11.4-2"],
@@ -168,6 +178,15 @@ H2("4.5  Floor fixings");
 P(`One fixing at each foot. Seismic shares are multiplied by the overstrength factor 2.5 (basis Section 5). The concrete side is checked to SBC 304-18 Chapter 17 (ACI 318-14) with f'c = ${A.fc} MPa (basis Section 8), cracked concrete, for an M${A.d} post-installed mechanical anchor at hef = ${A.hef} mm, one anchor per foot, away from slab edges. Breakout in tension: Nb = kc x sqrt(f'c) x hef^1.5 = ${A.kc} x ${Math.sqrt(A.fc)} x ${A.hef}^1.5 = ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (17.4.2.2), phi ${A.phiN}. Pry-out: Vcp = ${A.kcp} x Ncb (17.5.3), phi ${A.phiV}. Together: (T / phi N + V / phi V) / 1.2 (17.6.3). In seismic category A the extra earthquake rules of 17.2.3 do not apply (basis [A11]); the overstrength is kept as a project rule.`);
 T(["Foot", "X / Y (mm)", "T (kN)", "phi Ncb (kN)", "V (kN)", "phi Vcp (kN)", "T ratio", "V ratio", "T + V", "Result"], anc.map(a => [a.support, `${a.x} / ${a.y}`, f2(a.tension), f2(a.phiNcb), f2(a.shear), f2(a.phiVcp), f2(a.rT), f2(a.rV), f2(a.rTV), ok(Math.max(a.rT, a.rV, a.rTV))]), [10, 20, 14, 18, 14, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings: ULS demand against the concrete capacity", 7.5);
 P(`Governing combinations: tension ${anc[0].tName}; shear ${anc[0].vName}. Still to come from the product approval: the anchor steel strength, pull-out, and the minimum spacing, edge distance (at least ${1.5 * A.hef} mm from any slab edge, joint or opening) and concrete thickness (at least ${2 * A.hef} mm of structural concrete below the screed).`);
+H2("4.6  Hood raised: frame and linear units");
+P(`The hood has no sliding doors: it opens by lifting on the four linear units, by about its own height (${f0(HO.travel * 1000)} mm). Raised, its bottom edge is ${f0(hoH * 1000)} mm above the floor and the case is open for staff. Basis Section 4 (lifting hoods) adds a push of ${f2(HO.push / 1000)} kN in any direction at the hood bottom edge. Each unit is taken as a cantilever from its bracket on the end top tube, ${f0(HO.arm * 1000)} mm below the push: per unit ${f2(hoV)} kN shear and ${f2(hoM)} kN m bending (service), applied to the frame at the four brackets (cases 16, 17; combinations 60 to 68). The highest member ratio with the hood raised is ${f2(hoMem.ratio)} (bar ${hoMem.bar}, ${hoMem.grp}); the floor fixings are not governed by this case (Table 4.6 takes every combination).`);
+T(["Per linear unit", "Service", "ULS", "Note"], [
+  ["Vertical, hood weight shared by 4", `${f2(hoW)} kN`, `${f2(1.2 * hoW)} kN`, "1.2D"],
+  ["Vertical, uneven lift (half the hood on one unit)", `${f2(2 * hoW)} kN`, `${f2(2.4 * hoW)} kN`, "for the unit rating"],
+  ["Shear from the push", `${f2(hoV)} kN`, `${f2(1.6 * hoV)} kN`, "1.6 x push / 4"],
+  ["Bending at the bracket", `${f2(hoM)} kN m`, `${f2(1.6 * hoM)} kN m`, `arm ${f0(HO.arm * 1000)} mm`],
+], [60, 30, 30, 45], "Table 4.7  Demands on each linear unit with the hood raised (to compare with the product data at full travel)", 8);
+P(`Stability with the hood raised and no fixings: the push at ${f0(hoH * 1000)} mm overturns by ${f2(hoMot)} kN m against a restoring moment of ${f2(Math.min(...st.filter(x => x.dir.endsWith("Y")).map(x => x.Mres)))} kN m across the depth: FS ${f2(hoFS)}${hoFS < 1.5 ? ", below 1.5, so this case also needs the floor fixings" : ""}. The raised hood's own weight acts straight down and does not overturn the case.`);
 // ================= 5 SERVICEABILITY AND STABILITY
 H1("5  Serviceability and stability");
 T(["Bar", "Group", "Span (mm)", "Deflection (mm)", "Limit (mm)", "Combination", "Ratio", "Result"], C.deflection.slice(0, 6).map(d => [d.bar, d.grp, d.L, f2(d.d), `${f2(d.limit)} (L/${d.span})`, cname[d.combo], f2(d.ratio), ok(d.ratio)]), [10, 22, 15, 18, 22, 45, 13, 15], "Table 5.1  Largest service deflections relative to the bar chord", 7.5);
@@ -184,6 +203,7 @@ T(["Input for the glazing calculation", "Value from this report"], [
   ["Hood weight on the rim / on the 4 units", `${f2(kN(m.hood))} kN / ${f2(kN(m.hood) / 4)} kN each`],
   ["Rim support movement (service)", `${f2(dTop.d)} mm largest relative deflection; ${f2(thermal)} mm thermal`],
   ["Edge conditions to state", "Bottom edge in the steel / Corian ring, vertical edges bonded glass to glass, top panel bonded on four edges"],
+  ["Hood raised", `${f2(HO.push / 1000)} kN push at the bottom edge, any direction, with the hood on its four linear units ${f0(HO.travel * 1000)} mm up`],
 ], [60, 105], "Table 6.1  Inputs the GBH glazing calculation must use", 8);
 // ================= 7 CONCLUSIONS
 H1("7  Conclusions");
@@ -216,6 +236,7 @@ T(["#", "CG comment / Rev 1 fault", "This report"], [
   ["R02", "Basis Rev 02: Ip 1.5", "Fp 0.038 Wp (Tables 2.5, 2.7)"],
   ["R02", "Basis Rev 02: six reactions at every support", "Table 3.2"],
   ["R02", "Basis Rev 02: anchors checked with f'c 25 MPa", "Table 4.6"],
+  ["R02", "Basis Rev 02: lifting hood raised by its own height", "Push on the raised hood, frame, linear units and stability (Section 4.6)"],
 ], [8, 60, 97], "Table A.1  Response matrix", 7.5);
 // ================= APPENDIX B every bar
 H1("Appendix B  Every bar: member and weld ratio");
@@ -241,7 +262,7 @@ const spec = {
       ["Prepared by", "Glasbau Hahn GmbH (showcase contractor)"], ["Main contractor", "Samaya Investment Company"]],
     revisions: [["0", "09.11.2026", "Superseded", "Plinth frame from the Robot model"], ["1", "13.11.2026", "Superseded", "Code basis SBC 306 / SBC 304; weld cross-check"],
       ["2", "29.11.2026", "Superseded draft", "Rebuilt to design basis Rev 01: GBH frame geometry, itemised weights, 500 kg payload, glass offset torque, torsion, 3 mm welds, seismic SDS 0.084 g, one support arrangement, response matrix"],
-      ["3", date, "Draft for review", "To design basis Rev 02: load category L, Ip 1.5, L/480 and L/500, six reactions per support, floor fixings checked with f'c 25 MPa"]],
+      ["3", date, "Draft for review", "To design basis Rev 02: load category L, Ip 1.5, L/480 and L/500, six reactions per support, floor fixings checked with f'c 25 MPa, hood raised by its own height"]],
     signoff: [["Prepared", "Glasbau Hahn GmbH", "", date], ["Checked", "Glasbau Hahn GmbH", "", ""], ["Approved", "Glasbau Hahn GmbH", "", ""]],
   },
   body,

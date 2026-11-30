@@ -115,6 +115,11 @@ const seis = dir => {
 };
 const sx = seis('X'), sy = seis('Y');
 loads.EX = sx.bl; loads.EY = sy.bl; nodal.EX = sx.nl; nodal.EY = sy.nl;
+// hood raised (basis Rev 02 Section 4, lifting hoods): it lifts by about its own height. A push in any direction at the hood
+// bottom edge is shared by the 4 linear units, each a cantilever from its bracket on the end top tube: shear H/4 and moment H/4 x arm
+const travel = 1.005, hoodPush = 500, armHo = 0.070 + travel;   // hood seat 70 mm above the rim tube centreline, plus the travel
+nodal.HoX = actNodes.map(n => [n, hoodPush / 4, 0, 0, 0, hoodPush / 4 * armHo, 0]);
+nodal.HoY = actNodes.map(n => [n, 0, hoodPush / 4, 0, -hoodPush / 4 * armHo, 0, 0]);
 const cases = [
   { no: 1, key: 'G1', name: 'G1 Modelled SHS 40x40x2 frame, self weight', nature: 'perm', dead: [0, 0, -1] },
   { no: 2, key: 'G1b', name: 'G1b Rest of the GBH frame: top plate 4 mm, flats, angles, 35x35 and 50x30 tubes, plates', nature: 'perm' },
@@ -131,6 +136,8 @@ const cases = [
   { no: 13, key: 'EX', name: 'Eh X: Fp = 0.038 Wp', nature: 'seis', dead: [kh, 0, 0] },
   { no: 14, key: 'EY', name: 'Eh Y: Fp = 0.038 Wp', nature: 'seis', dead: [0, kh, 0] },
   { no: 15, key: 'G3o', name: 'G3 open: hood raised on the 4 linear units (replaces G3)', nature: 'live' },
+  { no: 16, key: 'HoX', name: `Ho Push ${hoodPush / 1000} kN X on the raised hood bottom edge (${Math.round(armHo * 1000)} above the brackets)`, nature: 'live' },
+  { no: 17, key: 'HoY', name: `Ho Push ${hoodPush / 1000} kN Y on the raised hood bottom edge (${Math.round(armHo * 1000)} above the brackets)`, nature: 'live' },
 ];
 const D = f => [[1, f], [2, f], [3, f], [4, f], [5, f]];
 const Do = f => [[1, f], [2, f], [3, f], [5, f], [15, f]];
@@ -161,12 +168,23 @@ const combos = [
   { no: 55, name: '0.883D - EX', type: 'ULS', f: [...D(0.9 - ev), [13, -1]] },
   { no: 56, name: '0.883D + EY', type: 'ULS', f: [...D(0.9 - ev), [14, 1]] },
   { no: 57, name: '0.883D - EY', type: 'ULS', f: [...D(0.9 - ev), [14, -1]] },
+  // hood raised and pushed (lifting hood, basis Rev 02 Section 4)
+  { no: 60, name: '1.2D (hood raised) + 1.6Q2 + 1.6Ho+X', type: 'ULS', f: [...Do(1.2), [7, 1.6], [16, 1.6]] },
+  { no: 61, name: '1.2D (hood raised) + 1.6Q2 + 1.6Ho-X', type: 'ULS', f: [...Do(1.2), [7, 1.6], [16, -1.6]] },
+  { no: 62, name: '1.2D (hood raised) + 1.6Q2 + 1.6Ho+Y', type: 'ULS', f: [...Do(1.2), [7, 1.6], [17, 1.6]] },
+  { no: 63, name: '1.2D (hood raised) + 1.6Q2 + 1.6Ho-Y', type: 'ULS', f: [...Do(1.2), [7, 1.6], [17, -1.6]] },
+  { no: 64, name: '0.9D (hood raised) + 1.6Ho+X (uplift)', type: 'ULS', f: [...Do(0.9), [16, 1.6]] },
+  { no: 65, name: '0.9D (hood raised) + 1.6Ho-X (uplift)', type: 'ULS', f: [...Do(0.9), [16, -1.6]] },
+  { no: 66, name: '0.9D (hood raised) + 1.6Ho+Y (uplift)', type: 'ULS', f: [...Do(0.9), [17, 1.6]] },
+  { no: 67, name: '0.9D (hood raised) + 1.6Ho-Y (uplift)', type: 'ULS', f: [...Do(0.9), [17, -1.6]] },
+  { no: 68, name: 'SLS D (hood raised) + Ho+Y', type: 'SLS', f: [...Do(1), [17, 1]] },
 ];
 const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, fu: 3.6e8, rho: 7850 }, nodes, bars, supports: nodes.filter(n => n.sup).map(n => n.id), loads, moments, nodal, cases, combos,
   meta: { job: '12.04_SC_01', section: 'SHS 40x40x2', items, hood, payloadKg, eX, eY, wHood, FvX, FvY, hArm, kh, ev, omega, Lx, Ly, zb, zm, zt, fx, fy, yAct,
     visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 500, default: 480 },
     // basis Rev 02 Section 8: f'c 25 MPa; assumed M10 post-installed mechanical anchor, hef 60 mm, cracked concrete (product to be confirmed by GBH)
     anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0 },
+    hoodOpen: { travel, push: hoodPush, arm: +armHo.toFixed(3), cases: { X: 16, Y: 17 } },
     anchored: true, tubeLen: +tubeLen.toFixed(3), cNode, qNode, actNodes } };
 fs.writeFileSync(process.argv[2], JSON.stringify(model, null, 1));
 console.log(`nodes ${nodes.length}, bars ${bars.length}, supports ${model.supports.join(',')}; tubes ${tubeLen.toFixed(2)} m = ${tubeKgEN.toFixed(1)} kg`);
