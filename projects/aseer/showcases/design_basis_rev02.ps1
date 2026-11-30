@@ -166,7 +166,8 @@ Say (P 'Anchored base plates') '!Fixed: a welded base plate with at least four a
 $a4 = P 'The summary table, the model and the drawings must show'
 Say $a4 '!Levelling feet only set the level; the anchors take uplift and horizontal loads.'
 $a5 = After $a4 'x'; Say $a5 '!Most showcases sit in Basement 2 on the slab on grade. The G3 table sits in Basement 1 on the ribbed slab, anchored into the ribs. Anchor length follows the floor build-up at each location.'
-$a6 = After $a5 'x'; Say $a6 '!Concrete: the assessment report R01 gives a design strength of 35 MPa; cores gave 29 to 40 MPa in the basement and 30.5 MPa in the lower ground floor. Anchors are designed to SBC 304 Chapter 17 [A11, A12] with f''c = 25 MPa until the stage 2 cores. The 20.7 MPa in the sample reports is not used.'
+$a6 = After $a5 'x'; Say $a6 '!Slab tests: ACES cores to ASTM C42 (reports AA.MMR26000302 and AA.MMR26000303 Rev.1, March 2026) gave 30.6 MPa (basement top layer), 29.0 and 40.1 MPa (basement slab on grade) and 30.5 MPa (lower ground floor). Their equivalent strength is 25.7 MPa (ACI 562-16 Section 6.4.3: 4 cores, mean 32.6 MPa, variation 0.16), so f''c = 25 MPa is used. The assessment report R01 (35 MPa design strength) agrees. The 20.7 MPa in the sample reports is not used.'
+$a7 = After $a6 'x'; Say $a7 '!Anchors: GBH fixes each case with 4 x M10 Hilti injected (chemical) anchors, one per foot. Check steel, concrete breakout, bond and pry-out to SBC 304 Chapter 17 [A11, A12] with the values in the Hilti approval of the chosen system.'
 
 # ---- 9 loads on the building
 Say (P 'Each report gives the loaded case weight') 'Each report gives the case weight and the reactions at every support:'
@@ -179,8 +180,8 @@ Fill (FindTable 'COLUMN') @(
  @('Bearing','Plate size and bearing pressure (kPa)'),
  @('Total','Case weight (kN) and footprint'))
 $last = P 'Samaya coordinates the support and fixing locations'
-Say $last 'Samaya collects all tables in one schedule. The building engineer checks the slab separately; any strengthening is outside the showcase scope.'
-HLPart $last 'The building engineer checks the slab separately; any strengthening is outside the showcase scope.'
+Say $last 'Samaya collects all tables in one schedule. The slab has been tested (Section 8); any strengthening is outside the showcase scope.'
+HLPart $last 'The slab has been tested (Section 8); any strengthening is outside the showcase scope.'
 
 # appended at the end of the document (Next() of the last paragraph is null)
 function Append([string]$t, $ref) { $d.Content.InsertParagraphAfter(); $n = $d.Paragraphs.Last; SetText $n $t; Fmt $n $ref; $n.Range.HighlightColorIndex = 0; return $n }
@@ -211,11 +212,26 @@ if ($Snaps) {
     $pic.Line.Visible = -1; $pic.Line.ForeColor.RGB = 0xBBBBBB
   }
 }
+# ---- project parties: a row of logos under the status line (Museums Commission: name only until its logo is on file)
+$LG = 'C:\Users\user\OneDrive - SAMAYA INVESTMENT\Samaya\Technical Office\Bim Unit\Aseer-Museum\22_Revit_Files\Rfa\Title Block\logos'
+$parties = @(@('Client','Ministry of Culture','logo-client-moc.png'), @('Museums authority','Museums Commission',''), @('Project consultant','Consultancy Group','logo-consultant-cg.png'),
+  @('PMC','ACE','logo-pmc-ace.png'), @('Designer','Nissen Richards Studio','logo-designer-nrs.png'), @('Main contractor','Samaya Investment','logo-contractor-samaya.png'))
+$stp = P 'Rev 02 draft for informal review'
+$stp.Range.InsertParagraphAfter(); $lp = $stp.Next(); Fmt $lp (P 'This basis sets the rules'); $lp.Range.HighlightColorIndex = 0
+$lt = $d.Tables.Add($lp.Range, 2, $parties.Count); $lt.Borders.Enable = 0; $lt.Range.ParagraphFormat.Alignment = 1; $lt.Range.ParagraphFormat.SpaceAfter = 0; $lt.Range.ParagraphFormat.SpaceBefore = 0
+for ($k = 0; $k -lt $parties.Count; $k++) {
+  $c1 = $lt.Cell(1, $k + 1); $c1.VerticalAlignment = 3
+  if ($parties[$k][2]) { $pc = $c1.Range.InlineShapes.AddPicture((Join-Path $LG $parties[$k][2])); $pc.LockAspectRatio = -1; $q = [math]::Min(26 / $pc.Height, 64 / $pc.Width); $pc.Width = $pc.Width * $q }
+  else { $c1.Range.Text = $parties[$k][1]; $c1.Range.Font.Size = 8; $c1.Range.Font.Bold = 1 }
+  $c2 = $lt.Cell(2, $k + 1).Range; $c2.Text = ($parties[$k][0].ToUpper() + [char]11 + $parties[$k][1]); $c2.Font.Size = 6.5; $c2.HighlightColorIndex = 0 }
+$lt.Range.ParagraphFormat.LineSpacingRule = 0
+$aft = $lt.Range; $aft.Collapse(0); $aft.Paragraphs.Item(1).SpaceBefore = 10
 # ---- layout: sections flow on, tables kept whole, every row line drawn
 foreach ($q in $d.Paragraphs) { if (-not $q.Range.Information(12) -and $q.Range.Text -match '^\d{1,2}  [A-Z]') { $q.PageBreakBefore = 0 } }
 $d.Content.Find.Execute('^m', $false,$false,$false,$false,$false,$true,0,$false,'',2) | Out-Null
 $ref = (FindTable 'REFERENCE').Rows.Item(3).Borders.Item(-3)
 foreach ($t in $d.Tables) {
+  if ($t.Range.InlineShapes.Count -gt 0) { continue }   # the logo row keeps no borders
   for ($i = 1; $i -lt $t.Rows.Count; $i++) { $b = $t.Rows.Item($i).Borders.Item(-3); $b.LineStyle = $ref.LineStyle; $b.LineWidth = $ref.LineWidth; $b.Color = $ref.Color }
   $before = $t.Range; $before.Collapse(1); $before.Move(4, -1) | Out-Null; $before.Paragraphs.Item(1).KeepWithNext = -1
   $t.Rows.AllowBreakAcrossPages = 0

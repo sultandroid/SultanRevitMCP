@@ -63,10 +63,23 @@ cover.push(para(run(M.subtitle, { size: 13, color: C.accent }), { align: Alignme
 if (M.project_ar) cover.push(para(run(M.project_ar, { size: 14, bold: true, color: C.navy }), { align: AlignmentType.CENTER, after: 2, rtl: true }));
 cover.push(para(run(M.project_en, { size: 12, color: C.dark }), { align: AlignmentType.CENTER, after: 2 }));
 cover.push(para(run(`Project No. ${M.project_no}`, { size: 10.5, color: C.muted }), { align: AlignmentType.CENTER, after: 14 }));
-cover.push(para(run("CLIENT", { size: 8, bold: true, color: C.muted }), { align: AlignmentType.CENTER, after: 4 }));
-if (M.client_logo) cover.push(para(img(M.client_logo, 50, 28), { align: AlignmentType.CENTER, after: 4 }));
-if (M.client_ar) cover.push(para(run(M.client_ar, { size: 11, bold: true }), { align: AlignmentType.CENTER, after: 0, rtl: true }));
-cover.push(para(run(M.client_en, { size: 10 }), { align: AlignmentType.CENTER, after: 12 }));
+if (M.parties) {
+  // every project party with its logo (meta.parties: [{role, name, logo?}]), three to a row
+  cover.push(para(run("PROJECT PARTIES", { size: 8, bold: true, color: C.muted }), { align: AlignmentType.CENTER, after: 4 }));
+  const cw = USABLE_MM / 3, rowsP = [];
+  for (let i = 0; i < M.parties.length; i += 3) rowsP.push(new TableRow({ cantSplit: true, children: [0, 1, 2].map(k => { const p = M.parties[i + k];
+    return new TableCell({ width: { size: mm(cw), type: WidthType.DXA }, verticalAlign: VerticalAlign.BOTTOM, margins: { top: 60, bottom: 60 }, children: p ? [
+      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: p.logo ? [img(p.logo, 34, 14)] : [run(" ", { size: 8 })] }),
+      para(run(p.role.toUpperCase(), { size: 7, bold: true, color: C.muted }), { align: AlignmentType.CENTER, after: 0 }),
+      para(run(p.name, { size: 8.5 }), { align: AlignmentType.CENTER, after: 0 })] : [new Paragraph({ children: [] })] }); }) }));
+  cover.push(new Table({ layout: TableLayoutType.FIXED, width: { size: mm(USABLE_MM), type: WidthType.DXA }, columnWidths: [mm(cw), mm(cw), mm(cw)], borders: noBorders, rows: rowsP }));
+  cover.push(para(run(""), { after: 8 }));
+} else {
+  cover.push(para(run("CLIENT", { size: 8, bold: true, color: C.muted }), { align: AlignmentType.CENTER, after: 4 }));
+  if (M.client_logo) cover.push(para(img(M.client_logo, 50, 28), { align: AlignmentType.CENTER, after: 4 }));
+  if (M.client_ar) cover.push(para(run(M.client_ar, { size: 11, bold: true }), { align: AlignmentType.CENTER, after: 0, rtl: true }));
+  cover.push(para(run(M.client_en, { size: 10 }), { align: AlignmentType.CENTER, after: 12 }));
+}
 cover.push(...table({ head: ["Item", "Value"], rows: M.control, widths: [45, 120], size: 9 }));
 if (M.software_logo) { cover.push(para(run("ANALYSIS SOFTWARE", { size: 8, bold: true, color: C.muted }), { align: AlignmentType.CENTER, before: 6, after: 3 }));
   cover.push(para(img(M.software_logo, 55), { align: AlignmentType.CENTER, after: 4 })); }

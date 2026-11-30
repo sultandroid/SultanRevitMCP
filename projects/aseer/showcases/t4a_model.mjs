@@ -182,8 +182,9 @@ const combos = [
 const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, fu: 3.6e8, rho: 7850 }, nodes, bars, supports: nodes.filter(n => n.sup).map(n => n.id), loads, moments, nodal, cases, combos,
   meta: { job: '12.04_SC_01', section: 'SHS 40x40x2', items, hood, payloadKg, eX, eY, wHood, FvX, FvY, hArm, kh, ev, omega, Lx, Ly, zb, zm, zt, fx, fy, yAct,
     visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 500, default: 480 },
-    // basis Rev 02 Section 8: f'c 25 MPa; assumed M10 post-installed mechanical anchor, hef 60 mm, cracked concrete (product to be confirmed by GBH)
-    anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0 },
+    // basis Rev 02 Section 8: f'c 25 MPa (equivalent strength of the ACES cores). GBH (M. Allitou, 11.11.2026): 4 x M10 Hilti
+    // injected (chemical) anchors per case, one per foot; rod taken as grade 5.8 (As 58 mm2, futa 500 MPa), hef 60 mm, cracked concrete
+    anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0, As: 58, futa: 500, product: 'Hilti injected anchor, M10 rod 5.8' },
     hoodOpen: { travel, push: hoodPush, arm: +armHo.toFixed(3), cases: { X: 16, Y: 17 } },
     anchored: true, tubeLen: +tubeLen.toFixed(3), cNode, qNode, actNodes } };
 fs.writeFileSync(process.argv[2], JSON.stringify(model, null, 1));

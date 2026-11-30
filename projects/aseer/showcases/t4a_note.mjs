@@ -44,7 +44,7 @@ const key = [
   ["Deflection, service", "basis 7: L/480 frame and deck, L/500 rim", `bar ${dTop.bar} (${dTop.grp})`, f2(dTop.ratio), ok(dTop.ratio)],
   ["Overturning on levellers alone", "basis 7: FS >= 1.5, D only", `visitor ${stMin.dir}`, `FS ${f2(stMin.FSoverturnVisitor)}`, stMin.FSoverturnVisitor >= 1.5 ? "OK" : "FAILS without fixings"],
   ["Sliding on levellers alone", "basis 7: FS >= 1.5, friction 0.3", "visitor Y", `FS ${f2(slideMin)}`, slideMin >= 1.5 ? "OK" : "FAILS without fixings"],
-  ["Floor fixings, concrete side", "SBC 304 17.4.2, 17.5.3, 17.6; f'c 25 MPa", `M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
+  ["Floor fixings: Hilti M10 injected", "SBC 304 17.4, 17.5, 17.6; f'c 25 MPa", `4 x M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
   [`Hood raised ${f0(HO.travel * 1000)} mm, pushed ${f2(HO.push / 1000)} kN`,"basis 4: lifting hoods; H1-1, H3-6", `bar ${hoMem.bar} (${hoMem.grp}), ${cname[hoMem.combo]}`, f2(hoMem.ratio), ok(hoMem.ratio)],
   ["First natural frequency", "basis 7: above 2.9 Hz", `${f1(C.frequency.f)} Hz`, "-", C.frequency.f > 2.9 ? "OK" : "FAILS"],
 ];
@@ -59,7 +59,7 @@ P(`The frame was analysed in Autodesk Robot Structural Analysis Professional 202
 T(["Check", "Clause", "Governing location", "Ratio", "Result"], key, [44, 34, 52, 15, 20], "Table 1.1  Governing results (ratio = demand / design strength)", 8);
 L([
   `The frame, its welds, the deck plate and the levelling feet carry the ${m.payloadKg} kg payload of load category L (basis Section 3: all of Type 4 is L) at the deck centre and at the most flexible deck point, with the hood closed or raised. The highest ratio is ${f2(Math.max(mem.ratio, wld.ratio, plateMax, lev.ratio))} (${plateMax >= Math.max(mem.ratio, wld.ratio) ? "deck top plate under the payload" : "members"}).`,
-  `Resting on its levellers alone, the case would tip under the visitor push across its 780 mm depth (FS ${f2(stMin.FSoverturnVisitor)} < 1.5) and slide (FS ${f2(slideMin)} < 1.5). The four floor fixings drawn on A-1809 are therefore structural, not optional. Each must take ${f2(Tmax)} kN uplift and ${f2(Vmax)} kN shear (ULS). On the concrete side an M${A.d} anchor at ${A.hef} mm embedment in cracked concrete of f'c ${A.fc} MPa (basis Section 8) is at ${f2(ancMax)} of its capacity; the anchor's own steel and pull-out values come from the product approval once the product is chosen.`,
+  `Resting on its levellers alone, the case would tip under the visitor push across its 780 mm depth (FS ${f2(stMin.FSoverturnVisitor)} < 1.5) and slide (FS ${f2(slideMin)} < 1.5). The four floor fixings drawn on A-1809 are therefore structural, not optional. Each must take ${f2(Tmax)} kN uplift and ${f2(Vmax)} kN shear (ULS). GBH fixes each case with four Hilti M${A.d} injected anchors (email of 11.11.2026); at ${A.hef} mm embedment in cracked concrete of f'c ${A.fc} MPa, from the slab core tests (basis Section 8), they work at ${f2(ancMax)} of their steel and concrete capacity. The Hilti approval is to confirm the bond value (Table 1.2).`,
   `The welds are 3 mm fillets all round every tube end, the AISC 360-10 Table J2.4 minimum. On the 2 mm tube wall the wall at the weld toe governs, at ${f2(wld.ratio)}. The fabrication drawings must show 3 mm, not 2 mm.`,
   `Seismic actions are small at this site (SDS = 0.084 g, SDC A; Fp = 0.038 Wp with Ip = 1.5 as the basis requires). The visitor push governs the frame, the fixings and the stability.`,
   `The glass hood panels are designed in the GBH glazing calculation (Section 6). That calculation has not been issued; this report cannot be issued for approval without its reference.`,
@@ -68,8 +68,8 @@ H2("1.1  Inputs to close before issue");
 T(["Item", "Status in this report", "Owner"], [
   ["GBH glazing calculation for the hood (CG comment 10)", "Not issued. Section 6 gives the loads and edge conditions it must use.", "GBH"],
   ["Equipment weights (motor and pump, linear units, electrics, silica box)", `Catalogue values, ${f0(it.motorPump + it.electrical + it.actuators + it.silicaLockLights)} kg in total (Table 2.4). Replace with weighed values.`, "GBH"],
-  ["Floor fixing product", `A-1809 shows the fixing, not the product. Checked as M${A.d}, hef ${A.hef} mm (Section 4.5); the product steel and pull-out values to be added.`, "GBH"],
-  ["Slab concrete at the case", "f'c 25 MPa used (basis Section 8: below the cores, 29 to 40 MPa); stage 2 cores to confirm.", "Samaya / building engineer"],
+  ["Hilti anchor system", `GBH: 4 x M${A.d} Hilti injected anchors per case (email 11.11.2026). Name the system and rod grade and give its approval (ETA / ICC-ES) cracked bond strength: at least ${f2(Math.max(...anc.map(a => a.tauReq)))} MPa needed at hef ${A.hef} mm (Section 4.5).`, "GBH"],
+  ["Slab concrete at the case", "Closed: f'c 25 MPa from the ACES core tests (equivalent strength 25.7 MPa, basis Section 8).", "-"],
   ["Weld size on the fabrication drawings", "3 mm fillet all round (this report).", "GBH"],
   ["Linear units, hood raised", `Product data to show, at full travel: ${f2(2 * hoW)} kN vertical (half the hood on one unit, uneven lift), ${f2(1.6 * hoV)} kN shear and ${f2(1.6 * hoM)} kN m bending per unit (Table 4.7).`, "GBH"],
 ], [62, 78, 25], "Table 1.2  Open inputs (the report is a draft until these are closed)", 8);
@@ -175,9 +175,9 @@ T(["Load (factored 1.6)", "M (N mm/mm)", "phi Mp", "Ratio", "Result"], plate, [7
 H2("4.4  Levelling feet");
 P(`M10 class 4.6 in compression on the tensile stress area (58 mm2), short threaded length, no buckling: phi Rn = 0.9 x 240 x 58 = ${f2(lev.cap)} kN against ${f2(lev.demand)} kN, ratio ${f2(lev.ratio)}. The product data for the heavy-duty foot (MA-0024) is to show at least this load.`);
 H2("4.5  Floor fixings");
-P(`One fixing at each foot. Seismic shares are multiplied by the overstrength factor 2.5 (basis Section 5). The concrete side is checked to SBC 304-18 Chapter 17 (ACI 318-14) with f'c = ${A.fc} MPa (basis Section 8), cracked concrete, for an M${A.d} post-installed mechanical anchor at hef = ${A.hef} mm, one anchor per foot, away from slab edges. Breakout in tension: Nb = kc x sqrt(f'c) x hef^1.5 = ${A.kc} x ${Math.sqrt(A.fc)} x ${A.hef}^1.5 = ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (17.4.2.2), phi ${A.phiN}. Pry-out: Vcp = ${A.kcp} x Ncb (17.5.3), phi ${A.phiV}. Together: (T / phi N + V / phi V) / 1.2 (17.6.3). In seismic category A the extra earthquake rules of 17.2.3 do not apply (basis [A11]); the overstrength is kept as a project rule.`);
-T(["Foot", "X / Y (mm)", "T (kN)", "phi Ncb (kN)", "V (kN)", "phi Vcp (kN)", "T ratio", "V ratio", "T + V", "Result"], anc.map(a => [a.support, `${a.x} / ${a.y}`, f2(a.tension), f2(a.phiNcb), f2(a.shear), f2(a.phiVcp), f2(a.rT), f2(a.rV), f2(a.rTV), ok(Math.max(a.rT, a.rV, a.rTV))]), [10, 20, 14, 18, 14, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings: ULS demand against the concrete capacity", 7.5);
-P(`Governing combinations: tension ${anc[0].tName}; shear ${anc[0].vName}. Still to come from the product approval: the anchor steel strength, pull-out, and the minimum spacing, edge distance (at least ${1.5 * A.hef} mm from any slab edge, joint or opening) and concrete thickness (at least ${2 * A.hef} mm of structural concrete below the screed).`);
+P(`One fixing at each foot. Seismic shares are multiplied by the overstrength factor 2.5 (basis Section 5). The concrete side is checked to SBC 304-18 Chapter 17 (ACI 318-14) with f'c = ${A.fc} MPa (basis Section 8), cracked concrete, for the GBH fixing: 4 x M${A.d} Hilti injected (chemical) anchors per case, one per foot (GBH email of 11.11.2026), rod taken as grade 5.8, hef = ${A.hef} mm, away from slab edges. Steel: phi Nsa = 0.75 x ${A.As} x ${A.futa} = ${f2(0.75 * A.As * A.futa / 1000)} kN (17.4.1), phi Vsa = 0.65 x 0.6 x ${A.As} x ${A.futa} = ${f2(0.39 * A.As * A.futa / 1000)} kN (17.5.1). Breakout in tension: Nb = kc x sqrt(f'c) x hef^1.5 = ${A.kc} x ${Math.sqrt(A.fc)} x ${A.hef}^1.5 = ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (17.4.2.2), phi ${A.phiN}. Pry-out: Vcp = ${A.kcp} x Ncb (17.5.3), phi ${A.phiV}. Together: (T / phi N + V / phi V) / 1.2 (17.6.3). In seismic category A the extra earthquake rules of 17.2.3 do not apply (basis [A11]); the overstrength is kept as a project rule.`);
+T(["Foot", "T (kN)", "phi Nsa / phi Ncb", "V (kN)", "phi Vsa / phi Vcp", "Bond needed (MPa)", "T ratio", "V ratio", "T + V", "Result"], anc.map(a => [a.support, f2(a.tension), `${f2(a.phiNsa)} / ${f2(a.phiNcb)}`, f2(a.shear), `${f2(a.phiVsa)} / ${f2(a.phiVcp)}`, f2(a.tauReq), f2(a.rT), f2(a.rV), f2(a.rTV), ok(Math.max(a.rT, a.rV, a.rTV))]), [10, 13, 24, 13, 24, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings, Hilti M10 injected: ULS demand against steel and concrete capacity (kN)", 7.5);
+P(`Governing combinations: tension ${anc[0].tName}; shear ${anc[0].vName}. Bond: the cracked bond strength in the Hilti approval for the chosen system must be at least the value in the table (tau = T / (phi pi d hef), 17.4.5). Still to come from the approval: that bond value, and the minimum spacing, edge distance (at least ${1.5 * A.hef} mm from any slab edge, joint or opening) and concrete thickness (at least ${2 * A.hef} mm of structural concrete below the screed).`);
 H2("4.6  Hood raised: frame and linear units");
 P(`The hood has no sliding doors: it opens by lifting on the four linear units, by about its own height (${f0(HO.travel * 1000)} mm). Raised, its bottom edge is ${f0(hoH * 1000)} mm above the floor and the case is open for staff. Basis Section 4 (lifting hoods) adds a push of ${f2(HO.push / 1000)} kN in any direction at the hood bottom edge. Each unit is taken as a cantilever from its bracket on the end top tube, ${f0(HO.arm * 1000)} mm below the push: per unit ${f2(hoV)} kN shear and ${f2(hoM)} kN m bending (service), applied to the frame at the four brackets (cases 16, 17; combinations 60 to 68). The highest member ratio with the hood raised is ${f2(hoMem.ratio)} (bar ${hoMem.bar}, ${hoMem.grp}); the floor fixings are not governed by this case (Table 4.6 takes every combination).`);
 T(["Per linear unit", "Service", "ULS", "Note"], [
@@ -209,9 +209,9 @@ T(["Input for the glazing calculation", "Value from this report"], [
 H1("7  Conclusions");
 L([
   `The plinth frame of 12.04_SC_01 carries the ${m.payloadKg} kg type 4-A payload, the hood (closed or raised), visitor, maintenance and seismic loads. Highest ratios: members ${f2(mem.ratio)}, welds ${f2(wld.ratio)}, deck plate ${f2(plateMax)}, levelling feet ${f2(lev.ratio)}.`,
-  `The four floor fixings are required: without them the case tips (FS ${f2(stMin.FSoverturnVisitor)}) and slides (FS ${f2(slideMin)}) under the visitor push. Design demand per fixing: ${f2(Tmax)} kN tension, ${f2(Vmax)} kN shear; concrete ratio ${f2(ancMax)} for M${A.d} at ${A.hef} mm in f'c ${A.fc} MPa.`,
+  `The four floor fixings are required: without them the case tips (FS ${f2(stMin.FSoverturnVisitor)}) and slides (FS ${f2(slideMin)}) under the visitor push. Design demand per fixing: ${f2(Tmax)} kN tension, ${f2(Vmax)} kN shear; ratio ${f2(ancMax)} for the Hilti M${A.d} injected anchors at ${A.hef} mm in f'c ${A.fc} MPa.`,
   "Welds are 3 mm fillets all round, as AISC 360-10 Table J2.4 requires; the drawings are to say so.",
-  "Before issue: the GBH glazing calculation, weighed equipment masses and the fixing product approval values (Table 1.2). The stage 2 cores confirm the concrete.",
+  "Before issue: the GBH glazing calculation, weighed equipment masses and the Hilti approval bond value (Table 1.2).",
 ]);
 // ================= APPENDIX A response matrix
 H1("Appendix A  Changes from Rev 1, the CG review and basis Rev 02");
@@ -219,7 +219,7 @@ T(["#", "CG comment / Rev 1 fault", "This report"], [
   ["1", "Summary said every check passes", "Table 1.1 is generated from the check tables; a ratio above 1.00, or a factor of safety below 1.5, is printed as failing (stability without fixings)"],
   ["2", "2 mm fillet welds on 2 mm tubes", "3 mm fillets, Table J2.4 (Section 4.2)"],
   ["3", "Levellers and anchors both claimed", "One arrangement: levellers with a floor fixing at each foot, modelled as such (Sections 3, 4.5)"],
-  ["4", "f'c 20.7 MPa called a core result", "f'c 25 MPa from basis Rev 02, below the core results of 29 to 40 MPa (Table 4.6)"],
+  ["4", "f'c 20.7 MPa called a core result", "f'c 25 MPa: equivalent strength of the ACES core tests (basis Section 8; Table 4.6)"],
   ["5", "SDS 0.50 g", "SDS 0.084 g from the geotechnical report, every step shown (Table 2.7)"],
   ["6", "Ip 1.25", "Ip 1.5 as basis Rev 02 (the code gives 1.0); Ie 1.25 is for the building (Table 2.7)"],
   ["7", "AISC 360-16 / ACI 318-19", "AISC 360-10 / ACI 318-14, adopted by SBC 2018 (Table 2.3)"],
@@ -235,7 +235,7 @@ T(["#", "CG comment / Rev 1 fault", "This report"], [
   ["R02", "Basis Rev 02: deflection L/480 and L/500", "Table 5.1"],
   ["R02", "Basis Rev 02: Ip 1.5", "Fp 0.038 Wp (Tables 2.5, 2.7)"],
   ["R02", "Basis Rev 02: six reactions at every support", "Table 3.2"],
-  ["R02", "Basis Rev 02: anchors checked with f'c 25 MPa", "Table 4.6"],
+  ["R02", "Basis Rev 02: anchors checked with f'c 25 MPa", "Hilti M10 injected anchors, 4 per case, as GBH (Table 4.6)"],
   ["R02", "Basis Rev 02: lifting hood raised by its own height", "Push on the raised hood, frame, linear units and stability (Section 4.6)"],
 ], [8, 60, 97], "Table A.1  Response matrix", 7.5);
 // ================= APPENDIX B every bar
@@ -252,6 +252,10 @@ const spec = {
     company: "Glasbau Hahn GmbH", company_web: "", logo_header_mm: 32,
     logo: `${ASEER}/02_Submittals/03_DD Documents/previous/Showcases Package/Submittal_13/Submittal 13 06-26-2026/Glasbau Hahn Logo.png`,
     client_logo: `${ASEER}/22_Revit_Files/Rfa/Title Block/logos/logo-client-moc.png`,
+    // every project party on the cover (logos from the project title block); the Museums Commission logo is not on file yet
+    parties: [["Client", "Ministry of Culture", "logo-client-moc.png"], ["Museums authority", "Museums Commission"], ["Project consultant", "Consultancy Group (CG)", "logo-consultant-cg.png"],
+      ["Project management consultant", "ACE", "logo-pmc-ace.png"], ["Designer", "Nissen Richards Studio", "logo-designer-nrs.png"], ["Main contractor", "Samaya Investment Company", "logo-contractor-samaya.png"]]
+      .map(([role, name, l]) => ({ role, name, ...(l ? { logo: `${ASEER}/22_Revit_Files/Rfa/Title Block/logos/${l}` } : {}) })),
     software_logo: `${ASEER}/03_Design_Files/_work_reports/logo/robot_logo.png`,
     title: "Structural Calculation Report", subtitle: "Showcase 12.04_SC_01  |  Type 4-A plinth frame  |  Gallery G12",
     header_title: "Structural Calculation - Showcase 12.04_SC_01 (Type 4-A)", header_sub: "Aseer Regional Museum - showcase design basis Rev 02",

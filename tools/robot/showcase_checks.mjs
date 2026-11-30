@@ -139,7 +139,10 @@ if (meta.anchored) {
   // breakout in tension Nb = kc sqrt(f'c) hef^1.5 (17.4.2.2, SI kc = 7); pryout Vcp = kcp Ncb (17.5.3); interaction 17.6.3
   if (meta.anchor) {
     const a = meta.anchor, Ncb = a.kc * Math.sqrt(a.fc) * a.hef ** 1.5, phiN = a.phiN * Ncb, phiV = a.phiV * a.kcp * Ncb;
-    for (const x of anchors) { const rt = x.tension * 1000 / phiN, rv = x.shear * 1000 / phiV; Object.assign(x, { phiNcb: +(phiN / 1000).toFixed(2), phiVcp: +(phiV / 1000).toFixed(2), rT: +rt.toFixed(3), rV: +rv.toFixed(3), rTV: +((rt + rv) / 1.2).toFixed(3) }); }
+    // steel of the rod (17.4.1; 17.5.1.2 adhesive anchors: 0.6 As futa), phi 0.75 / 0.65; bond: the cracked bond stress the
+    // product must reach, tau = T / (phiN pi d hef) (17.4.5)
+    const phiNs = a.As ? 0.75 * a.As * a.futa : Infinity, phiVs = a.As ? 0.65 * 0.6 * a.As * a.futa : Infinity;
+    for (const x of anchors) { const rt = x.tension * 1000 / Math.min(phiN, phiNs), rv = x.shear * 1000 / Math.min(phiV, phiVs); Object.assign(x, { phiNcb: +(phiN / 1000).toFixed(2), phiVcp: +(phiV / 1000).toFixed(2), phiNsa: +(phiNs / 1000).toFixed(2), phiVsa: +(phiVs / 1000).toFixed(2), tauReq: +(x.tension * 1000 / (a.phiN * Math.PI * a.d * a.hef)).toFixed(2), rT: +rt.toFixed(3), rV: +rv.toFixed(3), rTV: +((rt + rv) / 1.2).toFixed(3) }); }
   }
 }
 // ---- leveller M10 class 4.6 in compression on the tensile stress area (short, no buckling): 0.9 x 240 x 58
