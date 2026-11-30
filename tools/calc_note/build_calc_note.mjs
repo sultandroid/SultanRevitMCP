@@ -53,6 +53,8 @@ function table({ head, rows, widths, size = 8.5, caption, align }) {
   return out;
 }
 
+// issuer: Samaya Factory by default; a report issued by a subcontractor sets meta.company, meta.company_web and its own meta.logo
+const COMPANY = M.company || "Samaya Factory";
 // ---------- cover ----------
 const cover = [];
 cover.push(para(img(M.logo, 70), { align: AlignmentType.CENTER, before: 10, after: 18 }));
@@ -68,7 +70,7 @@ cover.push(para(run(M.client_en, { size: 10 }), { align: AlignmentType.CENTER, a
 cover.push(...table({ head: ["Item", "Value"], rows: M.control, widths: [45, 120], size: 9 }));
 if (M.software_logo) { cover.push(para(run("ANALYSIS SOFTWARE", { size: 8, bold: true, color: C.muted }), { align: AlignmentType.CENTER, before: 6, after: 3 }));
   cover.push(para(img(M.software_logo, 55), { align: AlignmentType.CENTER, after: 4 })); }
-cover.push(para(run(`Samaya Factory  |  samaya-factory.com  |  ${M.status}`, { size: 8.5, color: C.muted }), { align: AlignmentType.CENTER, before: 6, after: 0 }));
+cover.push(para(run([COMPANY, M.company_web ?? (M.company ? "" : "samaya-factory.com"), M.status].filter(Boolean).join("  |  "),{ size: 8.5, color: C.muted }), { align: AlignmentType.CENTER, before: 6, after: 0 }));
 
 // ---------- front matter ----------
 const front = [para(run("DOCUMENT CONTROL", { size: 14, bold: true, color: C.navy }), { pageBreakBefore: true, align: AlignmentType.LEFT, after: 6, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: C.rule, space: 2 } } })];
@@ -98,7 +100,7 @@ for (const [bi, b] of spec.body.entries()) {
 // ---------- header / footer ----------
 const hdr = new Header({ children: [new Table({ layout: TableLayoutType.FIXED, width: { size: mm(USABLE_MM), type: WidthType.DXA }, columnWidths: [mm(30), mm(95), mm(40)],
   borders: { ...noBorders, bottom: { style: BorderStyle.SINGLE, size: 4, color: C.rule } }, rows: [new TableRow({ children: [
-    new TableCell({ width: { size: mm(30), type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [img(M.logo, 25)] })] }),
+    new TableCell({ width: { size: mm(30), type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [img(M.logo, M.logo_header_mm ?? 25)] })] }),
     new TableCell({ width: { size: mm(95), type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, children: [
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [run(M.header_title || M.title, { size: 7.5, bold: true, color: C.navy })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [run(M.header_sub || M.project_en, { size: 7.5, color: C.muted })] })] }),
@@ -107,10 +109,10 @@ const hdr = new Header({ children: [new Table({ layout: TableLayoutType.FIXED, w
       new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { after: 0 }, children: [run(`Rev ${M.rev}  -  ${M.date}`, { size: 7.5, color: C.muted })] })] }) ] })] })] });
 const ftr = new Footer({ children: [new Paragraph({ tabStops: [{ type: "center", position: mm(USABLE_MM / 2) }, { type: "right", position: mm(USABLE_MM) }],
   border: { top: { style: BorderStyle.SINGLE, size: 6, color: C.navy, space: 4 } },
-  children: [run(M.doc_no, { size: 8, color: C.muted }), new TextRun({ font: FONT, size: 16, color: C.muted, children: ["\tPage ", PageNumber.CURRENT, " of ", PageNumber.TOTAL_PAGES] }), run("\tSamaya Factory", { size: 8, color: C.muted })] })] });
+  children: [run(M.doc_no, { size: 8, color: C.muted }), new TextRun({ font: FONT, size: 16, color: C.muted, children: ["\tPage ", PageNumber.CURRENT, " of ", PageNumber.TOTAL_PAGES] }), run("\t" + COMPANY, { size: 8, color: C.muted })] })] });
 
 const doc = new Document({
-  creator: "Samaya Factory", title: `${M.doc_no} ${M.title}`, description: M.subtitle,
+  creator: COMPANY, title: `${M.doc_no} ${M.title}`, description: M.subtitle,
   features: { updateFields: true },
   styles: { default: { document: { run: { font: FONT, size: 20 } } },
     paragraphStyles: [{ id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", run: { font: FONT, size: 28, bold: true, color: C.navy } },

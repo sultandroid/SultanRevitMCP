@@ -52,7 +52,7 @@ P(`The frame was analysed in Autodesk Robot Structural Analysis Professional 202
 T(["Check", "Clause", "Governing location", "Ratio", "Result"], key, [44, 34, 52, 15, 20], "Table 1.1  Governing results (ratio = demand / design strength)", 8);
 L([
   `The frame, its welds, the deck plate and the levelling feet carry the ${m.payloadKg} kg payload of load category L (basis Section 3: all of Type 4 is L) at the deck centre and at the most flexible deck point, with the hood closed or raised. The highest ratio is ${f2(Math.max(mem.ratio, wld.ratio, plateMax, lev.ratio))} (${plateMax >= Math.max(mem.ratio, wld.ratio) ? "deck top plate under the payload" : "members"}).`,
-  `Resting on its levellers alone, the case would tip under the visitor push across its 780 mm depth (FS ${f2(stMin.FSoverturnVisitor)} < 1.5) and slide (FS ${f2(slideMin)} < 1.5). The four floor fixings drawn on A-1809 are therefore structural, not optional. Each must take ${f2(Tmax)} kN uplift and ${f2(Vmax)} kN shear (ULS). On the concrete side an M${A.d} anchor at ${A.hef} mm embedment in cracked concrete of f'c ${A.fc} MPa (basis Section 8) is at ${f2(ancMax)} of its capacity; the anchor's own steel and pull-out values come from the product approval once GBH names it.`,
+  `Resting on its levellers alone, the case would tip under the visitor push across its 780 mm depth (FS ${f2(stMin.FSoverturnVisitor)} < 1.5) and slide (FS ${f2(slideMin)} < 1.5). The four floor fixings drawn on A-1809 are therefore structural, not optional. Each must take ${f2(Tmax)} kN uplift and ${f2(Vmax)} kN shear (ULS). On the concrete side an M${A.d} anchor at ${A.hef} mm embedment in cracked concrete of f'c ${A.fc} MPa (basis Section 8) is at ${f2(ancMax)} of its capacity; the anchor's own steel and pull-out values come from the product approval once the product is chosen.`,
   `The welds are 3 mm fillets all round every tube end, the AISC 360-10 Table J2.4 minimum. On the 2 mm tube wall the wall at the weld toe governs, at ${f2(wld.ratio)}. The fabrication drawings must show 3 mm, not 2 mm.`,
   `Seismic actions are small at this site (SDS = 0.084 g, SDC A; Fp = 0.038 Wp with Ip = 1.5 as the basis requires). The visitor push governs the frame, the fixings and the stability.`,
   `The glass hood panels are designed in the GBH glazing calculation (Section 6). That calculation has not been issued; this report cannot be issued for approval without its reference.`,
@@ -101,9 +101,9 @@ T(["Item", "Mass (kg)", "Load (kN)", "Applied in the model", "Source"], [
   ["Front revision door: 1.5 mm steel + 6 mm Corian", f1(it.revisionDoor), f2(kN(it.revisionDoor)), "Top and bottom perimeter (G2)", "A-1809"],
   ["Hood glass, 5.40 m2 at 26.6 kg/m2 (2 x 5 mm + 1.52 PVB)", f1(it.hoodGlass), f2(kN(it.hoodGlass)), "Hood rim with offset torque (G3)", "A-1809 sheet 2"],
   ["Hood steel ring, Corian uplift ring, fittings", f1(it.hoodRing), f2(kN(it.hoodRing)), "Hood rim (G3)", "GBH FEA force 2 (1,700 N) less glass"],
-  ["Motor and pump unit; electrics and transformer", f1(it.motorPump + it.electrical), f2(kN(it.motorPump + it.electrical)), "Bottom perimeter (G4)", "Catalogue value, GBH to weigh"],
-  ["4 Tandem linear units", f1(it.actuators), f2(kN(it.actuators)), "End top members (G4)", "Catalogue value, GBH to weigh"],
-  ["Silica box and tray, Abloy lock, 2 spots", f1(it.silicaLockLights), f2(kN(it.silicaLockLights)), "Deck members (G4)", "Catalogue value, GBH to weigh"],
+  ["Motor and pump unit; electrics and transformer", f1(it.motorPump + it.electrical), f2(kN(it.motorPump + it.electrical)), "Bottom perimeter (G4)", "Catalogue value, to be weighed"],
+  ["4 Tandem linear units", f1(it.actuators), f2(kN(it.actuators)), "End top members (G4)", "Catalogue value, to be weighed"],
+  ["Silica box and tray, Abloy lock, 2 spots", f1(it.silicaLockLights), f2(kN(it.silicaLockLights)), "Deck members (G4)", "Catalogue value, to be weighed"],
   ["Total permanent D", f1(Dkg), f2(Dreal), "Robot reactions, cases 1 to 5, less the box-section excess", "Table 3.1"],
   [`Design payload Q`, f0(m.payloadKg), f2(kN(m.payloadKg)), "Q1 deck centre; Q2 quarter cross member", "Basis Section 3, load category L"],
 ], [55, 15, 15, 42, 38], "Table 2.4  Every component, its weight and where it is applied (no percentage allowances)", 7.5);
@@ -163,7 +163,7 @@ H2("4.3  Deck top plate");
 P(`The 4 mm top plate spans ${f0(Lp)} mm one way between deck members, simply supported, the Corian ignored. phi Mp = 0.9 fy t2 / 4 = ${f0(phiMp)} N mm/mm. Maintenance: effective width c + L/2 = ${f0(beff)} mm. Payload: 1.6 x ${f2(kN(m.payloadKg))} kN over 400 x 400 as a uniform load across the full span.`);
 T(["Load (factored 1.6)", "M (N mm/mm)", "phi Mp", "Ratio", "Result"], plate, [70, 25, 25, 20, 25], "Table 4.3  Deck top plate", 8);
 H2("4.4  Levelling feet");
-P(`M10 class 4.6 in compression on the tensile stress area (58 mm2), short threaded length, no buckling: phi Rn = 0.9 x 240 x 58 = ${f2(lev.cap)} kN against ${f2(lev.demand)} kN, ratio ${f2(lev.ratio)}. The GBH product data for the heavy-duty foot (MA-0024) is to show at least this load.`);
+P(`M10 class 4.6 in compression on the tensile stress area (58 mm2), short threaded length, no buckling: phi Rn = 0.9 x 240 x 58 = ${f2(lev.cap)} kN against ${f2(lev.demand)} kN, ratio ${f2(lev.ratio)}. The product data for the heavy-duty foot (MA-0024) is to show at least this load.`);
 H2("4.5  Floor fixings");
 P(`One fixing at each foot. Seismic shares are multiplied by the overstrength factor 2.5 (basis Section 5). The concrete side is checked to SBC 304-18 Chapter 17 (ACI 318-14) with f'c = ${A.fc} MPa (basis Section 8), cracked concrete, for an M${A.d} post-installed mechanical anchor at hef = ${A.hef} mm, one anchor per foot, away from slab edges. Breakout in tension: Nb = kc x sqrt(f'c) x hef^1.5 = ${A.kc} x ${Math.sqrt(A.fc)} x ${A.hef}^1.5 = ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (17.4.2.2), phi ${A.phiN}. Pry-out: Vcp = ${A.kcp} x Ncb (17.5.3), phi ${A.phiV}. Together: (T / phi N + V / phi V) / 1.2 (17.6.3). In seismic category A the extra earthquake rules of 17.2.3 do not apply (basis [A11]); the overstrength is kept as a project rule.`);
 T(["Foot", "X / Y (mm)", "T (kN)", "phi Ncb (kN)", "V (kN)", "phi Vcp (kN)", "T ratio", "V ratio", "T + V", "Result"], anc.map(a => [a.support, `${a.x} / ${a.y}`, f2(a.tension), f2(a.phiNcb), f2(a.shear), f2(a.phiVcp), f2(a.rT), f2(a.rV), f2(a.rTV), ok(Math.max(a.rT, a.rV, a.rTV))]), [10, 20, 14, 18, 14, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings: ULS demand against the concrete capacity", 7.5);
@@ -227,7 +227,9 @@ T(hB, allB.slice(30), wB, `Table B.2  Bars 31 to ${allB.length}`, 7);
 const spec = {
   out_docx: path.join(W, "12.04_SC_01_Structural_Calculation_Rev3_DRAFT.docx"),
   meta: {
-    logo: "C:/Users/user/samaya-doc-style-guide/assets/logos/samaya-factory-logo.png",
+    // issued by the showcase contractor, not by Samaya: GBH name and logo (from the GBH submittal packages)
+    company: "Glasbau Hahn GmbH", company_web: "", logo_header_mm: 32,
+    logo: `${ASEER}/02_Submittals/03_DD Documents/previous/Showcases Package/Submittal_13/Submittal 13 06-26-2026/Glasbau Hahn Logo.png`,
     client_logo: `${ASEER}/22_Revit_Files/Rfa/Title Block/logos/logo-client-moc.png`,
     software_logo: `${ASEER}/03_Design_Files/_work_reports/logo/robot_logo.png`,
     title: "Structural Calculation Report", subtitle: "Showcase 12.04_SC_01  |  Type 4-A plinth frame  |  Gallery G12",
@@ -236,11 +238,11 @@ const spec = {
     client_ar: "وزارة الثقافة", client_en: "Ministry of Culture", doc_no: "12.04_SC_01-CALC", rev: "3 DRAFT", date, status: "Draft for review - not for issue",
     control: [["Showcase", "12.04_SC_01, Type 4-A, 1400 x 800 x 2000 mm, gallery G12"], ["Document", "12.04_SC_01 structural calculation"], ["Revision", "3 (draft) - to design basis Rev 02"], ["Date", date],
       ["Design codes", "SBC 301-18, SBC 306-18 (AISC 360-10), SBC 304-18 (ACI 318-14)"], ["Software", `Autodesk Robot Structural Analysis Professional 2026 (${RTD})`],
-      ["Main contractor", "Samaya Investment Company"], ["Showcase contractor", "Glasbau Hahn GmbH"]],
+      ["Prepared by", "Glasbau Hahn GmbH (showcase contractor)"], ["Main contractor", "Samaya Investment Company"]],
     revisions: [["0", "09.11.2026", "Superseded", "Plinth frame from the Robot model"], ["1", "13.11.2026", "Superseded", "Code basis SBC 306 / SBC 304; weld cross-check"],
       ["2", "29.11.2026", "Superseded draft", "Rebuilt to design basis Rev 01: GBH frame geometry, itemised weights, 500 kg payload, glass offset torque, torsion, 3 mm welds, seismic SDS 0.084 g, one support arrangement, response matrix"],
       ["3", date, "Draft for review", "To design basis Rev 02: load category L, Ip 1.5, L/480 and L/500, six reactions per support, floor fixings checked with f'c 25 MPa"]],
-    signoff: [["Prepared", "Samaya Factory - Technical Office", "", date], ["Checked", "Ahmed Gad", "", ""], ["Approved", "", "", ""]],
+    signoff: [["Prepared", "Glasbau Hahn GmbH", "", date], ["Checked", "Glasbau Hahn GmbH", "", ""], ["Approved", "Glasbau Hahn GmbH", "", ""]],
   },
   body,
 };
