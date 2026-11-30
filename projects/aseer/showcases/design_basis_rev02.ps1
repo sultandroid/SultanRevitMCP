@@ -105,7 +105,7 @@ Fill (FindTable 'TYPE') @(
  @('G12 enclosed','2,000 x 800 x 2,450; 3,000 x 1,400 x 2,250','!S, each bay','Each variant checked'),
  @('Additional G12 variant','Per drawing register','!S','Own check'))
 Say (P 'Use the higher of the stated target') '!Payload as one block at the worst deck position: centre, quarter points, edges. For each bay: all bays loaded, then one bay alone. Check the empty case too.'
-Say (P 'Check bearing area, height and eccentricity') '!A Small type that later gets more than 250 kg becomes Large. GBH to confirm one set of sections per category.'
+Say (P 'Check bearing area, height and eccentricity') '!A type with more than 250 kg of payload is designed as Large. All types in one category use the same member sections.'
 $srcP = P 'Sources: D16'
 Say $srcP 'Sources: GBH Submittals 16 and 18, GBH weights schedule, MoC object schedule Rev V3 (weights exclude mounts). The G8 display wall and the rock stone foundation are outside this basis.'
 HLPart $srcP 'The G8 display wall and the rock stone foundation are outside this basis.'
@@ -123,7 +123,7 @@ Fill $t @(
  @('!Plinths','!Plinth loads go to the bottom deck, then the frame and supports.'),
  @('Visitors','From the specification, at accessible positions.'),
  @('Operation','Access and opening loads, case open and closed.'),
- @('!Lifting hoods','!Hood lifts about its own height (no sliding doors). On display it is closed and locked, so visitor loads act on the closed hood. Opened only by trained staff with the area closed. Check hood, supports and lifting units under self-weight and uneven sharing, travelling and fully open (half the hood on one unit for the unit rating). A 0.5 kN push at the open hood bottom edge stays unless the responsible structural engineer records otherwise before approval.'),
+ @('!Lifting hoods','!Hood lifts about its own height (no sliding doors). On display it is closed and locked, so visitor loads act on the closed hood. Opened only by trained staff with the area closed. Check hood, supports and lifting units under self-weight and uneven sharing, travelling and fully open (half the hood on one unit for the unit rating). A 0.5 kN push acts at the open hood bottom edge.'),
  @('Temperature, earthquake, other','Thermal movement. Seismic to Section 6, both directions. No wind, snow or rain indoors.'))
 
 # ---- 5 combinations
