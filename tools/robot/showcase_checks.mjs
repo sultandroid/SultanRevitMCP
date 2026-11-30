@@ -80,7 +80,7 @@ welds.sort((a, b) => b.ratio - a.ratio);
 // ---- deflection (SLS, relative to the chord): deck and pedestal top span/360
 const dmax = {}; for (const [id, cn, x, ux, uy, uz] of R.defl) { const v = Math.hypot(uy, uz); if (!dmax[id] || v > dmax[id].v) dmax[id] = { v, cn }; }
 const dl = meta.deflLimit || {};
-const defl = M.bars.filter(b => Math.abs(N[b.n1].z - N[b.n2].z) < 1e-6).map(b => { const L = Math.hypot(N[b.n2].x - N[b.n1].x, N[b.n2].y - N[b.n1].y) * 1000; const d = dmax[b.id]; const k = dl[b.grp] || 360; return { bar: b.id, grp: b.grp, L: Math.round(L), d: +d.v.toFixed(2), span: k, limit: +(L / k).toFixed(2), combo: d.cn, ratio: +(d.v / (L / k)).toFixed(3) }; }).sort((a, b) => b.ratio - a.ratio);
+const defl = M.bars.filter(b => Math.abs(N[b.n1].z - N[b.n2].z) < 1e-6).map(b => { const L = Math.hypot(N[b.n2].x - N[b.n1].x, N[b.n2].y - N[b.n1].y) * 1000; const d = dmax[b.id]; const k = dl[b.grp] || dl.default || 360; return { bar: b.id, grp: b.grp, L: Math.round(L), d: +d.v.toFixed(2), span: k, limit: +(L / k).toFixed(2), combo: d.cn, ratio: +(d.v / (L / k)).toFixed(3) }; }).sort((a, b) => b.ratio - a.ratio);
 // ---- feet: uplift (compression only), reaction table
 const feet = M.supports.map(id => {
   const rows = R.reactions.filter(r => r[0] === id);
@@ -119,7 +119,7 @@ for (const dir of ['+X', '-X', '+Y', '-Y']) {
 // ---- frequency (Rayleigh): sway under Eh = 0.025 W at the deck
 const dispE = Math.max(...R.nodes.filter(r => r[1] === SC.X || r[1] === SC.Y).map(r => Math.hypot(r[2], r[3]))); // mm
 const freq = 1 / (2 * Math.PI) * Math.sqrt(M.meta.kh * g / (dispE / 1000));
-// ---- anchored supports: anchor tension / shear demands (seismic share x overstrength), no concrete strength assumed
+// ---- anchored supports: anchor tension / shear demands (seismic share x overstrength); concrete side checked when meta.anchor gives f'c
 let anchors = null;
 if (meta.anchored) {
   const rc = {}; for (const [n, cn, fx, fy, fz] of R.reactions) (rc[n] ||= {})[cn] = { fx, fy, fz };
@@ -135,6 +135,12 @@ if (meta.anchored) {
     }
     return { support: id, x: +(N[id].x * 1000).toFixed(0), y: +(N[id].y * 1000).toFixed(0), tension: +(T.v / 1000).toFixed(2), tCombo: T.cb, tName: T.name, shear: +(V.v / 1000).toFixed(2), vCombo: V.cb, vName: V.name };
   });
+  // ACI 318-14 Ch. 17 (SBC 304), single post-installed anchor away from edges, cracked concrete (psi = 1.0, lambda = 1.0):
+  // breakout in tension Nb = kc sqrt(f'c) hef^1.5 (17.4.2.2, SI kc = 7); pryout Vcp = kcp Ncb (17.5.3); interaction 17.6.3
+  if (meta.anchor) {
+    const a = meta.anchor, Ncb = a.kc * Math.sqrt(a.fc) * a.hef ** 1.5, phiN = a.phiN * Ncb, phiV = a.phiV * a.kcp * Ncb;
+    for (const x of anchors) { const rt = x.tension * 1000 / phiN, rv = x.shear * 1000 / phiV; Object.assign(x, { phiNcb: +(phiN / 1000).toFixed(2), phiVcp: +(phiV / 1000).toFixed(2), rT: +rt.toFixed(3), rV: +rv.toFixed(3), rTV: +((rt + rv) / 1.2).toFixed(3) }); }
+  }
 }
 // ---- leveller M10 class 4.6 in compression on the tensile stress area (short, no buckling): 0.9 x 240 x 58
 const levCap = 0.9 * 240 * 58;

@@ -64,7 +64,7 @@ const items = {
 items.unmodelledSteel = +(items.frameGBH - items.tubesModelled - items.topPlate).toFixed(1);
 items.hoodRing = +(1700 / g - items.hoodGlass).toFixed(1);
 const hood = items.hoodGlass + items.hoodRing;
-const payloadKg = 500;                   // basis Rev 01 Section 3: 4-A G12 large, 500 kg target (OB238 180 kg, OB237 413 kg)
+const payloadKg = 500;                   // basis Rev 02 Section 3: Type 4 is load category L, 500 kg (OB237 413.5 kg in 12.04_SC_03; OB238 180 kg here)
 const line = (list, totalN, dir = 'PZ', sign = -1) => list.map(b => [b.id, dir === 'PX' ? sign * totalN / sum(list) : 0, dir === 'PY' ? sign * totalN / sum(list) : 0, dir === 'PZ' ? sign * totalN / sum(list) : 0]);
 // glass eccentricity (closed hood on the deck rim): glass outer face 1392 x 792, centre 5.76 mm in -> 690.2 / 390.2 from the case centre;
 // top bar centrelines at 672 / 370 -> e = 18.2 mm on the long sides, 20.2 mm on the ends
@@ -105,8 +105,8 @@ const visitor = (F, axis, s) => {
 };
 const FvY = Math.max(890, 730 * 1.384), FvX = Math.max(890, 730 * 0.780);
 loads.LpX = visitor(FvX, 'X', 1); loads.LmX = visitor(FvX, 'X', -1); loads.LpY = visitor(FvY, 'Y', 1); loads.LmY = visitor(FvY, 'Y', -1);
-// seismic, basis Rev 01 Section 6: Fp = 0.025 Wp at each mass (z/h = 0, basement slab); Ev = 0.017 D in the combinations
-const kh = 0.025, ev = 0.017, omega = 2.5;
+// seismic, basis Rev 02 Section 6: Ip 1.5, Fp = 0.3 SDS Ip Wp = 0.0378 Wp at each mass (z = 0, basement); Ev = 0.017 D in the combinations
+const kh = 0.0378, ev = 0.017, omega = 2.5;
 const seis = dir => {
   const bl = [], nl = [];
   for (const k of ['G1b', 'G2', 'G3', 'G4']) for (const r of loads[k]) bl.push([r[0], dir === 'X' ? kh * -r[3] : 0, dir === 'Y' ? kh * -r[3] : 0, 0]);
@@ -128,8 +128,8 @@ const cases = [
   { no: 10, key: 'LpY', name: `L Visitor ${(FvY / 1000).toFixed(2)} kN +Y at 1100`, nature: 'live' },
   { no: 11, key: 'LmY', name: `L Visitor ${(FvY / 1000).toFixed(2)} kN -Y at 1100`, nature: 'live' },
   { no: 12, key: 'M', name: 'M Maintenance 1.5 kN at the deck centre, objects removed', nature: 'live' },
-  { no: 13, key: 'EX', name: 'Eh X: Fp = 0.025 Wp', nature: 'seis', dead: [kh, 0, 0] },
-  { no: 14, key: 'EY', name: 'Eh Y: Fp = 0.025 Wp', nature: 'seis', dead: [0, kh, 0] },
+  { no: 13, key: 'EX', name: 'Eh X: Fp = 0.038 Wp', nature: 'seis', dead: [kh, 0, 0] },
+  { no: 14, key: 'EY', name: 'Eh Y: Fp = 0.038 Wp', nature: 'seis', dead: [0, kh, 0] },
   { no: 15, key: 'G3o', name: 'G3 open: hood raised on the 4 linear units (replaces G3)', nature: 'live' },
 ];
 const D = f => [[1, f], [2, f], [3, f], [4, f], [5, f]];
@@ -164,7 +164,9 @@ const combos = [
 ];
 const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, fu: 3.6e8, rho: 7850 }, nodes, bars, supports: nodes.filter(n => n.sup).map(n => n.id), loads, moments, nodal, cases, combos,
   meta: { job: '12.04_SC_01', section: 'SHS 40x40x2', items, hood, payloadKg, eX, eY, wHood, FvX, FvY, hArm, kh, ev, omega, Lx, Ly, zb, zm, zt, fx, fy, yAct,
-    visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 500, deck: 360 },
+    visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 500, default: 480 },
+    // basis Rev 02 Section 8: f'c 25 MPa; assumed M10 post-installed mechanical anchor, hef 60 mm, cracked concrete (product to be confirmed by GBH)
+    anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0 },
     anchored: true, tubeLen: +tubeLen.toFixed(3), cNode, qNode, actNodes } };
 fs.writeFileSync(process.argv[2], JSON.stringify(model, null, 1));
 console.log(`nodes ${nodes.length}, bars ${bars.length}, supports ${model.supports.join(',')}; tubes ${tubeLen.toFixed(2)} m = ${tubeKgEN.toFixed(1)} kg`);
