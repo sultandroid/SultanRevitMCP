@@ -121,7 +121,7 @@ Fill $t @(
  @('!Plinths','!A plinth inside the case loads the bottom deck, then the frame and the supports.'),
  @('Visitors','Visitor loads from the specification at the accessible positions.'),
  @('Operation','Access and opening loads, with the case open and closed.'),
- @('!Lifting hoods','!Cases without sliding doors open by lifting the hood about its own height. Check it raised: hood weight on its lifting units (half the hood on one unit for the unit rating) and a 0.5 kN push in any direction at the hood bottom edge, for the frame, the units, stability and the fixings.'),
+ @('!Lifting hoods','!Cases without sliding doors open by lifting the hood about its own height. On display the hood is closed and locked; visitor loads are checked with it closed. It is opened only by trained staff, with the area closed to visitors. Check the hood, its supports and lifting units under self-weight and uneven sharing, during travel and fully open (half the hood on one unit for the unit rating). A 0.5 kN push in any direction at the open hood bottom edge stays in the check unless the responsible structural engineer records its omission or replacement before this basis is approved.'),
  @('Temperature, earthquake, other','Thermal movement; seismic as Section 6 in both directions. No wind, snow or rain indoors.'))
 
 # ---- 5 combinations
@@ -167,7 +167,7 @@ $a4 = P 'The summary table, the model and the drawings must show'
 Say $a4 '!Levelling feet only set the level; the anchors take uplift and horizontal loads.'
 $a5 = After $a4 'x'; Say $a5 '!Most showcases sit in Basement 2 on the slab on grade. The G3 table sits in Basement 1 on the ribbed slab, anchored into the ribs. Anchor length follows the floor build-up at each location.'
 $a6 = After $a5 'x'; Say $a6 '!Slab tests: ACES cores to ASTM C42 (reports AA.MMR26000302 and AA.MMR26000303 Rev.1, March 2026) gave 30.6 MPa (basement top layer), 29.0 and 40.1 MPa (basement slab on grade) and 30.5 MPa (lower ground floor). Their equivalent strength is 25.7 MPa (ACI 562-16 Section 6.4.3: 4 cores, mean 32.6 MPa, variation 0.16), so f''c = 25 MPa is used. The assessment report R01 (35 MPa design strength) agrees. The 20.7 MPa in the sample reports is not used.'
-$a7 = After $a6 'x'; Say $a7 '!Anchors: GBH fixes each case with 4 x M10 Hilti injected (chemical) anchors, one per foot. Check steel, concrete breakout, bond and pry-out to SBC 304 Chapter 17 [A11, A12] with the values in the Hilti approval of the chosen system.'
+$a7 = After $a6 'x'; Say $a7 '!Anchors: Hilti HIT-HY 200-A V3 injected anchors with HAS-U rods, one per foot (the GBH system). Rod size, grade, embedment, edge distance and spacing are set by each showcase calculation to SBC 304 Chapter 17 [A11, A12] and are binding on the drawings and on site; drilling and setting follow the Hilti instructions (ETA-18/0972).'
 
 # ---- 9 loads on the building
 Say (P 'Each report gives the loaded case weight') 'Each report gives the case weight and the reactions at every support:'

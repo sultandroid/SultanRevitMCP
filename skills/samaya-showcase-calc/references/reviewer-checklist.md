@@ -98,3 +98,7 @@ reaction table, support statement, pedestal statement) and point to the section 
 ## Location on the grids (user, 30 Nov 2026)
 - Every showcase report locates the case on the building grids: key plan (tools/robot/showcase_keyplan.mjs) and a setting-out table of the centre and every fixing from two grids, so the building structural engineer can place each fixing on the slab drawings.
 - Read the position from the NRS layout DWG (AutoCAD core console DXFOUT, then the block insertion and rotation). The block insertion point is NOT the case centre: take the centre of the block outline (Type 4-A: 108 mm off). Model meta.location holds grids, centre, rotation.
+
+## Fixings and lifting hoods (user, 30 Nov 2026)
+- The anchor system stays the contractor's (Aseer: Hilti HIT-HY 200-A V3 + HAS-U, ETA-18/0972), but its size, grade, hef, edge distance, spacing and bracket are set by our calculation and written as a binding specification table for the drawings and the site. Drilling, cleaning, curing and torque follow the Hilti instructions (MPII); do not invent product setting values.
+- Lifting hoods: closed and locked on display (visitor loads with the hood closed); opened only by trained staff with the area closed; check self-weight and uneven sharing during travel and fully open. The 0.5 kN open-hood push stays unless the responsible engineer records its removal before the basis is approved. Write it briefly, no emphasis.
