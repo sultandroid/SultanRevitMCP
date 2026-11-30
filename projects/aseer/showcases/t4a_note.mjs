@@ -55,7 +55,7 @@ const zCG = hz => { const ps = [...parts, [m.hood, hz]]; return ps.reduce((s, [w
 const zClosed = zCG(zl.hoodC), zRaised = zCG(zl.hoodC + HO.travel);
 // ---- thickness tolerance sensitivity (comment 7): design wall 0.93 t (AISC B4.2 practice for ERW HSS)
 const tol = 0.93, memTol = mem.ratio / tol, wallTol = wld.rWall / tol, jTol = jnt.ratio * ((S.t * (S.B + 5 * S.t) ** 2) / (tol * S.t * (S.B + 5 * tol * S.t) ** 2));
-// ---- glass hood (basis 7 glazing): MA-0036, 2 x 5 mm low-iron annealed float + 2 x 0.76 PVB. Panels on four edges (bottom in
+// ---- glass hood (basis 7 glazing): FI_GL_04, MA-0006 Rev.01, 2 x 5 mm low-iron annealed float + 2 x 0.76 PVB. Panels on four edges (bottom in
 // the ring, other edges bonded), no shear transfer through the PVB (each ply alone). EN 16612: f_gd = kmod f_gk / gM,A.
 // Visitor loads on a panel: SBC 301-18 4.5.1, 0.73 kN/m at 1100 mm and 0.22 kN on 305 x 305 anywhere.
 const GL = { plies: [5, 5], sw: 26.6 * g / 1e6, yv: 1100 - 957.5, bond: 11.52 * Math.SQRT2, sDes: 0.14 };
@@ -76,6 +76,14 @@ const glMax = gl.reduce((x, y) => (y.ratio > x.ratio ? y : x));
 const vEdge = Math.max(...gl.map(r => Math.max(r.s.edges.left, r.s.edges.right, r.s.edges.top))), tauBond = vEdge / GL.bond;
 const vRing = Math.max(...gl.map(r => r.s.edges.bottom));
 const wGl = gl.reduce((x, y) => (y.s.w > x.s.w ? y : x));
+const biteReq = Math.ceil(vEdge / GL.sDes);   // bond width needed for the service line force, mm
+// 0.89 kN concentrated (SBC 301 4.5.1, top of a guard): applied to the case as a whole (Sections 3 to 5). On one pane, for
+// information only: 100 x 40 mm patch, mid-pane, at 1100 mm, and 30 mm below the bonded top edge.
+const pt = (p, y, F) => ({ type: "patch", x: pan[p][0] / 2, y, w: 100, h: 40, P: F });
+const g89 = [["mid-pane", "side", 993.5 / 2], ["at 1100 mm", "side", GL.yv], ["at the top edge", "side", 993.5 - 30]].map(([where, p, y]) => {
+  const u = gRun(p, [pt(p, y, 1.6 * 890)]), s = gRun(p, [pt(p, y, 890)]);
+  return { where, sigma: u.sigma, ratio: u.sigma / fS, edge: Math.max(s.edges.top, s.edges.left, s.edges.right) };
+});
 // ---- key results (summary generated from these rows)
 const key = [
   ["Members: axial, biaxial bending, shear, torsion", "SBC 306 (AISC 360-10) H1-1, H3-6", `bar ${mem.bar} (${mem.grp}), ${cname[mem.combo]}`, f2(mem.ratio), ok(mem.ratio)],
@@ -87,8 +95,8 @@ const key = [
   ["Displacement, absolute (rim, deck)", "basis 7: L/500 rim, L/480 deck", absMax.item, f2(absMax.ratio), ok(absMax.ratio)],
   ["Floor fixings: Hilti M10 injected", "SBC 304 17.4, 17.5, 17.6; f'c 25 MPa", `4 x M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
   [`Hood raised ${f0(HO.travel * 1000)} mm, pushed ${f2(HO.push / 1000)} kN`, "basis 4: lifting hoods; H1-1, H3-6", hoOK ? `bar ${hoMem.bar} (${hoMem.grp}), ${cname[hoMem.combo]}` : `combinations ${HR ? HR.combos.join(", ") : "-"}`, hoOK ? f2(hoMem.ratio) : "-", hoOK ? ok(hoMem.ratio) : "NOT VERIFIED"],
-  ["Glass hood panels, 55.4 laminated annealed", "EN 16612; SBC 301 4.5.1 loads", glMax.what, f2(glMax.ratio), ok(glMax.ratio)],
-  ["Glass bonded corners (service)", "ETAG 002 design stress 0.14 MPa", `${f2(vEdge)} N/mm on a ${f1(GL.bond)} mm mitre`, f2(tauBond / GL.sDes), ok(tauBond / GL.sDes)],
+  ["Glass hood panes, FI_GL_04 (55.4 annealed)", "EN 16612; SBC 301 4.5.1 pane loads", glMax.what, f2(glMax.ratio), ok(glMax.ratio)],
+  ["Glass bonded corners, DC 993 (service)", "ETAG 002 design stress 0.14 MPa", `${f2(vEdge)} N/mm: bite ${biteReq} mm needed`, f2(tauBond / GL.sDes), "OK if Table 1.2 met"],
   ["Stability on levellers alone (information)", "basis 7: FS >= 1.5; basis 8: fixed", `visitor ${stMin.dir}: FS ${f2(stMin.FSoverturnVisitor)} / sliding ${f2(slideMin)}`, "-", "Held by fixings"],
   ["First natural frequency (hood closed)", "basis 7: above 2.9 Hz", `${f1(fMin)} Hz (loaded)`, "-", fMin > 2.9 ? "OK" : "FAILS"],
 ];
@@ -103,7 +111,8 @@ const open = [
   ["Levelling feet", `Rated for at least ${f2(lev.demand)} kN axial (ULS) at maximum adjustment.`],
   ["Linear lifting units", `Each, at full travel (ULS): ${f2(2.4 * hoW)} kN vertical, ${f2(1.6 * 2 * hoV)} kN shear, ${f2(brkt)} kN m bending; lateral stiffness at least ${f1(kUnit)} N/mm; synchronised, with end stops and controlled descent (Table 4.8).`],
   ["Lifting unit brackets", `Across the full 40 mm tube face; ${f2(brkt)} kN m against ${f2(JC.McIp)} kN m (Table 4.5).`],
-  ["Glass", `55.4 laminated low-iron float (MA-0036), panels on four edges: bottom edge in the ring, the other edges bonded. Bond: structural silicone or UV adhesive, design stress at least ${f2(GL.sDes)} MPa, over the full ${f1(GL.bond)} mm mitre (Section 6).`],
+  ["Glass", "FI_GL_04, MA-0006 Rev.01: 55.4 laminated, Guardian Clarity on UltraClear float, 5 / 0.76 + 0.76 PVB / 5. Annealed; panels on four edges, bottom edge in the ring (Section 6)."],
+  ["Glass corner bond (condition)", `Dow Corning 993 structural silicone (MA-0006 Rev.01) on every bonded edge, bite at least ${biteReq} mm (${f1(GL.bond)} mm mitre assumed). The glass check is closed only when the GBH hood corner detail shows this joint and bite.`],
   ["Secondary parts", "35x35 and 50x30 tubes, flats, angles and plates carry only the Corian, door and equipment weights of Table 2.4 (Section 3.1)."],
   ["Equipment", `Weights of Table 2.4, ${f0(it.motorPump + it.electrical + it.actuators + it.silicaLockLights)} kg. A heavier unit needs a recheck.`],
   ["Corian", "Joints sized for the movement of Section 5.4 with the Corian data sheet expansion coefficient."],
@@ -119,7 +128,7 @@ L([
   `Fixed to the floor. On its levellers alone it would tip (FS ${f2(stMin.FSoverturnVisitor)}) and slide (FS ${f2(slideMin)}). Each fixing takes ${f2(Tmax)} kN uplift and ${f2(Vmax)} kN shear; the Hilti M${A.d} anchors work at ${f2(ancMax)}.`,
   `Hood raised and pushed ${f2(HO.push / 1000)} kN: highest member ratio ${hoOK ? f2(hoMem.ratio) : "NOT VERIFIED"}. Lifting units to Table 4.8.`,
   `Seismic is small (SDS 0.084 g, Fp = 0.038 Wp). Visitor push and rim payload govern.`,
-  `Glass hood (55.4 laminated annealed): highest ratio ${f2(glMax.ratio)}; bonded corners ${f2(tauBond / GL.sDes)}.`,
+  `Glass hood (FI_GL_04, 55.4 annealed): highest pane ratio ${f2(glMax.ratio)} under the SBC 301 4.5.1 pane loads; the 0.89 kN acts on the case as a whole (Table 6.1). Bonded corners ${f2(tauBond / GL.sDes)}, subject to the corner detail (Table 1.2).`,
 ]);
 H2("1.1  Requirements for drawings and fabrication");
 T(["Item", "Requirement"], open, [38, 127], "Table 1.2  Values fixed by this report, binding on the drawings, purchase and fabrication", 7.5);
@@ -306,32 +315,43 @@ const dT = 12, Lf = 1392, aS = 12e-6, aG = 9e-6;
 P(`Thermal (comment 26), ${dT} K over ${Lf} mm: steel ${f2(aS * dT * Lf)} mm, glass ${f2(aG * dT * Lf)} mm, difference ${f2((aS - aG) * dT * Lf)} mm. Corian joints: Table 1.2. One anchor per foot: no restraint.`);
 // ================= 6 GLASS
 H1("6  Glass hood");
-P("Five panels of 55.4 laminated low-iron glass (MA-0036: 2 x 5 mm Guardian UltraClear float, 2 x 0.76 mm PVB, 11.52 mm): sides 1392 x 993.5, ends 769 x 993.5, top 1392 x 792. Annealed float, no heat treatment.");
+P("Five panels of FI_GL_04 glass (MA-0006 Rev.01): 55.4 laminated, Guardian Clarity on UltraClear float, 5 / 0.76 + 0.76 PVB / 5, 11.52 mm. Sides 1392 x 993.5, ends 769 x 993.5, top 1392 x 792. Annealed float, no heat treatment. Corners bonded with Dow Corning 993 structural silicone (MA-0006 Rev.01).");
+P("Visitor loads. The basis (Section 4) takes visitor loads from the specification; section 10 12 00 gives no value. SBC 301-18 Section 4.5.1 is used, each load where the code puts it:");
+T(["SBC 301-18 4.5.1 load", "Where it acts", "Checked in"], [
+  ["0.73 kN/m, any direction", "Along the case at 1100 mm", "Frame, fixings, stability (Sections 3 to 5); each pane (Table 6.3)"],
+  ["0.89 kN concentrated, any direction", "Top of a guard: the case as a whole", "Frame, fixings, stability (Sections 3 to 5): 0.89 kN end, 1.01 kN side"],
+  ["0.22 kN on 305 x 305 mm", "Panel fillers: each pane, anywhere", "Each pane (Table 6.3)"],
+], [45, 50, 70], "Table 6.1  Visitor loads and where each one is checked", 8);
 T(["Item", "Basis"], [
   ["Supports", "Four edges simply supported: bottom edge in the steel / Corian ring, the other edges bonded glass to glass (mitred corners)"],
   ["Laminate", "No shear transfer through the PVB: each 5 mm ply carries half the load (lower bound, any temperature and duration)"],
-  ["Visitor loads on a panel", "SBC 301-18 Section 4.5.1: 0.73 kN/m at 1100 mm (142 mm above the glass bottom edge), and 0.22 kN on 305 x 305 mm at the panel centre"],
+  ["Pane loads", "0.73 kN/m at 1100 mm (142 mm above the glass bottom edge); 0.22 kN on 305 x 305 mm at the pane centre"],
   ["Permanent", `Self-weight ${f1(26.6)} kg/m2 on the top panel`],
   ["Factors", "1.6 visitor, 1.2 permanent (SBC 301 2.3.2, A1)"],
   ["Design strength", `EN 16612: f_gd = kmod x 45 / 1.8. Visitor (5 min): kmod ${f3(kS)}, ${f1(fS)} MPa. Permanent (50 years): kmod ${f3(kP)}, ${f1(fP)} MPa`],
   ["Method", "Kirchhoff plate theory, finite differences on a 10 mm mesh; agrees with Roark Table 11.4 within 4 %"],
   ["Hood raised", `The ${f2(HO.push / 1000)} kN push acts on the hood steel ring, in the plane of the glass`],
-], [38, 127], "Table 6.1  Glass check basis", 8);
+], [38, 127], "Table 6.2  Glass check basis", 8);
 T(["Panel and load", "Stress MPa (ULS)", "Design MPa", "Ratio", "Deflection mm (service)", "Result"],
-  gl.map(r => [r.what, f1(r.u.sigma), f1(r.f), f2(r.ratio), f2(r.s.w), ok(r.ratio)]), [62, 22, 20, 15, 26, 20], "Table 6.2  Glass panels", 8);
+  gl.map(r => [r.what, f1(r.u.sigma), f1(r.f), f2(r.ratio), f2(r.s.w), ok(r.ratio)]), [62, 22, 20, 15, 26, 20], "Table 6.3  Glass panes", 8);
+P("For information, the 0.89 kN concentrated load placed on one side pane (100 x 40 mm):");
+T(["0.89 kN on one pane", "Stress MPa (ULS)", "Design MPa", "Ratio", "Corner line force N/mm (service)"],
+  g89.map(r => [r.where, f1(r.sigma), f1(fS), f2(r.ratio), f2(r.edge)]), [50, 28, 25, 20, 42], "Table 6.4  0.89 kN on a single pane (not a code case for a panel filler)", 8);
+P(`On a single pane the annealed glass would need fully toughened plies, and at the top edge the silicone would need a ${Math.ceil(Math.max(...g89.map(r => r.edge)) / GL.sDes)} mm bite. SBC 301 4.5.1 applies the 0.89 kN to the top of the guard system, so it stays on the case as a whole (Table 6.1).`);
 P(`Deflection: largest ${f2(wGl.s.w)} mm (${wGl.what.split(":")[0].toLowerCase()}), span / ${f0(Math.min(...pan[wGl.p]) / wGl.s.w)}. No visible movement; the seals and the ring take it.`);
 P(`One ply broken (top panel, over the objects): the other 5 mm ply carries the self-weight, ${f2(glBroken.sigma)} MPa against ${f1(fP)} MPa (ratio ${f2(glBroken.sigma / fP)}). The PVB holds the fragments in place.`);
-T(["Joint", "Line force N/mm (service)", "Width mm", "Stress MPa", "Design MPa", "Ratio"], [
-  ["Bonded corners (vertical and top edges)", f2(vEdge), f1(GL.bond), f3(tauBond), f2(GL.sDes), f2(tauBond / GL.sDes)],
+T(["Joint", "Line force N/mm (service)", "Bite needed mm", "Bite assumed mm", "Ratio", "Status"], [
+  ["Bonded corners, DC 993 (vertical and top edges)", f2(vEdge), String(biteReq), f1(GL.bond), f2(tauBond / GL.sDes), "Condition, Table 1.2"],
   ["Bottom edge on the ring (bearing)", f2(vRing), "-", "-", "-", "Into the rim (G3)"],
-], [52, 28, 18, 20, 20, 27], "Table 6.3  Bonded corners: line force from the panel edge reactions (Kirchhoff shear), ETAG 002 design stress for structural silicone", 8);
+], [52, 24, 20, 22, 15, 32], "Table 6.5  Bonded corners: line force from the pane edge reactions (Kirchhoff shear); ETAG 002 design stress 0.14 MPa", 8);
+P(`MA-0006 Rev.01 gives the sealant (Dow Corning 993) but not the joint size. The check holds for a bite of at least ${biteReq} mm on every bonded edge. It is closed when the GBH hood corner detail shows that joint (Table 1.2).`);
 // ================= 7 CONCLUSIONS
 H1("7  Conclusions");
 L([
   `${SEC} tubes and a ${tp} mm deck plate carry every case. Highest ratios: members ${f2(mem.ratio)}, joints ${f2(jnt.ratio)}, welds ${f2(wld.ratio)}, deck plate ${f2(plateMax)}, foot rod ${f2(lev.ratio)}, fixings ${f2(ancMax)}; displacements within limits; first frequency ${f1(fMin)} Hz.`,
   `Fixed to the floor; the four fixings are structural.`,
   `Drawings to show ${SEC} tubes, the ${tp} mm deck plate, 3 mm welds and the fixing specification of Table 4.7.`,
-  `Glass hood: highest ratio ${f2(glMax.ratio)}, bonded corners ${f2(tauBond / GL.sDes)}, one ply broken ${f2(glBroken.sigma / fP)}.`,
+  `Glass hood (FI_GL_04, MA-0006 Rev.01): highest pane ratio ${f2(glMax.ratio)}, one ply broken ${f2(glBroken.sigma / fP)}. Bonded corners ${f2(tauBond / GL.sDes)} with a DC 993 bite of at least ${biteReq} mm; the glass check is closed when the hood corner detail shows it.`,
   `Drawings, purchase and fabrication to Table 1.2.`,
 ]);
 // ================= APPENDIX A response matrix
@@ -377,9 +397,9 @@ const R4 = [
   ["24", "Glass rim displacement", "Table 5.2"],
   ["25", "Natural frequency", "Table 5.4: empty, loaded, hood raised (unit stiffness)"],
   ["26", "Thermal movement", "Section 5.4; Corian joints in Table 1.2"],
-  ["27", "Glass calculations", "Section 6: all five panels, stress and deflection (Table 6.2)"],
-  ["28", "Glass design", "Section 6: 55.4 laminated checked, Table 6.2"],
-  ["29", "Bonded connections", "Section 6: line force on the bonded corners (Table 6.3)"],
+  ["27", "Glass calculations", "Section 6: all five panes, stress and deflection (Table 6.3)"],
+  ["28", "Glass design", "Section 6: FI_GL_04 (MA-0006 Rev.01) checked, Table 6.3"],
+  ["29", "Bonded connections", "Section 6: line force and bite on the bonded corners (Table 6.5)"],
   ["30", "Glass safety", "Section 6: one ply broken, top panel"],
   ["31", "Lifting unit capacity", "Demands and stiffness in Table 4.8; binding in Table 1.2"],
   ["32", "Uneven distribution", "Units and brackets sized for the push on two units (Table 4.8)"],
