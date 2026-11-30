@@ -153,7 +153,7 @@ Fill (FindTable 'CHECK') @(
  @('CHECK','LIMIT'),
  @('Steel','AISC 360-10, LRFD. Ratio max 1.00 for members, welds, bolts, levellers and anchors. Fillet welds to SBC 306 Tables 10-4 and 10-5 (A9, A10).'),
  @('Torsion','Offset glass, doors or loads: check torsion with bending (SBC 306 8.3.2, A8) and report the torque.'),
- @('!Deflection','!Frame and deck L/480. Members carrying glass, doors or the hood L/500. Cantilevers 2L. Example: 2.4 m span, 5 mm.'),
+ @('!Deflection','!Frame and deck L/480. Members carrying glass, doors or the hood L/500. Cantilevers 2L. Example: 2.4 m span, 5 mm. These are project limits, stricter than the code (L/360; glass L/175).'),
  @('!Glazing','!11.52 mm low-iron laminated (2 x 5 + 1.52 PVB), fixed for the project. Report stress, deflection and fixings.'),
  @('!Stability','!Overturning FS 1.5 on permanent weight. Anchors take any shortfall and all sliding, no friction.'),
  @('Vibration','First natural frequency above 2.9 Hz.'),
@@ -168,7 +168,7 @@ Say (P 'Anchored base plates') '!Fixed: a welded base plate with at least four a
 $a4 = P 'The summary table, the model and the drawings must show'
 Say $a4 '!Levelling feet set the level only. Anchors take uplift and horizontal loads.'
 $a5 = After $a4 'x'; Say $a5 '!Most cases stand in Basement 2 on the slab on grade. The G3 table is in Basement 1 on the ribbed slab, anchored into the ribs. Anchor length follows the floor build-up.'
-$a6 = After $a5 'x'; Say $a6 '!Slab tests: ACES cores, ASTM C42 (AA.MMR26000302 and AA.MMR26000303 Rev.1, March 2026): 30.6 MPa basement top layer, 29.0 and 40.1 MPa basement slab on grade, 30.5 MPa lower ground. Equivalent strength 25.7 MPa (ACI 562-16, 6.4.3), so f''c = 25 MPa. Assessment report R01 (35 MPa design) agrees. The 20.7 MPa in the sample reports is not used.'
+$a6 = After $a5 'x'; Say $a6 '!Slab tests: ACES cores, ASTM C42 (AA.MMR26000302 and AA.MMR26000303 Rev.1, March 2026): 30.6 MPa basement top layer, 29.0 and 40.1 MPa basement slab on grade, 30.5 MPa lower ground. Equivalent strength 25.7 MPa (ACI 562-16, 6.4.3). Design value f''c = 21 MPa, the same as the BBR report, until the phase 2 test results are issued.'
 $a7 = After $a6 'x'; Say $a7 '!Anchors: Hilti HIT-HY 200-A V3 with HAS-U rods, one per foot (GBH system). Size, grade, embedment, edge distance and spacing come from each calculation (SBC 304 Chapter 17, A11, A12) and are binding on drawings and site. Drilling and setting to the Hilti instructions, ETA-19/0601.'
 
 # ---- 9 loads on the building

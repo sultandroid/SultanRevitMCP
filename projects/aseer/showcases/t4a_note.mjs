@@ -93,7 +93,7 @@ const key = [
   ["Levelling foot M10 (threaded rod)", "J3.6 on the stress area", `${f2(lev.demand)} kN`, f2(lev.ratio), ok(lev.ratio)],
   ["Deflection, members (relative)", "basis 7: L/480, rim L/500", `bar ${dTop.bar} (${dTop.grp})`, f2(dTop.ratio * C.kI), ok(dTop.ratio * C.kI)],
   ["Displacement, absolute (rim, deck)", "basis 7: L/500 rim, L/480 deck", absMax.item, f2(absMax.ratio), ok(absMax.ratio)],
-  ["Floor fixings: Hilti M10 injected", "SBC 304 17.4, 17.5, 17.6; f'c 25 MPa", `4 x M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
+  ["Floor fixings: Hilti M10 injected", "SBC 304 17.4, 17.5, 17.6; f'c 21 MPa", `4 x M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
   [`Hood raised ${f0(HO.travel * 1000)} mm, pushed ${f2(HO.push / 1000)} kN`, "basis 4: lifting hoods; H1-1, H3-6", hoOK ? `bar ${hoMem.bar} (${hoMem.grp}), ${cname[hoMem.combo]}` : `combinations ${HR ? HR.combos.join(", ") : "-"}`, hoOK ? f2(hoMem.ratio) : "-", hoOK ? ok(hoMem.ratio) : "NOT VERIFIED"],
   ["Glass hood panes, FI_GL_04 (55.4 annealed)", "EN 16612; SBC 301 4.5.1 pane loads", glMax.what, f2(glMax.ratio), ok(glMax.ratio)],
   ["Glass bonded corners, DC 993 (service)", "ETAG 002 design stress 0.14 MPa", `${f2(vEdge)} N/mm: bite ${biteReq} mm needed`, f2(tauBond / GL.sDes), "OK if Table 1.2 met"],
@@ -140,7 +140,8 @@ T(["Document", "Revision / date", "Used for"], [
   ["GBH structural assembly and FEA, 12.04_SC_03 (same Type 4 frame)", "0, 19.10.2026", "Frame size 1384 x 780 x 931, frame mass 170.3 kg, supports, deck plate"],
   ["NRS layout MOC-ASE-AR-ARC-BF-SD-2801-01", "issued sheet", `Position: ${locTxt} (Section 3.2)`],
   ["Showcase structural design basis", "Rev 02, 29.11.2026", "Codes, load category, loads, seismic values, limits, supports, concrete"],
-  ["ACES core test reports AA.MMR26000302 / 303 Rev.1", "March 2026", "Slab concrete: f'c 25 MPa (equivalent strength 25.7 MPa)"],
+  ["BBR report", "-", "Slab concrete: f'c 21 MPa, used until the phase 2 test results are issued"],
+  ["ACES core test reports AA.MMR26000302 / 303 Rev.1", "March 2026", "Cores: equivalent strength 25.7 MPa (for information; design uses f'c 21 MPa)"],
   ["GBH email (M. Allitou)", "11.11.2026", "Fixing: 4 x M10 Hilti injected anchors per case"],
   ["Geotechnical report SE/MK/GEO/RPT-002, Table 4", "ZD-0123 Rev.01", "Site class C, Ss, S1"],
 ], [80, 30, 55], "Table 2.1  Drawings and documents", 8);
@@ -156,7 +157,7 @@ T(["Dimension", "Value (mm)", "Sets"], [
 T(["Reference", "Use"], [
   ["SBC 301-18", "Combinations Section 2.3; seismic Chapters 11, 13"],
   ["SBC 306-18 (ANSI/AISC 360-10)", "Members B4, D2, E3, F7, G5, H1-1, H3; joints K2, K3; welds J2.4, J2-4; base metal J4; second order App. 8"],
-  ["SBC 304-18 (ACI 318-14) Chapter 17", "Floor fixings: steel, breakout, bond, pry-out, interaction, f'c 25 MPa"],
+  ["SBC 304-18 (ACI 318-14) Chapter 17", "Floor fixings: steel, breakout, bond, pry-out, interaction, f'c 21 MPa"],
   ["EN 10219-2", `${SEC} properties`],
   ["ACI 562-16 Section 6.4.3", "Equivalent concrete strength from the cores (basis Section 8)"],
   ["NRS A2742-N17, 10 12 00", "Display case performance"],
@@ -272,7 +273,7 @@ T(["Location (comment 15)", "Demand (ULS)", "Capacity", "Ratio", "Result"], [
   ["Fixing bracket to the anchor", `${f2(Vmax)} kN shear, ${f2(Tmax)} kN tension`, "6 mm plate, M10 hole: bearing 38.9 kN (Table 4.7)", f2(Vmax / 38.9), ok(Vmax / 38.9)],
 ], [62, 30, 42, 15, 16], "Table 4.5  Local load transfer", 7.5);
 H2("4.5  Floor fixings");
-P(`Fixing (comments 17, 18): one Hilti HIT-HY 200-A V3 anchor with an HAS-U M${A.d} 5.8 rod per foot, hef ${A.hef} mm, cracked concrete, f'c ${A.fc} MPa from the cores. Size and embedment set here and binding on the drawings (Table 4.7). Seismic share x 2.5; the 17.2.3 rules start at SDC C (basis [A11]). phi Nsa ${f2(0.75 * A.As * A.futa / 1000)} kN, phi Vsa ${f2(0.39 * A.As * A.futa / 1000)} kN, Nb ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (phi ${A.phiN}), pry-out ${A.kcp} x Ncb (phi ${A.phiV}). Bond tau = T / (phi pi d hef); interaction 17.6.3.`);
+P(`Fixing (comments 17, 18): one Hilti HIT-HY 200-A V3 anchor with an HAS-U M${A.d} 5.8 rod per foot, hef ${A.hef} mm, cracked concrete, f'c ${A.fc} MPa (as the BBR report, until the phase 2 test results). Size and embedment set here and binding on the drawings (Table 4.7). Seismic share x 2.5; the 17.2.3 rules start at SDC C (basis [A11]). phi Nsa ${f2(0.75 * A.As * A.futa / 1000)} kN, phi Vsa ${f2(0.39 * A.As * A.futa / 1000)} kN, Nb ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (phi ${A.phiN}), pry-out ${A.kcp} x Ncb (phi ${A.phiV}). Bond tau = T / (phi pi d hef); interaction 17.6.3.`);
 T(["Foot", "T (kN)", "phi Nsa / phi Ncb", "V (kN)", "phi Vsa / phi Vcp", "Bond needed (MPa)", "T ratio", "V ratio", "T + V", "Result"], anc.map(x => [x.support, f2(x.tension), `${f2(x.phiNsa)} / ${f2(x.phiNcb)}`, f2(x.shear), `${f2(x.phiVsa)} / ${f2(x.phiVcp)}`, f2(x.tauReq), f2(x.rT), f2(x.rV), f2(x.rTV), ok(Math.max(x.rT, x.rV, x.rTV))]), [10, 13, 24, 13, 24, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings, Hilti M10 injected: ULS demand against steel and concrete capacity (kN)", 7.5);
 T(["Item (comments 17, 18, 20)", "Required (show on the GBH drawings; check on site)", "Basis"], [
   ["Anchor system", "Hilti HIT-HY 200-A V3 injection mortar, HAS-U threaded rod", "GBH proposal; ETA-19/0601"],
@@ -280,11 +281,11 @@ T(["Item (comments 17, 18, 20)", "Required (show on the GBH drawings; check on s
   ["Embedment hef", `${A.hef} mm minimum into structural concrete, measured below screed and floor finish; drill depth = finish + ${A.hef} mm`, "Breakout, bond (Table 4.6)"],
   ["Edge distance", `${1.5 * A.hef} mm minimum (1.5 hef) from any slab edge, joint, trench or opening`, "No edge reduction (17.4.2.4)"],
   ["Spacing", `${f0((m.fx[1] - m.fx[0]) * 1000)} x ${f0((m.fy[1] - m.fy[0]) * 1000)} mm (feet); at least ${3 * A.hef} mm (3 hef) between any two anchors`, "No group overlap"],
-  ["Concrete", `At least ${2 * A.hef} mm structural concrete; cores: 110 mm top layer over at least 105 mm slab on grade (10 mm bar): 215 mm or more`, "f'c 25 MPa (ACES cores)"],
+  ["Concrete", `At least ${2 * A.hef} mm structural concrete; cores: 110 mm top layer over at least 105 mm slab on grade (10 mm bar): 215 mm or more`, "f'c 21 MPa (BBR report)"],
   ["Positions", "Set out from grids 3 and د as Table 3.2; scan for reinforcement before drilling and shift no more than 10 mm", "Section 3.2"],
   ["Drilling, cleaning, curing, torque", "Hammer drilling, hole cleaning, injection, curing time and installation torque to the Hilti instructions (MPII) for HAS-U M10; installer trained by Hilti", "ETA-19/0601"],
   ["Fixing bracket", "6 mm S235 plate, M10 standard hole (12 mm), at least 18 mm from the hole to any plate edge, 3 mm fillet weld all round to the foot", `Bearing 0.75 x 2.4 x 10 x 6 x 360 = 38.9 kN against ${f2(Vmax)} kN`],
-  ["Bearing under the foot pad", `${f2(lev.demand)} kN on 100 x 100 mm = ${f1(lev.demand * 1000 / 10000)} MPa against 0.65 x 0.85 x 25 = 13.8 MPa`, "OK"],
+  ["Bearing under the foot pad", `${f2(lev.demand)} kN on 100 x 100 mm = ${f1(lev.demand * 1000 / 10000)} MPa against 0.65 x 0.85 x 21 = 11.6 MPa`, "OK"],
 ], [32, 88, 45], "Table 4.7  Floor fixing specification, set by this calculation (binding on drawings and installation)", 7.5);
 H2("4.6  Hood raised: frame and linear units");
 P(`Operating conditions (basis Section 4): closed and locked on display, so visitor loads act on the closed hood. Opened only by trained staff with the area closed. Checked under self-weight and uneven sharing, travelling and fully open. A ${f2(HO.push / 1000)} kN push acts at the open hood bottom edge.`);
@@ -300,6 +301,7 @@ P(`Hood raised, no fixings: FS ${f2(hoFS)}, held by the fixings. Synchronisation
 // ================= 5 SERVICEABILITY AND STABILITY
 H1("5  Serviceability and stability");
 H2("5.1  Deflection and displacement");
+P(`Limits (basis Section 7): frame and deck L/480, members carrying glass, doors or the hood L/500. These are project limits, stricter than the code (L/360). Glass panes: L/175 (Section 6).`);
 T(["Bar", "Group", "Span (mm)", "Deflection (mm)", "Limit (mm)", "Combination", "Ratio", "Result"], C.deflection.slice(0, 6).map(d => [d.bar, d.grp, d.L, f2(d.d * C.kI), `${f2(d.limit)} (L/${d.span})`, cname[d.combo], f2(d.ratio * C.kI), ok(d.ratio * C.kI)]), [10, 22, 15, 18, 22, 45, 13, 15], `Table 5.1  Largest member deflections relative to the bar chord (service, x ${f3(C.kI)})`, 7.5);
 T(["Displacement (comments 23, 24)", "Value (mm)", "Limit (mm)", "Basis", "Combination", "Ratio", "Result"], C.absDisp.map(r => [r.item, f2(r.d), f2(r.limit), r.basis, cname[r.combo], f2(r.ratio), ok(r.ratio)]), [48, 15, 15, 35, 32, 12, 12], `Table 5.2  Absolute and differential displacements of the whole assembly (service, x ${f3(C.kI)})`, 7.5);
 P(`Rim movement for the glazing: ${f2(C.absDisp[0].d)} mm vertical, ${f2(C.absDisp[1].d)} mm horizontal, ${f2(C.absDisp[2].d)} mm relative to the posts.`);
@@ -338,7 +340,7 @@ P("For information, the 0.89 kN concentrated load placed on one side pane (100 x
 T(["0.89 kN on one pane", "Stress MPa (ULS)", "Design MPa", "Ratio", "Corner line force N/mm (service)"],
   g89.map(r => [r.where, f1(r.sigma), f1(fS), f2(r.ratio), f2(r.edge)]), [50, 28, 25, 20, 42], "Table 6.4  0.89 kN on a single pane (not a code case for a panel filler)", 8);
 P(`On a single pane the annealed glass would need fully toughened plies, and at the top edge the silicone would need a ${Math.ceil(Math.max(...g89.map(r => r.edge)) / GL.sDes)} mm bite. SBC 301 4.5.1 applies the 0.89 kN to the top of the guard system, so it stays on the case as a whole (Table 6.1).`);
-P(`Deflection: largest ${f2(wGl.s.w)} mm (${wGl.what.split(":")[0].toLowerCase()}), span / ${f0(Math.min(...pan[wGl.p]) / wGl.s.w)}. No visible movement; the seals and the ring take it.`);
+P(`Deflection: largest ${f2(wGl.s.w)} mm (${wGl.what.split(":")[0].toLowerCase()}), span / ${f0(Math.min(...pan[wGl.p]) / wGl.s.w)}, against the code limit L/175 (ratio ${f2(175 / (Math.min(...pan[wGl.p]) / wGl.s.w))}). No visible movement; the seals and the ring take it.`);
 P(`One ply broken (top panel, over the objects): the other 5 mm ply carries the self-weight, ${f2(glBroken.sigma)} MPa against ${f1(fP)} MPa (ratio ${f2(glBroken.sigma / fP)}). The PVB holds the fragments in place.`);
 T(["Joint", "Line force N/mm (service)", "Bite needed mm", "Bite assumed mm", "Ratio", "Status"], [
   ["Bonded corners, DC 993 (vertical and top edges)", f2(vEdge), String(biteReq), f1(GL.bond), f2(tauBond / GL.sDes), "Condition, Table 1.2"],
@@ -360,7 +362,7 @@ T(["#", "Earlier comment / fault", "This report"], [
   ["1", "Summary said every check passes", "Table 1.1 is generated from the check tables; ratios above 1.00 print as FAILS"],
   ["2", "2 mm fillet welds on 2 mm tubes", `3 mm fillets on ${S.t} mm tubes (Section 4.2)`],
   ["3", "Levellers and anchors both claimed", "One arrangement: levelling foot and one anchor at each foot (Sections 3.3, 4.5)"],
-  ["4", "f'c 20.7 MPa called a core result", "f'c 25 MPa: equivalent strength of the ACES cores (Table 4.7)"],
+  ["4", "f'c 20.7 MPa called a core result", "f'c 21 MPa, as the BBR report, until the phase 2 test results (Table 4.7)"],
   ["5", "SDS 0.50 g", "SDS 0.084 g from the geotechnical report (Table 2.9)"],
   ["6", "Ip 1.25", "Ip 1.5 as basis Rev 02 (Table 2.9)"],
   ["7", "AISC 360-16 / ACI 318-19", "AISC 360-10 / ACI 318-14, adopted by SBC 2018 (Table 2.3)"],
@@ -447,7 +449,7 @@ const spec = {
     revisions: [["0", "09.11.2026", "Superseded", "Plinth frame from the Robot model"], ["1", "13.11.2026", "Superseded", "Code basis SBC 306 / SBC 304; weld cross-check"],
       ["2", "29.11.2026", "Superseded draft", "Rebuilt to design basis Rev 01"],
       ["3", "30.11.2026", "Reviewed: Code C", "To design basis Rev 02: load category L, Ip 1.5, L/480 and L/500, fixings with f'c 25 MPa, hood raised"],
-      [REV, date, "For approval", `Reply to the review of Rev 3: glass check, ${SEC} tubes, ${tp} mm deck plate, payload on the rims, joint checks K2/K3, absolute displacements, frequency for each configuration, reaction envelope, all combinations, response to 41 comments`]],
+      [REV, date, "For approval", `Reply to the review of Rev 3: f'c 21 MPa, glass check, ${SEC} tubes, ${tp} mm deck plate, payload on the rims, joint checks K2/K3, absolute displacements, frequency for each configuration, reaction envelope, all combinations, response to 41 comments`]],
     signoff: [["Prepared", "Glasbau Hahn GmbH", "", date], ["Checked", "Glasbau Hahn GmbH", "", ""], ["Approved", "Glasbau Hahn GmbH", "", ""]],
   },
   body,
