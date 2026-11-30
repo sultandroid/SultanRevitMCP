@@ -75,7 +75,9 @@ Say (P '3. The support and anchorage arrangement') '!3. One support arrangement 
 Say (P '4. Member, weld, bolt') '4. Ratios for members, welds, bolts, levellers and anchors, including torsion.'
 Say (P '5. The glass design') '5. The glass checks: stress, deflection, edge support and fixings.'
 Say (P '6. Serviceability, stability') '6. Deflection, stability, vibration, and the reactions on the slab.'
-Say (P '7. A point-by-point response') '7. A reply to each reviewer comment.'
+$i7 = P '7. A point-by-point response'
+Say $i7 '7. A reply to each reviewer comment.'
+$i8 = After $i7 'x'; Say $i8 '!8. The location of the showcase on the building grids: a key plan, and the case centre and every floor fixing measured from two grids, so the building structural engineer can place each fixing on the slab drawings.'
 
 # ---- 3 sizes and load categories
 $h3 = P '3  SHOWCASE SIZES'
@@ -212,20 +214,13 @@ if ($Snaps) {
     $pic.Line.Visible = -1; $pic.Line.ForeColor.RGB = 0xBBBBBB
   }
 }
-# ---- project parties: a row of logos under the status line (Museums Commission: name only until its logo is on file)
-$LG = 'C:\Users\user\OneDrive - SAMAYA INVESTMENT\Samaya\Technical Office\Bim Unit\Aseer-Museum\22_Revit_Files\Rfa\Title Block\logos'
-$parties = @(@('Client','Ministry of Culture','logo-client-moc.png'), @('Museums authority','Museums Commission',''), @('Project consultant','Consultancy Group','logo-consultant-cg.png'),
-  @('PMC','ACE','logo-pmc-ace.png'), @('Designer','Nissen Richards Studio','logo-designer-nrs.png'), @('Main contractor','Samaya Investment','logo-contractor-samaya.png'))
-$stp = P 'Rev 02 draft for informal review'
-$stp.Range.InsertParagraphAfter(); $lp = $stp.Next(); Fmt $lp (P 'This basis sets the rules'); $lp.Range.HighlightColorIndex = 0
-$lt = $d.Tables.Add($lp.Range, 2, $parties.Count); $lt.Borders.Enable = 0; $lt.Range.ParagraphFormat.Alignment = 1; $lt.Range.ParagraphFormat.SpaceAfter = 0; $lt.Range.ParagraphFormat.SpaceBefore = 0
-for ($k = 0; $k -lt $parties.Count; $k++) {
-  $c1 = $lt.Cell(1, $k + 1); $c1.VerticalAlignment = 3
-  if ($parties[$k][2]) { $pc = $c1.Range.InlineShapes.AddPicture((Join-Path $LG $parties[$k][2])); $pc.LockAspectRatio = -1; $q = [math]::Min(26 / $pc.Height, 64 / $pc.Width); $pc.Width = $pc.Width * $q }
-  else { $c1.Range.Text = $parties[$k][1]; $c1.Range.Font.Size = 8; $c1.Range.Font.Bold = 1 }
-  $c2 = $lt.Cell(2, $k + 1).Range; $c2.Text = ($parties[$k][0].ToUpper() + [char]11 + $parties[$k][1]); $c2.Font.Size = 6.5; $c2.HighlightColorIndex = 0 }
-$lt.Range.ParagraphFormat.LineSpacingRule = 0
-$aft = $lt.Range; $aft.Collapse(0); $aft.Paragraphs.Item(1).SpaceBefore = 10
+# ---- issuer: Samaya Factory (header logo and footer name); the first page keeps the project name only, no party logos
+$FL = 'C:\Users\user\samaya-doc-style-guide\assets\logos\samaya-factory-logo.png'
+foreach ($s in $d.Sections) {
+  $hd = $s.Headers.Item(1)
+  if ($hd.Range.InlineShapes.Count -gt 0) { $old = $hd.Range.InlineShapes.Item(1); $h0 = $old.Height; $r = $old.Range; $old.Delete()
+    $nl = $hd.Range.InlineShapes.AddPicture($FL, $false, $true, $r); $nl.LockAspectRatio = -1; $nl.Height = $h0 }
+  foreach ($ft in $s.Footers) { $ft.Range.Find.Execute('Samaya Investment Company', $false,$false,$false,$false,$false,$true,1,$false,'Samaya Factory',2) | Out-Null } }
 # ---- layout: sections flow on, tables kept whole, every row line drawn
 foreach ($q in $d.Paragraphs) { if (-not $q.Range.Information(12) -and $q.Range.Text -match '^\d{1,2}  [A-Z]') { $q.PageBreakBefore = 0 } }
 $d.Content.Find.Execute('^m', $false,$false,$false,$false,$false,$true,0,$false,'',2) | Out-Null
