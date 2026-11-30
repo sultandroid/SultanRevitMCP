@@ -218,7 +218,12 @@ const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, 
     anchor: { d: 10, hef: 60, fc: 25, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0, As: 58, futa: 500, product: 'Hilti injected anchor, M10 rod 5.8' },
     hoodOpen: { travel, push: hoodPush, arm: +armHo.toFixed(3), cases: { X: 16, Y: 17 }, combos: [60, 61, 62, 63, 64, 65, 66, 67] },
     deckPlate: { t: deckPlateT, bayX: +(Lx / 4 * 1000).toFixed(0), bayY: +(ym * 1000).toFixed(0), base: 400 },
-    rayleigh: { D: { X: 80, Y: 81 }, Q: { X: 82, Y: 83 } }, payloadCases: { Q1: 6, Q2: 7, Q3: 18, Q4: 19 },
+    rayleigh: { D: { X: 80, Y: 81 }, Q: { X: 82, Y: 83 } },
+    // position on the building grids, from the NRS layout MOC-ASE-AR-ARC-BF-SD-2801-01 (DWG, block "Type 4Ai-1_4m x 0_8m x 2m-v1"
+    // at 172322 / 34517, rotation 270; its outline centre is 108 mm off the insertion point, so the case centre is 172214 / 34520)
+    location: { source: 'NRS MOC-ASE-AR-ARC-BF-SD-2801-01', level: 'Basement F.F.L, gallery G12', rot: 270, outer: [1400, 800],
+      grids: { x: [{ name: '3', x: 175416.7 }, { name: '4', x: 166416.7 }], y: [{ name: 'د', y: 32961.9 }, { name: 'ج', y: 38961.9 }] },
+      centre: { x: 172214, y: 34520 } }, payloadCases: { Q1: 6, Q2: 7, Q3: 18, Q4: 19 },
     anchored: true, tubeLen: +tubeLen.toFixed(3), cNode, qNode, actNodes } };
 fs.writeFileSync(process.argv[2], JSON.stringify(model, null, 1));
 console.log(`nodes ${nodes.length}, bars ${bars.length}, supports ${model.supports.join(',')}; tubes ${tubeLen.toFixed(2)} m = ${tubeKgEN.toFixed(1)} kg`);

@@ -12,6 +12,9 @@ const cname = Object.fromEntries([...M.cases, ...M.combos].map(c => [c.no, c.nam
 const ASEER = "C:/Users/user/OneDrive - SAMAYA INVESTMENT/Samaya/Technical Office/Bim Unit/Aseer-Museum";
 const date = "30.11.2026", BASIS = "Rev 02 (29.11.2026)", RTD = "12.04_SC_01_Rev04.rtd", REV = "4";
 const S = C.meta.section, SEC = m.section;
+// position on the building grids (tools/robot/showcase_keyplan.mjs writes fig/keyplan.json)
+const KP = JSON.parse(fs.readFileSync(path.join(W, "fig", "keyplan.json"), "utf8")), LOC = m.location, G = LOC.grids;
+const locTxt = `case centre ${KP.centre.fromGx.toLocaleString("en")} mm from grid ${G.x[0].name} and ${KP.centre.fromGy.toLocaleString("en")} mm from grid ${G.y[0].name}`;
 // ---- deck plate (comments 13, 14): strength one-way (conservative), deflection as a plate on four edges (Timoshenko)
 const DP = m.deckPlate, tp = DP.t, fy = 235, Es = 200000, nu = 0.3;
 const a = Math.min(DP.bayX, DP.bayY), b = Math.max(DP.bayX, DP.bayY), ba = b / a;
@@ -104,7 +107,7 @@ P(`The basis is the Aseer showcase structural design basis ${BASIS}. This sectio
 T(["Document", "Revision / date", "Used for"], [
   ["GBH workshop drawing SD-2846 / SD-2847, Type 4 12.04_SC_01 + 12.04_SC_03 (A-1809 sheets 1 and 2)", "00, 31.10.2026", "Case size, hood, linear units, levellers, floor fixings, finishes"],
   ["GBH structural assembly and FEA, 12.04_SC_03 (same Type 4 frame)", "0, 19.10.2026", "Frame size 1384 x 780 x 931, frame mass 170.3 kg, supports, deck plate"],
-  ["NRS layout MOC-ASE-AR-ARC-BF-SD-2801-01", "issued sheet", "Position: case centre 3,095 mm from grid 3 and 1,555 mm from grid د"],
+  ["NRS layout MOC-ASE-AR-ARC-BF-SD-2801-01", "issued sheet", `Position: ${locTxt} (Section 3.2)`],
   ["Showcase structural design basis", "Rev 02, 29.11.2026", "Codes, load category, loads, seismic values, limits, supports, concrete"],
   ["ACES core test reports AA.MMR26000302 / 303 Rev.1", "March 2026", "Slab concrete: f'c 25 MPa (equivalent strength 25.7 MPa)"],
   ["GBH email (M. Allitou)", "11.11.2026", "Fixing: 4 x M10 Hilti injected anchors per case"],
@@ -203,11 +206,17 @@ IMG("03_deck_loads.png", "Figure 3.3  Deck plan: payload positions Q1 and Q2, ma
 IMG("04_visitor.png", "Figure 3.4  Visitor push and its path to the frame", 120);
 T(["Case", "Applied FZ (kN)", "Reactions FZ (kN)", "Applied FX / FY (kN)", "Reactions FX / FY (kN)"], C.equilibrium.filter(e => e.case < 80).map(e => [`${e.case} ${e.name.split(":")[0].slice(0, 30)}`, f2(e.appliedFZ), f2(e.reactFZ), `${f2(e.appliedFX)} / ${f2(e.appliedFY)}`, `${f2(e.reactFX)} / ${f2(e.reactFY)}`]), [55, 25, 25, 30, 30], "Table 3.1  Equilibrium: applied loads against the sum of Robot's reactions", 7.5);
 IMG("06_deformed.png", "Figure 3.5  Deformed shape under D + Q2 (service)");
-H2("3.2  Load path and supports");
+H2("3.2  Location on the building grids");
+P(`From the layout ${LOC.source} (DWG): ${locTxt}, between grids ${G.x[0].name} and ${G.x[1].name} and between grids ${G.y[0].name} and ${G.y[1].name}, ${LOC.level}. The long side (1400 mm) runs parallel to the number grids. The four fixings are measured from the same two grids, so the building structural engineer can place each one on the slab drawings.`);
+IMG("08_keyplan.png", `Figure 3.6  Key plan: 12.04_SC_01 on grids ${G.x[0].name}-${G.x[1].name} / ${G.y[0].name}-${G.y[1].name} (red dots: floor fixings)`, 150);
+T(["Point", `From grid ${G.x[0].name} (mm)`, `From grid ${G.y[0].name} (mm)`, "Load (Appendix D)"], [
+  ["Case centre", KP.centre.fromGx.toLocaleString("en"), KP.centre.fromGy.toLocaleString("en"), `${f2(loaded)} kN loaded case`],
+  ...KP.fixings.map(x => [`Fixing F${x.foot}`, x.fromGx.toLocaleString("en"), x.fromGy.toLocaleString("en"), `foot ${x.foot}`])], [40, 35, 35, 55], `Table 3.2  Setting-out on the building grids (+/- 10 mm; the fixings follow the GBH support plan)`, 8);
+H2("3.3  Load path and supports");
 P(`Load path (comment 19): deck plate and Corian, deck members and rim, posts and mid rail, bottom frame, then at each corner foot: compression through the M10 levelling foot to the floor, tension and shear through the fixing bracket and its Hilti anchor to the slab. A foot is one threaded rod on one axis with one anchor beside it: it cannot develop a moment, so it is modelled pinned (basis Section 8); MX, MY and MZ at the supports are zero.`);
-T(["Foot", "Position X / Y (mm)", "FZ service max", "FZ ULS max (comb.)", "FZ ULS min (comb.)", "FX / FY ULS (comb.)", "MX / MY / MZ"], C.feet.map(f => [f.foot, `${f0(f.x)} / ${f0(f.y)}`, f2(f.fzServ), `${f2(f.fzMax)} (${f.fzMaxCombo})`, `${f2(f.fzMin)} (${f.fzMinCombo})`, `${f2(f.fx)} / ${f2(f.fy)} (${f.hCombo})`, "0 / 0 / 0"]), [12, 26, 18, 30, 30, 30, 19], "Table 3.2  Reactions per foot (kN; + = on the slab, negative = uplift); the full envelope with concurrent values is in Appendix D", 7.5);
-IMG("07_reactions.png", "Figure 3.6  Reactions on plan");
-P(`Loaded case weight ${f2(loaded)} kN (D ${f2(Dreal)} kN + payload ${f2(kN(m.payloadKg))} kN) on a 1400 x 800 footprint, centre 3,095 mm from grid 3 and 1,555 mm from grid د at Basement F.F.L. Service bearing on a 100 x 100 foot pad under the largest service load (${f2(Math.max(...C.feet.map(f => f.fzServ)))} kN): ${f0(Math.max(...C.feet.map(f => f.fzServ)) / 0.01)} kPa.`);
+T(["Foot", "Position X / Y (mm)", "FZ service max", "FZ ULS max (comb.)", "FZ ULS min (comb.)", "FX / FY ULS (comb.)", "MX / MY / MZ"], C.feet.map(f => [f.foot, `${f0(f.x)} / ${f0(f.y)}`, f2(f.fzServ), `${f2(f.fzMax)} (${f.fzMaxCombo})`, `${f2(f.fzMin)} (${f.fzMinCombo})`, `${f2(f.fx)} / ${f2(f.fy)} (${f.hCombo})`, "0 / 0 / 0"]), [12, 26, 18, 30, 30, 30, 19], "Table 3.3  Reactions per foot (kN; + = on the slab, negative = uplift); the full envelope with concurrent values is in Appendix D", 7.5);
+IMG("07_reactions.png", "Figure 3.7  Reactions on plan");
+P(`Loaded case weight ${f2(loaded)} kN (D ${f2(Dreal)} kN + payload ${f2(kN(m.payloadKg))} kN) on a 1400 x 800 footprint, ${locTxt} at Basement F.F.L (Section 3.2). Service bearing on a 100 x 100 foot pad under the largest service load (${f2(Math.max(...C.feet.map(f => f.fzServ)))} kN): ${f0(Math.max(...C.feet.map(f => f.fzServ)) / 0.01)} kPa.`);
 // ================= 4 CHECKS
 H1("4  Member and connection checks");
 H2("4.1  Members (SBC 306-18 / AISC 360-10)");
@@ -292,7 +301,7 @@ H1("Appendix A  Responses to the review comments");
 T(["#", "Earlier comment / fault", "This report"], [
   ["1", "Summary said every check passes", "Table 1.1 is generated from the check tables; ratios above 1.00 print as FAILS"],
   ["2", "2 mm fillet welds on 2 mm tubes", `3 mm fillets on ${S.t} mm tubes (Section 4.2)`],
-  ["3", "Levellers and anchors both claimed", "One arrangement: levelling foot and one anchor at each foot (Sections 3.2, 4.5)"],
+  ["3", "Levellers and anchors both claimed", "One arrangement: levelling foot and one anchor at each foot (Sections 3.3, 4.5)"],
   ["4", "f'c 20.7 MPa called a core result", "f'c 25 MPa: equivalent strength of the ACES cores (Table 4.7)"],
   ["5", "SDS 0.50 g", "SDS 0.084 g from the geotechnical report (Table 2.9)"],
   ["6", "Ip 1.25", "Ip 1.5 as basis Rev 02 (Table 2.9)"],
@@ -322,7 +331,7 @@ const R4 = [
   ["16", "Levelling feet data", "Rod checked (Section 4.4); certified foot data by GBH (Table 1.2)"],
   ["17", "Hilti system", "Table 1.2: system, rod grade, hef and approval by GBH"],
   ["18", "Complete anchorage check", "Tables 4.6 and 4.7; bond and installation from the approval"],
-  ["19", "Anchorage load path", "Section 3.2"],
+  ["19", "Anchorage load path", "Section 3.3"],
   ["20", "Existing slab", "Table 4.7 (cores, thickness, bearing); edge distance set out on site"],
   ["21", "Stability factors", "All cases fixed (basis Section 8); Table 5.3 and Table 4.6"],
   ["22", "Reaction envelopes", "Appendix D, with concurrent components"],
@@ -362,7 +371,7 @@ T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combR
 T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combRows.slice(20), [10, 12, 55, 88], "Table C.2  Combinations (2 of 2)", 7);
 // ================= APPENDIX D reaction envelope (comment 22)
 H1("Appendix D  Reaction envelope per fixing");
-P("ULS, seismic shares x overstrength 2.5, with the components acting at the same time (kN; FZ + = on the slab). MX, MY and MZ are zero at every support (pinned, Section 3.2).");
+P("ULS, seismic shares x overstrength 2.5, with the components acting at the same time (kN; FZ + = on the slab). MX, MY and MZ are zero at every support (pinned, Section 3.3).");
 T(["Foot", "Governs", "Combination", "FX", "FY", "FZ", "V = sqrt(FX2 + FY2)"], C.reactEnv.map(r => [r.support, r.governs, `${r.combo} ${cname[r.combo]}`, f2(r.FX), f2(r.FY), f2(r.FZ), f2(r.V)]), [12, 25, 62, 14, 14, 14, 24], "Table D.1  Envelope with concurrent forces", 7.5);
 const spec = {
   out_docx: path.join(W, `12.04_SC_01_Structural_Calculation_Rev${REV}_DRAFT.docx`),

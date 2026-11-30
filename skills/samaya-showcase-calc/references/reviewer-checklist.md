@@ -94,3 +94,7 @@ reaction table, support statement, pedestal statement) and point to the section 
 - Check welded HSS joints to AISC K2/K3 (beta = 1.0: branch local yielding, sidewall yielding, K3-13), not just the fillet weld.
 - Report absolute and rim-relative-to-posts displacements, Rayleigh frequency per configuration (empty, loaded, hood raised -> unit stiffness), B2, posts at K = 2, 0.93 t sensitivity, Robot box I scaling, full combination list, reaction envelope with concurrent values.
 - Never give a Robot load case a number already used by a combination (20-23 collided with SLS combos 20-24 and silently mixed results).
+
+## Location on the grids (user, 30 Nov 2026)
+- Every showcase report locates the case on the building grids: key plan (tools/robot/showcase_keyplan.mjs) and a setting-out table of the centre and every fixing from two grids, so the building structural engineer can place each fixing on the slab drawings.
+- Read the position from the NRS layout DWG (AutoCAD core console DXFOUT, then the block insertion and rotation). The block insertion point is NOT the case centre: take the centre of the block outline (Type 4-A: 108 mm off). Model meta.location holds grids, centre, rotation.
