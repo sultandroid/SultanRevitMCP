@@ -114,7 +114,7 @@ const visitor = (F, axis, s) => {
 };
 const FvY = Math.max(890, 730 * 1.384), FvX = Math.max(890, 730 * 0.780);
 loads.LpX = visitor(FvX, 'X', 1); loads.LmX = visitor(FvX, 'X', -1); loads.LpY = visitor(FvY, 'Y', 1); loads.LmY = visitor(FvY, 'Y', -1);
-// seismic, basis Rev 02 Section 6: Ip 1.5, Fp = 0.3 SDS Ip Wp = 0.0378 Wp at each mass (z = 0, basement); Ev = 0.017 D in the combinations
+// seismic: model run with Fp = 0.0378 Wp (Ip 1.5); the code value is Ip 1.0, 0.0252 Wp, so the model is on the safe side at each mass (z = 0, basement); Ev = 0.017 D in the combinations
 const kh = 0.0378, ev = 0.017, omega = 2.5;
 const seis = dir => {
   const bl = [], nl = [];
@@ -212,7 +212,7 @@ const combos = [
 ];
 const model = { units: 'm, N', material: { name: 'S235', E: 2.0e11, fy: 2.35e8, fu: 3.6e8, rho: 7850 }, nodes, bars, supports: nodes.filter(n => n.sup).map(n => n.id), loads, moments, nodal, cases, combos,
   meta: { job: '12.04_SC_01', section: SEC, items, hood, payloadKg, eX, eY, wHood, FvX, FvY, hArm, kh, ev, omega, Lx, Ly, zb, zm, zt, fx, fy, yAct,
-    visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 500, default: 480 },
+    visitorCases: { '+X': 8, '-X': 9, '+Y': 10, '-Y': 11 }, seisCases: { X: 13, Y: 14 }, deflLimit: { 'top perimeter': 175, default: 360 }, absLimit: { rim: 175, rimMax: 19, deck: 360 },
     // basis Rev 02 Section 8: f'c 25 MPa (equivalent strength of the ACES cores). GBH (M. Allitou, 11.11.2026): 4 x M10 Hilti
     // injected (chemical) anchors per case, one per foot; rod taken as grade 5.8 (As 58 mm2, futa 500 MPa), hef 60 mm, cracked concrete
     anchor: { d: 10, hef: 60, fc: 21, kc: 7, phiN: 0.65, phiV: 0.70, kcp: 1.0, As: 58, futa: 500, product: 'Hilti injected anchor, M10 rod 5.8' },

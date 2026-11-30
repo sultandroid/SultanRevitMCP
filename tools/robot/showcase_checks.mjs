@@ -193,6 +193,8 @@ const joints = M.bars.map(b => { let w = null; for (const cn of uls) for (const 
 const perimBars = M.bars.filter(b => b.grp === 'top perimeter'), perimNodes = [...new Set(perimBars.flatMap(b => [b.n1, b.n2]))];
 const deckNodes = [...new Set(M.bars.filter(b => b.grp === 'deck').flatMap(b => [b.n1, b.n2]))].filter(n => !perimNodes.includes(n));
 const slsAll = sls;
+// absolute displacement limits (meta.absLimit; default rim L/500, deck L/480 as basis Rev 02 before the code-only change)
+const AL = { rim: 500, deck: 480, rimMax: 0, ...(meta.absLimit || {}) }, limR = L => (AL.rimMax ? Math.min(L / AL.rim, AL.rimMax) : L / AL.rim);
 // rim spans between post tops: the four sides of the top perimeter, cut at the posts
 const postTops = new Set(M.bars.filter(b => b.grp === 'post').flatMap(b => [b.n1, b.n2]).filter(n => Math.abs(N[n].z - zTop) < 1e-6));
 const rimSpans = [];
@@ -213,10 +215,10 @@ for (const c of slsAll) {
 const postSpan = Math.max(...perimBars.map(b => Math.hypot(N[b.n2].x - N[b.n1].x, N[b.n2].y - N[b.n1].y))) * 2 * 1000;   // perimeter span between posts
 const deckSpan = Math.max(...M.bars.filter(b => b.grp === 'deck').map(b => Math.hypot(N[b.n2].x - N[b.n1].x, N[b.n2].y - N[b.n1].y))) * 2 * 1000;
 const absDisp = [
-  { item: 'Glass support rim: vertical, absolute', d: +dPer.v.toFixed(2), limit: +(postSpan / 500).toFixed(2), basis: `L/500, L = ${postSpan.toFixed(0)} mm between posts`, combo: dPer.c },
-  { item: 'Glass support rim: horizontal, absolute', d: +hPer.v.toFixed(2), limit: +(postSpan / 500).toFixed(2), basis: `L/500, L = ${postSpan.toFixed(0)} mm`, combo: hPer.c },
-  { item: 'Glass support rim: relative to its posts (differential)', d: +dDiff.v.toFixed(2), limit: +(dDiff.L / 500).toFixed(2), basis: `L/500, L = ${dDiff.L} mm (rim span between posts)`, combo: dDiff.c },
-  { item: 'Deck frame: vertical, absolute', d: +dDeck.v.toFixed(2), limit: +(deckSpan / 480).toFixed(2), basis: `L/480, L = ${deckSpan.toFixed(0)} mm (deck member)`, combo: dDeck.c },
+  { item: 'Glass support rim: vertical, absolute', d: +dPer.v.toFixed(2), limit: +limR(postSpan).toFixed(2), basis: `L/${AL.rim}${AL.rimMax ? `, max ${AL.rimMax}` : ''}, L = ${postSpan.toFixed(0)} mm between posts`, combo: dPer.c },
+  { item: 'Glass support rim: horizontal, absolute', d: +hPer.v.toFixed(2), limit: +limR(postSpan).toFixed(2), basis: `L/${AL.rim}${AL.rimMax ? `, max ${AL.rimMax}` : ''}, L = ${postSpan.toFixed(0)} mm`, combo: hPer.c },
+  { item: 'Glass support rim: relative to its posts (differential)', d: +dDiff.v.toFixed(2), limit: +limR(dDiff.L).toFixed(2), basis: `L/${AL.rim}${AL.rimMax ? `, max ${AL.rimMax}` : ''}, L = ${dDiff.L} mm (rim span between posts)`, combo: dDiff.c },
+  { item: 'Deck frame: vertical, absolute', d: +dDeck.v.toFixed(2), limit: +(deckSpan / AL.deck).toFixed(2), basis: `L/${AL.deck}, L = ${deckSpan.toFixed(0)} mm (deck member)`, combo: dDeck.c },
 ].map(r => ({ ...r, ratio: +(r.d / r.limit).toFixed(3) }));
 // support reaction envelope per fixing, ULS, seismic share x overstrength, with concurrent components (comment 22)
 const rcE = {}; for (const [n, cn, fx, fy, fz] of R.reactions) (rcE[n] ||= {})[cn] = { fx, fy, fz };

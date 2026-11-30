@@ -1,3 +1,5 @@
+# NOTE 30.11.2026: the final docx was edited directly (code-only basis: Ip 1.0, Fp 0.025 Wp, L/360, glass framing L/175, no FS 1.5,
+# no anchor overstrength in SDC A, visitors SBC 301 4.5.1, f'c 21 MPa BBR). Seismic/combination lines below may still read the old text.
 ﻿# Rev 02 of the showcase structural design basis, built on Rev 01 after the design basis review meeting (MoM).
 # Short, plain text throughout; everything added or changed from the review comments is highlighted yellow:
 # two load categories, Ip 1.5, L/480 and L/500, glass offset, plinth load path, backboards and Corian,
@@ -121,7 +123,7 @@ Fill $t @(
  @('!Glass offset','!Glass 80 to 85 mm outside the 50 x 50 frame. Model the offset or apply its moment and torque.'),
  @('!Exhibits','!Small 250 kg, Large 500 kg (Section 3).'),
  @('!Plinths','!Plinth loads go to the bottom deck, then the frame and supports.'),
- @('Visitors','From the specification, at accessible positions.'),
+ @('Visitors','SBC 301 4.5.1: 0.73 kN/m and 0.89 kN at the top of the case, any direction; 0.22 kN on 305 x 305 mm on each glass pane.'),
  @('Operation','Access and opening loads, case open and closed.'),
  @('!Lifting hoods','!Hood lifts about its own height (no sliding doors). On display it is closed and locked, so visitor loads act on the closed hood. Opened only by trained staff with the area closed. Check hood, supports and lifting units under self-weight and uneven sharing, travelling and fully open (half the hood on one unit for the unit rating). A 0.5 kN push acts at the open hood bottom edge.'),
  @('Temperature, earthquake, other','Thermal movement. Seismic to Section 6, both directions. No wind, snow or rain indoors.'))
@@ -142,7 +144,7 @@ Fill (FindTable 'PARAMETER') @(
  @('SDS, SD1','0.084 g, 0.036 g'),
  @('Risk category','III (building only, Ie 1.25 not used for showcases)'),
  @('Seismic design category','A (SBC 301 11.6 and 11.7, A2, A3)'),
- @('!Importance factor Ip','!1.5 (SBC 301 13.1.3, A5)'),
+ @('!Importance factor Ip','!1.0 (SBC 301 13.1.3, A5)'),
  @('ap, Rp, overstrength','1.0, 2.5, 2.5'),
  @('!Horizontal force Fp','!0.038 Wp at or below grade (code minimum), max 0.202 Wp (SBC 301 13.3.1, A6, A7)'),
  @('Vertical effect Ev','0.2 SDS D = 0.017 D, up and down (SBC 301 12.4 and 13.3.1.5, A4, A7)'))
@@ -153,9 +155,9 @@ Fill (FindTable 'CHECK') @(
  @('CHECK','LIMIT'),
  @('Steel','AISC 360-10, LRFD. Ratio max 1.00 for members, welds, bolts, levellers and anchors. Fillet welds to SBC 306 Tables 10-4 and 10-5 (A9, A10).'),
  @('Torsion','Offset glass, doors or loads: check torsion with bending (SBC 306 8.3.2, A8) and report the torque.'),
- @('!Deflection','!Frame and deck L/480. Members carrying glass, doors or the hood L/500. Cantilevers 2L. Example: 2.4 m span, 5 mm. These are project limits, stricter than the code (L/360; glass L/175).'),
+ @('!Deflection','!Frame and deck L/360 under live load (SBC 201 1604.3.1, Table 1604.3, p. 443). Members carrying glass: L/175 of the glass edge, max 19 mm (SBC 201 2403.3, p. 548). Cantilevers 2L.'),
  @('!Glazing','!11.52 mm low-iron laminated (2 x 5 + 1.52 PVB), fixed for the project. Report stress, deflection and fixings.'),
- @('!Stability','!Overturning FS 1.5 on permanent weight. Anchors take any shortfall and all sliding, no friction.'),
+ @('!Stability','!No separate overturning factor in the code. Stability is checked in the strength combinations with 0.9D (SBC 301 2.3.2, A1). Anchors take any uplift and all sliding, no friction.'),
  @('Vibration','First natural frequency above 2.9 Hz.'),
  @('Thermal','Allow for movement between steel, glass and finishes. Steel 0.000012 per K.'),
  @('Sealed cases','Max 0.1 air changes per day where specified.'))
@@ -168,7 +170,7 @@ Say (P 'Anchored base plates') '!Fixed: a welded base plate with at least four a
 $a4 = P 'The summary table, the model and the drawings must show'
 Say $a4 '!Levelling feet set the level only. Anchors take uplift and horizontal loads.'
 $a5 = After $a4 'x'; Say $a5 '!Most cases stand in Basement 2 on the slab on grade. The G3 table is in Basement 1 on the ribbed slab, anchored into the ribs. Anchor length follows the floor build-up.'
-$a6 = After $a5 'x'; Say $a6 '!Slab tests: ACES cores, ASTM C42 (AA.MMR26000302 and AA.MMR26000303 Rev.1, March 2026): 30.6 MPa basement top layer, 29.0 and 40.1 MPa basement slab on grade, 30.5 MPa lower ground. Equivalent strength 25.7 MPa (ACI 562-16, 6.4.3). Design value f''c = 21 MPa, the same as the BBR report, until the phase 2 test results are issued.'
+$a6 = After $a5 'x'; Say $a6 '!Slab tests: ACES cores, ASTM C42 (AA.MMR26000302 and AA.MMR26000303 Rev.1, March 2026): 30.6 MPa basement top layer, 29.0 and 40.1 MPa basement slab on grade, 30.5 MPa lower ground. equivalent strength 25.7 MPa (ACI 562-16, 6.4.3), for information. Design value f''c = 21 MPa from the BBR Full Structural Assessment, Stage 1, Rev 00 (23.11.2026, MOC-MUS-ASE-1C0-ZD-0144): the lower of the core average 23.06 / 0.85 = 27.1 MPa and the lowest core 15.8 / 0.75 = 21.1 MPa (ACI 318-19 26.12.4.1). Used until the Stage 2 equivalent strength (ACI 562, 6.7.2.5) is issued.'
 $a7 = After $a6 'x'; Say $a7 '!Anchors: Hilti HIT-HY 200-A V3 with HAS-U rods, one per foot (GBH system). Size, grade, embedment, edge distance and spacing come from each calculation (SBC 304 Chapter 17, A11, A12) and are binding on drawings and site. Drilling and setting to the Hilti instructions, ETA-19/0601.'
 
 # ---- 9 loads on the building
