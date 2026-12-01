@@ -1,5 +1,5 @@
-// Calc note spec for 12.04_SC_01 (Type 4-A) to the showcase design basis Rev 02, Rev 04: the reply to the structural review
-// (Code C, 41 comments). Every number comes from t4a_model.json / t4a_checks.json, so the text cannot disagree with the tables.
+// Calc note spec for 12.04_SC_01 (Type 4-A) to the Showcase Structural Design Basis Rev 00. Report Rev 00, first issue.
+// Every number comes from t4a_model.json / t4a_checks.json, so the text cannot disagree with the tables.
 // Usage: node t4a_note.mjs <workDir> <spec.json out>      then build_calc_note.mjs <spec.json>
 import fs from "fs";
 import path from "path";
@@ -11,12 +11,12 @@ const f2 = v => (+v).toFixed(2), f1 = v => (+v).toFixed(1), f0 = v => (+v).toFix
 const ok = r => (r <= 1.0 ? "OK" : "FAILS");
 const cname = Object.fromEntries([...M.cases, ...M.combos].map(c => [c.no, c.name]));
 const ASEER = "C:/Users/user/OneDrive - SAMAYA INVESTMENT/Samaya/Technical Office/Bim Unit/Aseer-Museum";
-const date = "30.11.2026", BASIS = "Rev 02 (29.11.2026)", RTD = "12.04_SC_01_Rev04.rtd", REV = "4";
+const date = "01.12.2026", BASIS = "Rev 00 (30.11.2026)", RTD = "12.04_SC_01_Rev00.rtd", REV = "00";
 const S = C.meta.section, SEC = m.section;
 // position on the building grids (tools/robot/showcase_keyplan.mjs writes fig/keyplan.json)
 const KP = JSON.parse(fs.readFileSync(path.join(W, "fig", "keyplan.json"), "utf8")), LOC = m.location, G = LOC.grids;
 const locTxt = `case centre ${KP.centre.fromGx.toLocaleString("en")} mm from grid ${G.x[0].name} and ${KP.centre.fromGy.toLocaleString("en")} mm from grid ${G.y[0].name}`;
-// ---- deck plate (comments 13, 14): strength one-way (conservative), deflection as a plate on four edges (Timoshenko)
+// ---- deck plate: strength one-way (conservative), deflection as a plate on four edges (Timoshenko)
 const DP = m.deckPlate, tp = DP.t, fy = 235, Es = 200000, nu = 0.3;
 const a = Math.min(DP.bayX, DP.bayY), b = Math.max(DP.bayX, DP.bayY), ba = b / a;
 const alphaU = 0.00406 + (0.00485 - 0.00406) * (ba - 1) / 0.1, betaP = 0.01160 + (0.01265 - 0.01160) * (ba - 1) / 0.1; // SS plate, b/a 1.0 to 1.1
@@ -47,13 +47,13 @@ const HO = m.hoodOpen, HR = C.hoodRaised, hoOK = !!(HR && HR.complete && HR.max)
 const hoTxt = hoOK ? `${f2(hoMem.ratio)} (bar ${hoMem.bar}, ${hoMem.grp}, ${cname[hoMem.combo]})` : "NOT VERIFIED (raised-hood results incomplete)";
 const hoW = kN(m.hood) / 4, hoV = HO.push / 4 / 1000, hoM = hoV * HO.arm, hoH = m.zt + HO.arm, hoMot = HO.push / 1000 * hoH;
 const hoFS = Math.min(...st.filter(x => x.dir.endsWith("Y")).map(x => x.Mres / hoMot));
-const brkt = 1.6 * 2 * hoM;                                              // ULS bracket moment with the push on two units only (comment 32)
-// ---- centre of gravity, hood closed and raised (comment 10): plan from Robot's reactions, height from the item list
+const brkt = 1.6 * 2 * hoM;                                              // ULS bracket moment with the push on two units only
+// ---- centre of gravity, hood closed and raised: plan from Robot's reactions, height from the item list
 const zl = { frame: (m.zb + m.zt) / 2, plate: m.zt + 0.057, corianDeck: m.zt + 0.07, sides: 0.50, hoodC: m.zt + 0.07 + 0.50, eqLow: 0.10, act: 0.60, deckEq: m.zt + 0.03 };
 const parts = [[it.tubesModelled + it.unmodelledSteel, zl.frame], [it.topPlate, zl.plate], [it.corianDeck, zl.corianDeck], [it.corianSides + it.revisionDoor, zl.sides], [it.motorPump + it.electrical, zl.eqLow], [it.actuators, zl.act], [it.silicaLockLights, zl.deckEq]];
 const zCG = hz => { const ps = [...parts, [m.hood, hz]]; return ps.reduce((s, [w, z]) => s + w * z, 0) / ps.reduce((s, [w]) => s + w, 0); };
 const zClosed = zCG(zl.hoodC), zRaised = zCG(zl.hoodC + HO.travel);
-// ---- thickness tolerance sensitivity (comment 7): design wall 0.93 t (AISC B4.2 practice for ERW HSS)
+// ---- thickness tolerance sensitivity: design wall 0.93 t (AISC B4.2 practice for ERW HSS)
 const tol = 0.93, memTol = mem.ratio / tol, wallTol = wld.rWall / tol, jTol = jnt.ratio * ((S.t * (S.B + 5 * S.t) ** 2) / (tol * S.t * (S.B + 5 * tol * S.t) ** 2));
 // ---- glass hood (basis 7 glazing): FI_GL_04, MA-0006 Rev.01, 2 x 5 mm low-iron annealed float + 2 x 0.76 PVB. Panels on four edges (bottom in
 // the ring, other edges bonded), no shear transfer through the PVB (each ply alone). EN 16612: f_gd = kmod f_gk / gM,A.
@@ -104,7 +104,7 @@ const body = [];
 const P = p => body.push({ p }), H1 = h => body.push({ h1: h }), H2 = h => body.push({ h2: h }), T = (head, rows, widths, caption, size) => body.push({ table: { head, rows, widths, caption, size } });
 const IMG = (f, cap, w = 160) => body.push({ img: { path: path.join(W, "fig", f), width_mm: w, caption: cap } });
 const L = list => body.push({ list }), NOTE = (label, text) => body.push({ note: { label, text } });
-// ---- requirements (Table 1.2): values this report fixes for the drawings, purchase and fabrication (comment 39)
+// ---- requirements (Table 1.2): values this report fixes for the drawings, purchase and fabrication
 const open = [
   ["Frame", `${SEC} tubes (EN 10219, S235), ${tp} mm deck plate, 3 mm fillet welds all round, to a qualified procedure (ISO 15614-1 or AWS D1.1).`],
   ["Floor fixings", `Hilti HIT-HY 200-A V3 with HAS-U M${A.d} 5.8, hef ${A.hef} mm (ETA-19/0601), one per foot, edge distance 90 mm (Table 4.7). Set by a Hilti-trained installer.`],
@@ -119,9 +119,8 @@ const open = [
 ];
 // ================= 1 EXECUTIVE SUMMARY
 H1("1  Executive summary");
-P(`12.04_SC_01 is a Type 4-A case in gallery G12: a lifting glass hood on a welded steel plinth frame, 1384 x 780 x 931 mm, on four levelling feet with a floor fixing at each. Checked to the showcase design basis ${BASIS}. Rev ${REV} answers the review of Rev 3 (Code C); replies in Appendix A.`);
-P(`Changes in Rev ${REV}: tubes SHS 40x40x2 to ${SEC} (same outside size), deck plate 4 mm to ${tp} mm. With the payload on the rim the 2 mm tubes and joints were overstressed, and the 4 mm plate deflected ${f2(dQ1way4)} mm against ${f2(dLim)} mm allowed.`);
-P(`Robot 2026 model: ${M.nodes.length} nodes, ${M.bars.length} bars, ${M.cases.length} load cases, ${M.combos.length} combinations (Appendix C). Checks to SBC 306-18 (AISC 360-10, LRFD). Table 1.1 is built from the check tables.`);
+P(`12.04_SC_01 is a Type 4-A case in gallery G12: a lifting glass hood on a welded steel plinth frame, 1384 x 780 x 931 mm, on four levelling feet with a floor fixing at each. Checked to the Showcase Structural Design Basis ${BASIS}.`);
+P(`Robot 2026 model: ${M.nodes.length} nodes, ${M.bars.length} bars, ${M.cases.length} load cases, ${M.combos.length} combinations (Appendix B). Checks to SBC 306-18 (AISC 360-10, LRFD). Table 1.1 is built from the check tables.`);
 T(["Check", "Clause", "Governing location", "Ratio", "Result"], key, [44, 34, 52, 15, 20], "Table 1.1  Governing results (ratio = demand / design strength)", 8);
 L([
   `Carries 500 kg at the deck centre, quarter point, front rim and end rim, hood closed or raised. Highest ratios: members ${f2(mem.ratio)}, joints ${f2(jnt.ratio)}, welds ${f2(wld.ratio)}, deck plate ${f2(plateMax)}.`,
@@ -139,7 +138,7 @@ T(["Document", "Revision / date", "Used for"], [
   ["GBH workshop drawing SD-2846 / SD-2847, Type 4 12.04_SC_01 + 12.04_SC_03 (A-1809 sheets 1 and 2)", "00, 31.10.2026", "Case size, hood, linear units, levellers, floor fixings, finishes"],
   ["GBH structural assembly and FEA, 12.04_SC_03 (same Type 4 frame)", "0, 19.10.2026", "Frame size 1384 x 780 x 931, frame mass 170.3 kg, supports, deck plate"],
   ["NRS layout MOC-ASE-AR-ARC-BF-SD-2801-01", "issued sheet", `Position: ${locTxt} (Section 3.2)`],
-  ["Showcase structural design basis", "Rev 02, 29.11.2026", "Codes, load category, loads, seismic values, limits, supports, concrete"],
+  ["Showcase Structural Design Basis", "Rev 00, 30.11.2026", "Codes, load category, loads, seismic values, limits, supports, concrete"],
   ["BBR Full Structural Assessment, Stage 1 (MOC-MUS-ASE-1C0-ZD-0144)", "Rev 00, 23.11.2026", "Slab concrete f'c 21 MPa: lower of 23.06 / 0.85 = 27.1 and 15.8 / 0.75 = 21.1 MPa (ACI 318-19 26.12.4.1), until Stage 2"],
   ["ACES core test reports AA.MMR26000302 / 303 Rev.1", "March 2026", "Cores: equivalent strength 25.7 MPa (for information; design uses f'c 21 MPa)"],
   ["GBH email (M. Allitou)", "11.11.2026", "Fixing: 4 x M10 Hilti injected anchors per case"],
@@ -168,10 +167,10 @@ T(["Property", `EN 10219 ${SEC} (checks)`, "Robot box section (analysis)", "Trea
   ["Second moment I (mm4)", f0(S.I), f0(S.I * C.kI), `Robot stiffer by ${f0((C.kI - 1) * 100)} %: every Robot displacement is multiplied by ${f3(C.kI)}`],
   ["Plastic modulus Z (mm3) / torsion J (mm4)", `${f0(S.Z)} / ${f0(S.J)}`, "square corners", "Capacities use the EN values only"],
   ["Wall thickness", `${S.t} mm nominal`, `${S.t} mm`, `Sensitivity at 0.93 t: members ${f2(memTol)}, joints ${f2(jTol)}, weld wall ${f2(wallTol)} (all below 1.00)`],
-], [40, 35, 35, 55], "Table 2.4  Section properties: manufactured tube against the analysis model (comment 7)", 7.5);
+], [40, 35, 35, 55], "Table 2.4  Section properties: manufactured tube against the analysis model", 7.5);
 T(["Item", "Mass (kg)", "Load (kN)", "Applied in the model", "Source"], [
   [`Modelled ${SEC} tubes`, f1(it.tubesModelled), f2(kN(it.tubesModelled)), "Self weight of every bar (G1)", `${f1(m.tubeLen)} m x ${S.kgm} kg/m`],
-  [`Deck plate ${tp} mm, 1224 x 624`, f1(it.topPlate), f2(kN(it.topPlate)), "Deck members (G1b)", "GBH support plan, Rev 04 thickness"],
+  [`Deck plate ${tp} mm, 1224 x 624`, f1(it.topPlate), f2(kN(it.topPlate)), "Deck members (G1b)", "GBH support plan; thickness set in this report (Table 4.4)"],
   ["Rest of the GBH frame: flats, angles, 35x35 and 50x30 tubes, plates", f1(it.unmodelledSteel), f2(kN(it.unmodelledSteel)), "All bars by length (G1b)", "GBH frame 170.3 kg less its 2 mm tubes and 4 mm plate"],
   ["Corian deck 12 mm, 1400 x 800", f1(it.corianDeck), f2(kN(it.corianDeck)), "Deck members (G2)", "A-1809"],
   ["Corian sides 6 mm, back and ends", f1(it.corianSides), f2(kN(it.corianSides)), "Top and bottom perimeter (G2)", "A-1809 detail"],
@@ -187,7 +186,7 @@ T(["Item", "Mass (kg)", "Load (kN)", "Applied in the model", "Source"], [
 T(["Configuration", "Plan centre X / Y (mm)", "Height above floor (mm)", "Basis"], [
   ["Hood closed", `${C.cg.x} / ${C.cg.y}`, f0(zClosed * 1000), "Plan from Robot's reactions to D; height from Table 2.5 with each item at its level"],
   ["Hood raised", `${C.cg.x} / ${C.cg.y}`, f0(zRaised * 1000), `Hood ${f0(HO.travel * 1000)} mm higher; the plan centre does not move`],
-], [30, 35, 30, 70], "Table 2.6  Centre of gravity of the permanent weight (comment 10)", 8);
+], [30, 35, 30, 70], "Table 2.6  Centre of gravity of the permanent weight", 8);
 NOTE("PAYLOAD", `Type 4 is load category L, 500 kg (basis Section 3; 12.04_SC_03 holds a 413.5 kg stone). Four positions: Q1 deck centre, Q2 quarter cross member, Q3 front rim, Q4 end rim. Never counted as holding the case down. Base at least ${DP.base} x ${DP.base} mm, or a spreader (Section 4.3).`);
 NOTE("GLASS OFFSET", `Glass centre line ${f1(m.eX * 1000)} mm outside the long-side tubes, ${f1(m.eY * 1000)} mm outside the end tubes (GBH Type 4 detail). Closed: ${f2(kN(m.hood))} kN on the rim, ${f2(m.wHood / 1000)} kN/m plus ${f1(m.wHood * m.eX)} to ${f1(m.wHood * m.eY)} N m/m torque (G3). Raised: on the four lifting units (G3 open).`);
 T(["No", "Case", "Nature", "Value and position"], [
@@ -204,7 +203,7 @@ T(["No", "Case", "Nature", "Value and position"], [
   ["16, 17", "Ho push X, Y", "Live", `Hood raised ${f0(HO.travel * 1000)} mm: ${f2(HO.push / 1000)} kN at its bottom edge, any direction; per linear unit ${f2(hoV)} kN + ${f2(hoM)} kN m at the bracket`],
   ["80 to 83", "R 1 g sideways", "-", "Masses and payload pushed sideways at 1 g, for the frequency only (no combination)"],
 ], [20, 42, 18, 85], "Table 2.7  Load cases", 8);
-T(["Group", "Combinations (SBC 301-18 Section 2.3); full list with factors in Appendix C"], [
+T(["Group", "Combinations (SBC 301-18 Section 2.3); full list with factors in Appendix B"], [
   ["Service", "D;  D + Q1;  D + Q2;  D + Q3;  D + Q4;  D + M;  D + Q2 + L+Y;  D (hood raised) + Ho+Y"],
   ["Strength", "1.4D;  1.2D + 1.6Q (each position);  1.2D + 1.6Q + 1.6L (governing directions);  1.2D + 1.6M"],
   ["Uplift at the fixings", "0.9D + 1.6L (each direction): visitor push on the empty case"],
@@ -227,10 +226,10 @@ H1("3  Analysis model and results");
 H2("3.1  Model and assumptions");
 P(`Robot model ${RTD}: 3D frame on the tube centrelines, all bars ${SEC} S235, four pinned feet acting both ways (each foot is fixed).`);
 L([
-  `Omitted parts (comment 4): 35x35 and 50x30 tubes, flats, angles and plates carry only the Corian, door and equipment. Weight applied, stiffness ignored (Table 1.2).`,
-  `Joints (comment 5): full-width tubes welded all round, so rigid. Checked for the moments they take: ${f2(jnt.ratio)} (Table 4.2). Posts also with K = 2.0: ${f2(K2.ratio)}.`,
-  `Second order (comment 6): B2 = ${f3(SO.B2)} from the visitor sway; negligible, first-order analysis used.`,
-  `Section properties (comment 7): capacities from EN 10219; Robot displacements x ${f3(C.kI)} (Table 2.4).`,
+  `Omitted parts: 35x35 and 50x30 tubes, flats, angles and plates carry only the Corian, door and equipment. Weight applied, stiffness ignored (Table 1.2).`,
+  `Joints: full-width tubes welded all round, so rigid. Checked for the moments they take: ${f2(jnt.ratio)} (Table 4.2). Posts also with K = 2.0: ${f2(K2.ratio)}.`,
+  `Second order: B2 = ${f3(SO.B2)} from the visitor sway; negligible, first-order analysis used.`,
+  `Section properties: capacities from EN 10219; Robot displacements x ${f3(C.kI)} (Table 2.4).`,
 ]);
 IMG("01_model.png", "Figure 3.1  Robot model: member groups and supports");
 IMG("02_bar_numbers.png", "Figure 3.2  Bar numbers by level");
@@ -241,41 +240,41 @@ IMG("06_deformed.png", "Figure 3.5  Deformed shape under D + Q2 (service)");
 H2("3.2  Location on the building grids");
 P(`Basis Section 2 item 8. From ${LOC.source}: ${locTxt}, between grids ${G.x[0].name}-${G.x[1].name} and ${G.y[0].name}-${G.y[1].name}, ${LOC.level}. Long side parallel to the number grids; fixings in Table 3.2 from the same grids.`);
 IMG("08_keyplan.png", `Figure 3.6  Key plan: 12.04_SC_01 on grids ${G.x[0].name}-${G.x[1].name} / ${G.y[0].name}-${G.y[1].name} (red dots: floor fixings)`, 150);
-T(["Point", `From grid ${G.x[0].name} (mm)`, `From grid ${G.y[0].name} (mm)`, "Load (Appendix D)"], [
+T(["Point", `From grid ${G.x[0].name} (mm)`, `From grid ${G.y[0].name} (mm)`, "Load (Appendix C)"], [
   ["Case centre", KP.centre.fromGx.toLocaleString("en"), KP.centre.fromGy.toLocaleString("en"), `${f2(loaded)} kN loaded case`],
   ...KP.fixings.map(x => [`Fixing F${x.foot}`, x.fromGx.toLocaleString("en"), x.fromGy.toLocaleString("en"), `foot ${x.foot}`])], [40, 35, 35, 55], `Table 3.2  Setting-out on the building grids (+/- 10 mm; the fixings follow the GBH support plan)`, 8);
 H2("3.3  Load path and supports");
-P(`Load path (comment 19): deck, rim and posts to the bottom frame, then at each foot: compression through the M10 levelling foot, tension and shear through the bracket and its Hilti anchor. One rod and one anchor per foot take no moment: modelled pinned.`);
-T(["Foot", "Position X / Y (mm)", "FZ service max", "FZ ULS max (comb.)", "FZ ULS min (comb.)", "FX / FY ULS (comb.)", "MX / MY / MZ"], C.feet.map(f => [f.foot, `${f0(f.x)} / ${f0(f.y)}`, f2(f.fzServ), `${f2(f.fzMax)} (${f.fzMaxCombo})`, `${f2(f.fzMin)} (${f.fzMinCombo})`, `${f2(f.fx)} / ${f2(f.fy)} (${f.hCombo})`, "0 / 0 / 0"]), [12, 26, 18, 30, 30, 30, 19], "Table 3.3  Reactions per foot (kN; + = on the slab, negative = uplift); the full envelope with concurrent values is in Appendix D", 7.5);
+P(`Load path: deck, rim and posts to the bottom frame, then at each foot: compression through the M10 levelling foot, tension and shear through the bracket and its Hilti anchor. One rod and one anchor per foot take no moment: modelled pinned.`);
+T(["Foot", "Position X / Y (mm)", "FZ service max", "FZ ULS max (comb.)", "FZ ULS min (comb.)", "FX / FY ULS (comb.)", "MX / MY / MZ"], C.feet.map(f => [f.foot, `${f0(f.x)} / ${f0(f.y)}`, f2(f.fzServ), `${f2(f.fzMax)} (${f.fzMaxCombo})`, `${f2(f.fzMin)} (${f.fzMinCombo})`, `${f2(f.fx)} / ${f2(f.fy)} (${f.hCombo})`, "0 / 0 / 0"]), [12, 26, 18, 30, 30, 30, 19], "Table 3.3  Reactions per foot (kN; + = on the slab, negative = uplift); the full envelope with concurrent values is in Appendix C", 7.5);
 IMG("07_reactions.png", "Figure 3.7  Reactions on plan");
 P(`Loaded weight ${f2(loaded)} kN (D ${f2(Dreal)} + payload ${f2(kN(m.payloadKg))}). Service bearing under a 100 x 100 foot pad: ${f0(Math.max(...C.feet.map(f => f.fzServ)) / 0.01)} kPa.`);
 // ================= 4 CHECKS
 H1("4  Member and connection checks");
 H2("4.1  Members (SBC 306-18 / AISC 360-10)");
-P(`${SEC}: b/t = ${f1((S.B - 3 * S.t) / S.t)}, compact and nonslender (F7, E7; comment 11). Every bar checked at five points in every combination, H1-1 and H3-6. phi Pn,t ${f2(0.9 * C.meta.Pn_t / 1000)} kN, phi Mn ${f2(0.9 * C.meta.Mn / 1e6)} kN m, phi Vn ${f2(0.9 * C.meta.Vn / 1000)} kN, phi Tn ${f2(0.9 * C.meta.Tn / 1e6)} kN m. Largest torque ${f2(Math.abs(torsionMax.T))} kN m (bar ${torsionMax.bar}), ratio ${f2(torsionMax.tr)}.`);
-T(["Bar", "Group", "L (mm)", "Combination", "P (kN)", "My / Mz (kN m)", "T (kN m)", "Ratio", "Result"], C.members.slice(0, 10).map(r => [r.bar, r.grp, f0(r.L * 1000), cname[r.combo], f2(r.P), `${f2(r.My)} / ${f2(r.Mz)}`, f2(r.T), f2(r.ratio), ok(r.ratio)]), [10, 20, 13, 48, 13, 22, 13, 13, 13], "Table 4.1  The ten highest member ratios (every bar in Appendix B; P + = compression)", 7.5);
+P(`${SEC}: b/t = ${f1((S.B - 3 * S.t) / S.t)}, compact and nonslender (F7, E7). Every bar checked at five points in every combination, H1-1 and H3-6. phi Pn,t ${f2(0.9 * C.meta.Pn_t / 1000)} kN, phi Mn ${f2(0.9 * C.meta.Mn / 1e6)} kN m, phi Vn ${f2(0.9 * C.meta.Vn / 1000)} kN, phi Tn ${f2(0.9 * C.meta.Tn / 1e6)} kN m. Largest torque ${f2(Math.abs(torsionMax.T))} kN m (bar ${torsionMax.bar}), ratio ${f2(torsionMax.tr)}.`);
+T(["Bar", "Group", "L (mm)", "Combination", "P (kN)", "My / Mz (kN m)", "T (kN m)", "Ratio", "Result"], C.members.slice(0, 10).map(r => [r.bar, r.grp, f0(r.L * 1000), cname[r.combo], f2(r.P), `${f2(r.My)} / ${f2(r.Mz)}`, f2(r.T), f2(r.ratio), ok(r.ratio)]), [10, 20, 13, 48, 13, 22, 13, 13, 13], "Table 4.1  The ten highest member ratios (every bar in Appendix A; P + = compression)", 7.5);
 IMG("05_utilisation.png", "Figure 4.1  Member ratio of every bar");
 H2("4.2  Welded tube joints and welds");
-P(`Joints (comments 5, 12): AISC K2 / K3, branch on a chord of the same tube (beta = 1.0). Pc ${f1(JC.Pc)} kN, Mc,ip ${f3(JC.McIp)} kN m, Mc,op ${f3(JC.McOp)} kN m; interaction K3-13.`);
+P(`Joints: AISC K2 / K3, branch on a chord of the same tube (beta = 1.0). Pc ${f1(JC.Pc)} kN, Mc,ip ${f3(JC.McIp)} kN m, Mc,op ${f3(JC.McOp)} kN m; interaction K3-13.`);
 T(["Bar", "Group", "End", "Combination", "P (kN)", "My / Mz (kN m)", "Ratio", "Result"], C.joints.slice(0, 6).map(j => [j.bar, j.grp, j.end === 0 ? "start" : "end", cname[j.combo], f2(j.P), `${f2(j.My)} / ${f2(j.Mz)}`, f2(j.ratio), ok(j.ratio)]), [10, 22, 10, 52, 14, 24, 14, 14], "Table 4.2  The six highest joint ratios (K3-13)", 7.5);
 P(`Welds: 3 mm fillet all round (J2.4 minimum). Weld ${f0(C.meta.weldCap)} N/mm (J2-4); tube wall at the toe ${f0(C.meta.wallT)} / ${f0(C.meta.wallV)} N/mm (J4-1, J4-3). Weld procedure: Table 1.2.`);
 T(["Bar", "Group", "End", "Combination", "fn (N/mm)", "fv (N/mm)", "Weld ratio", "Wall ratio", "Result"], C.welds.slice(0, 6).map(w => [w.bar, w.grp, w.end === 0 ? "start" : "end", cname[w.combo], f0(w.fn), f0(w.fv), f2(w.rWeld), f2(w.rWall), ok(w.ratio)]), [10, 20, 10, 50, 15, 15, 15, 15, 15], "Table 4.3  The six highest weld ratios", 7.5);
 H2("4.3  Deck plate");
-P(`Plate ${tp} mm on all four edges of each ${a} x ${b} mm bay, Corian ignored. Strength one-way (safe side): phi Mp ${f0(phiMp)} N mm/mm. Deflection as a plate on four edges: alpha ${alphaU.toFixed(5)}, beta ${betaP.toFixed(5)}, D ${f0(Dpl)} N mm. The old 4 mm plate one-way: ${f2(dQ1way4)} mm.`);
-T(["Check", "Demand", "Capacity / limit", "Ratio", "Result"], plateRows, [62, 30, 32, 18, 20], `Table 4.4  Deck plate ${tp} mm (comments 13, 14)`, 8);
-P(`Bearing (comment 13): 500 kg on at least ${DP.base} x ${DP.base} mm, or on a 10 mm steel spreader.`);
+P(`Plate ${tp} mm on all four edges of each ${a} x ${b} mm bay, Corian ignored. Strength one-way (safe side): phi Mp ${f0(phiMp)} N mm/mm. Deflection as a plate on four edges: alpha ${alphaU.toFixed(5)}, beta ${betaP.toFixed(5)}, D ${f0(Dpl)} N mm. The 4 mm plate on the GBH support plan would deflect ${f2(dQ1way4)} mm one-way against ${f2(dLim)} mm, so ${tp} mm is used.`);
+T(["Check", "Demand", "Capacity / limit", "Ratio", "Result"], plateRows, [62, 30, 32, 18, 20], `Table 4.4  Deck plate ${tp} mm`, 8);
+P(`Bearing: 500 kg on at least ${DP.base} x ${DP.base} mm, or on a 10 mm steel spreader.`);
 H2("4.4  Levelling feet and local load transfer");
 P(`Levelling foot: M10 4.6 rod, phi Rn = 0.9 x 240 x 58 = ${f2(lev.cap)} kN against ${f2(lev.demand)} kN (${f2(lev.ratio)}). Foot rating: Table 1.2.`);
-T(["Location (comment 15)", "Demand (ULS)", "Capacity", "Ratio", "Result"], [
+T(["Location", "Demand (ULS)", "Capacity", "Ratio", "Result"], [
   ["Foot into the bottom tube (load through a plate across the 40 mm face)", `${f2(lev.demand)} kN`, `sidewall yielding ${f1(JC.Pc)} kN (K2.2)`, f2(lev.demand / JC.Pc), ok(lev.demand / JC.Pc)],
   ["Lifting unit bracket into the end top tube (push on two units only)", `${f2(brkt)} kN m`, `${f3(JC.McIp)} kN m (K3, full-face bracket)`, f2(brkt / JC.McIp), ok(brkt / JC.McIp)],
   ["Payload on the rim (Q3, Q4) and deck members", "in the frame model", "Tables 4.1 to 4.3", f2(Math.max(mem.ratio, jnt.ratio)), ok(Math.max(mem.ratio, jnt.ratio))],
   ["Fixing bracket to the anchor", `${f2(Vmax)} kN shear, ${f2(Tmax)} kN tension`, "6 mm plate, M10 hole: bearing 38.9 kN (Table 4.7)", f2(Vmax / 38.9), ok(Vmax / 38.9)],
 ], [62, 30, 42, 15, 16], "Table 4.5  Local load transfer", 7.5);
 H2("4.5  Floor fixings");
-P(`Fixing (comments 17, 18): one Hilti HIT-HY 200-A V3 anchor with an HAS-U M${A.d} 5.8 rod per foot, hef ${A.hef} mm, cracked concrete, f'c ${A.fc} MPa (BBR Stage 1 assessment, ZD-0144, until Stage 2). Size and embedment set here and binding on the drawings (Table 4.7). Seismic share x 2.5; the 17.2.3 rules start at SDC C (basis [A11]). phi Nsa ${f2(0.75 * A.As * A.futa / 1000)} kN, phi Vsa ${f2(0.39 * A.As * A.futa / 1000)} kN, Nb ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (phi ${A.phiN}), pry-out ${A.kcp} x Ncb (phi ${A.phiV}). Bond tau = T / (phi pi d hef); interaction 17.6.3.`);
+P(`Fixing: one Hilti HIT-HY 200-A V3 anchor with an HAS-U M${A.d} 5.8 rod per foot, hef ${A.hef} mm, cracked concrete, f'c ${A.fc} MPa (BBR Stage 1 assessment, ZD-0144, until Stage 2). Size and embedment set here and binding on the drawings (Table 4.7). Seismic share x 2.5; the 17.2.3 rules start at SDC C (basis [A11]). phi Nsa ${f2(0.75 * A.As * A.futa / 1000)} kN, phi Vsa ${f2(0.39 * A.As * A.futa / 1000)} kN, Nb ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (phi ${A.phiN}), pry-out ${A.kcp} x Ncb (phi ${A.phiV}). Bond tau = T / (phi pi d hef); interaction 17.6.3.`);
 T(["Foot", "T (kN)", "phi Nsa / phi Ncb", "V (kN)", "phi Vsa / phi Vcp", "Bond needed (MPa)", "T ratio", "V ratio", "T + V", "Result"], anc.map(x => [x.support, f2(x.tension), `${f2(x.phiNsa)} / ${f2(x.phiNcb)}`, f2(x.shear), `${f2(x.phiVsa)} / ${f2(x.phiVcp)}`, f2(x.tauReq), f2(x.rT), f2(x.rV), f2(x.rTV), ok(Math.max(x.rT, x.rV, x.rTV))]), [10, 13, 24, 13, 24, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings, Hilti M10 injected: ULS demand against steel and concrete capacity (kN)", 7.5);
-T(["Item (comments 17, 18, 20)", "Required (show on the GBH drawings; check on site)", "Basis"], [
+T(["Item", "Required (show on the GBH drawings; check on site)", "Basis"], [
   ["Anchor system", "Hilti HIT-HY 200-A V3 injection mortar, HAS-U threaded rod", "GBH proposal; ETA-19/0601"],
   ["Rod", `M${A.d}, grade 5.8 or stronger, with washer and nut; one per foot, 4 per case`, `Table 4.6: steel ratio ${f2(Math.max(...anc.map(x => x.tension / x.phiNsa)))}`],
   ["Embedment hef", `${A.hef} mm minimum into structural concrete, measured below screed and floor finish; drill depth = finish + ${A.hef} mm`, "Breakout, bond (Table 4.6)"],
@@ -289,10 +288,10 @@ T(["Item (comments 17, 18, 20)", "Required (show on the GBH drawings; check on s
 ], [32, 88, 45], "Table 4.7  Floor fixing specification, set by this calculation (binding on drawings and installation)", 7.5);
 H2("4.6  Hood raised: frame and linear units");
 P(`Operating conditions (basis Section 4): closed and locked on display, so visitor loads act on the closed hood. Opened only by trained staff with the area closed. Checked under self-weight and uneven sharing, travelling and fully open. A ${f2(HO.push / 1000)} kN push acts at the open hood bottom edge.`);
-P(`The hood lifts ${f0(HO.travel * 1000)} mm on four linear units; raised, its bottom edge is at ${f0(hoH * 1000)} mm. Each unit is a cantilever from its bracket, ${f0(HO.arm * 1000)} mm below the push. Units and brackets sized for the push on two units (comment 32). Highest member ratio, hood raised: ${hoTxt}.`);
+P(`The hood lifts ${f0(HO.travel * 1000)} mm on four linear units; raised, its bottom edge is at ${f0(hoH * 1000)} mm. Each unit is a cantilever from its bracket, ${f0(HO.arm * 1000)} mm below the push. Units and brackets sized for the push on two units. Highest member ratio, hood raised: ${hoTxt}.`);
 T(["Per linear unit", "Service", "ULS", "Note"], [
   ["Vertical, hood weight on 4 units", `${f2(hoW)} kN`, `${f2(1.2 * hoW)} kN`, "1.2 D"],
-  ["Vertical, uneven lift (half the hood on one unit)", `${f2(2 * hoW)} kN`, `${f2(2.4 * hoW)} kN`, "unit rating; jam or loss of sync (comment 33)"],
+  ["Vertical, uneven lift (half the hood on one unit)", `${f2(2 * hoW)} kN`, `${f2(2.4 * hoW)} kN`, "unit rating; jam or loss of sync"],
   ["Shear, push on two units", `${f2(2 * hoV)} kN`, `${f2(1.6 * 2 * hoV)} kN`, "1.6 x push / 2"],
   ["Bending at the bracket, push on two units", `${f2(2 * hoM)} kN m`, `${f2(brkt)} kN m`, `arm ${f0(HO.arm * 1000)} mm`],
   ["Lateral stiffness at full travel", `at least ${f1(kUnit)} N/mm`, "-", "keeps the raised hood above 2.9 Hz (Section 5.3)"],
@@ -303,18 +302,18 @@ H1("5  Serviceability and stability");
 H2("5.1  Deflection and displacement");
 P(`Limits (basis Section 7): frame and deck L/360 (SBC 201 1604.3.1, Table 1604.3); members carrying glass L/175 of the glass edge, max 19 mm (SBC 201 2403.3); glass panes L/175 (Section 6).`);
 T(["Bar", "Group", "Span (mm)", "Deflection (mm)", "Limit (mm)", "Combination", "Ratio", "Result"], C.deflection.slice(0, 6).map(d => [d.bar, d.grp, d.L, f2(d.d * C.kI), `${f2(d.limit)} (L/${d.span})`, cname[d.combo], f2(d.ratio * C.kI), ok(d.ratio * C.kI)]), [10, 22, 15, 18, 22, 45, 13, 15], `Table 5.1  Largest member deflections relative to the bar chord (service, x ${f3(C.kI)})`, 7.5);
-T(["Displacement (comments 23, 24)", "Value (mm)", "Limit (mm)", "Basis", "Combination", "Ratio", "Result"], C.absDisp.map(r => [r.item, f2(r.d), f2(r.limit), r.basis, cname[r.combo], f2(r.ratio), ok(r.ratio)]), [48, 15, 15, 35, 32, 12, 12], `Table 5.2  Absolute and differential displacements of the whole assembly (service, x ${f3(C.kI)})`, 7.5);
+T(["Displacement", "Value (mm)", "Limit (mm)", "Basis", "Combination", "Ratio", "Result"], C.absDisp.map(r => [r.item, f2(r.d), f2(r.limit), r.basis, cname[r.combo], f2(r.ratio), ok(r.ratio)]), [48, 15, 15, 35, 32, 12, 12], `Table 5.2  Absolute and differential displacements of the whole assembly (service, x ${f3(C.kI)})`, 7.5);
 P(`Rim movement for the glazing: ${f2(C.absDisp[0].d)} mm vertical, ${f2(C.absDisp[1].d)} mm horizontal, ${f2(C.absDisp[2].d)} mm relative to the posts.`);
 H2("5.2  Stability");
 P(`The code sets no separate overturning factor; stability is part of the strength checks with 0.9D (SBC 301 2.3.2), and the fixings take the uplift and all sliding (Table 4.6). The factors below, on the levellers alone with the real D = ${f2(Dreal)} kN, are service ratios: visitor push at 1100 mm, friction 0.3. Under 0.9D + 1.6L the case stands on its levellers only if the ratio is 1.6 / 0.9 = 1.78 or more.`);
-T(["Direction", "Lever arm (mm)", "M overturn (kN m)", "M restore (kN m)", "FS overturning", "FS sliding", "Result"], st.map(s => [s.dir, s.arm, f2(s.Mot), f2(s.Mres), f2(s.FSoverturnVisitor), f2(s.FSslideVisitor), s.FSoverturnVisitor >= 1.6 / 0.9 && s.FSslideVisitor >= 1.6 / 0.9 ? "Stable" : "Held by fixings"]), [18, 20, 22, 22, 20, 18, 30], "Table 5.3  Overturning and sliding on the levellers alone (visitor, comment 21)", 7.5);
+T(["Direction", "Lever arm (mm)", "M overturn (kN m)", "M restore (kN m)", "FS overturning", "FS sliding", "Result"], st.map(s => [s.dir, s.arm, f2(s.Mot), f2(s.Mres), f2(s.FSoverturnVisitor), f2(s.FSslideVisitor), s.FSoverturnVisitor >= 1.6 / 0.9 && s.FSslideVisitor >= 1.6 / 0.9 ? "Stable" : "Held by fixings"]), [18, 20, 22, 22, 20, 18, 30], "Table 5.3  Overturning and sliding on the levellers alone (visitor)", 7.5);
 P(`Seismic, no fixings: FS ${f2(Math.min(...st.map(s => s.FSoverturnSeismic)))} or more; hood raised FS ${f2(hoFS)}. With the fixings the case is held in every case (Table 4.6).`);
 H2("5.3  Natural frequency");
-P(`Rayleigh (comment 25): masses pushed sideways at 1 g (cases 80 to 83); f = 1/(2 pi) sqrt(g / sway), sway x ${f3(C.kI)}.`);
+P(`Rayleigh: masses pushed sideways at 1 g (cases 80 to 83); f = 1/(2 pi) sqrt(g / sway), sway x ${f3(C.kI)}.`);
 T(["Configuration", "Sway X (mm)", "Sway Y (mm)", "First frequency", "Limit", "Result"], ray.map(r => r.f ? [r.name, f3(r.swayX), f3(r.swayY), `${f1(r.f)} Hz`, "2.9 Hz", r.f > 2.9 ? "OK" : "FAILS"] : [r.name, "-", "-", "on the linear units", "2.9 Hz", `unit stiffness >= ${f1(r.kUnitReq)} N/mm`]), [45, 22, 22, 30, 18, 30], "Table 5.4  First natural frequency", 8);
 H2("5.4  Thermal movement");
 const dT = 12, Lf = 1392, aS = 12e-6, aG = 9e-6;
-P(`Thermal (comment 26), ${dT} K over ${Lf} mm: steel ${f2(aS * dT * Lf)} mm, glass ${f2(aG * dT * Lf)} mm, difference ${f2((aS - aG) * dT * Lf)} mm. Corian joints: Table 1.2. One anchor per foot: no restraint.`);
+P(`Thermal, ${dT} K over ${Lf} mm: steel ${f2(aS * dT * Lf)} mm, glass ${f2(aG * dT * Lf)} mm, difference ${f2((aS - aG) * dT * Lf)} mm. Corian joints: Table 1.2. One anchor per foot: no restraint.`);
 // ================= 6 GLASS
 H1("6  Glass hood");
 P("Five panels of FI_GL_04 glass (MA-0006 Rev.01): 55.4 laminated, Guardian Clarity on UltraClear float, 5 / 0.76 + 0.76 PVB / 5, 11.52 mm. Sides 1392 x 993.5, ends 769 x 993.5, top 1392 x 792. Annealed float, no heat treatment. Corners bonded with Dow Corning 993 structural silicone (MA-0006 Rev.01).");
@@ -356,83 +355,23 @@ L([
   `Glass hood (FI_GL_04, MA-0006 Rev.01): highest pane ratio ${f2(glMax.ratio)}, one ply broken ${f2(glBroken.sigma / fP)}. Bonded corners ${f2(tauBond / GL.sDes)} with a DC 993 bite of at least ${biteReq} mm; the glass check is closed when the hood corner detail shows it.`,
   `Drawings, purchase and fabrication to Table 1.2.`,
 ]);
-// ================= APPENDIX A response matrix
-H1("Appendix A  Responses to the review comments");
-T(["#", "Earlier comment / fault", "This report"], [
-  ["1", "Summary said every check passes", "Table 1.1 is generated from the check tables; ratios above 1.00 print as FAILS"],
-  ["2", "2 mm fillet welds on 2 mm tubes", `3 mm fillets on ${S.t} mm tubes (Section 4.2)`],
-  ["3", "Levellers and anchors both claimed", "One arrangement: levelling foot and one anchor at each foot (Sections 3.3, 4.5)"],
-  ["4", "f'c 20.7 MPa called a core result", "f'c 21 MPa from the BBR Stage 1 assessment (ZD-0144), until Stage 2 (Tables 2.1, 4.7)"],
-  ["5", "SDS 0.50 g", "SDS 0.084 g from the geotechnical report (Table 2.9)"],
-  ["6", "Ip 1.25", "Ip 1.0, SBC 301 13.1.3; SDC A exempts components (11.7), checked on the safe side (Table 2.9)"],
-  ["7", "AISC 360-16 / ACI 318-19", "AISC 360-10 / ACI 318-14, adopted by SBC 2018 (Table 2.3)"],
-  ["8", "Steel x 3.28 and glass + 8 %", "Every component weighed and placed (Table 2.5)"],
-  ["9", "Glass weight on the member axis", "Glass at its centre line, offset torque (Section 2)"],
-  ["10", "No torsion check", "H3-6 at every point (Section 4.1)"],
-  ["11", "Glazing calculation cited but not issued", "Section 6: glass check in this report"],
-  ["12", "Plan size not tied to the centreline", "Outside and centreline sizes with sources (Table 2.2)"],
-], [8, 60, 97], "Table A.1  Earlier review (Rev 1 and Rev 2)", 7.5);
-const R4 = [
-  ["01", "Sections from the design", `Changed by the checks: ${SEC} (from 40x40x2), deck plate ${tp} mm (from 4 mm); outside sizes unchanged`],
-  ["02", "Compliance with basis Rev 02", "Every basis check in Table 1.1; Sections 2 to 6"],
-  ["03", "Design responsibility", "GBH, as the specialist designer (cover, sign-off)"],
-  ["04", "Omitted components", "Section 3.1: not in the global path, weight applied, stiffness ignored; Table 1.2"],
-  ["05", "Rigid joints", "Section 3.1 and K3 joint checks (Table 4.2)"],
-  ["06", "K, buckling, second order", `Posts at K = 2.0: ${f2(K2.ratio)}; B2 = ${f3(SO.B2)} (Section 3.1)`],
-  ["07", "Section properties", `Table 2.4: EN capacities, displacements x ${f3(C.kI)}, 0.93 t sensitivity`],
-  ["08", "All combinations", `Appendix C (${M.combos.length} combinations, factors and cases)`],
-  ["09", "Payload positions", "Q1 to Q4 including front and end rims (Table 2.7); rim positions govern"],
-  ["10", "Weights and centre of gravity", "Table 2.5; Table 2.6 for hood closed and raised; equipment weights binding (Table 1.2)"],
-  ["11", "Member resistance", "Section class, H1-1 and H3-6 at five points in every combination (Section 4.1)"],
-  ["12", "Welded connections", "Welds (Table 4.3), joints K2/K3 (Table 4.2), qualified procedure (Table 1.2)"],
-  ["13", "Deck plate strength", `Table 4.4; bearing area ${DP.base} x ${DP.base} mm or a spreader (Section 4.3)`],
-  ["14", "Deck plate deflection", `${tp} mm plate: ${f2(dQ)} mm against ${f2(dLim)} mm (Table 4.4)`],
-  ["15", "Local load transfer", "Table 4.5"],
-  ["16", "Levelling feet data", "Rod checked (Section 4.4); foot rating in Table 1.2"],
-  ["17", "Hilti system", "Hilti HIT-HY 200-A V3 with HAS-U M10 5.8, hef 60 mm, set by this calculation (Table 4.7); ETA-19/0601"],
-  ["18", "Complete anchorage check", "Steel, breakout, bond, pry-out, interaction (Table 4.6); edge, spacing, thickness, installation (Table 4.7)"],
-  ["19", "Anchorage load path", "Section 3.3"],
-  ["20", "Existing slab", "Table 4.7 (cores, thickness, bearing); edge distance set out on site"],
-  ["21", "Stability factors", "0.9D strength combinations (SBC 301 2.3.2); fixed (basis Section 8); Tables 4.6, 5.3"],
-  ["22", "Reaction envelopes", "Appendix D, with concurrent components"],
-  ["23", "Global deflection", `Table 5.2 (x ${f3(C.kI)})`],
-  ["24", "Glass rim displacement", "Table 5.2"],
-  ["25", "Natural frequency", "Table 5.4: empty, loaded, hood raised (unit stiffness)"],
-  ["26", "Thermal movement", "Section 5.4; Corian joints in Table 1.2"],
-  ["27", "Glass calculations", "Section 6: all five panes, stress and deflection (Table 6.3)"],
-  ["28", "Glass design", "Section 6: FI_GL_04 (MA-0006 Rev.01) checked, Table 6.3"],
-  ["29", "Bonded connections", "Section 6: line force and bite on the bonded corners (Table 6.5)"],
-  ["30", "Glass safety", "Section 6: one ply broken, top panel"],
-  ["31", "Lifting unit capacity", "Demands and stiffness in Table 4.8; binding in Table 1.2"],
-  ["32", "Uneven distribution", "Units and brackets sized for the push on two units (Table 4.8)"],
-  ["33", "Malfunction, jamming", "Half the hood on one unit (Table 4.8); control in Table 1.2"],
-  ["34", "Lifting unit connections", "Bracket check in Table 4.5; detail in Table 1.2"],
-  ["35", "Operational safety", "Section 4.6 operating conditions; Table 1.2"],
-  ["36", "Fabrication drawings", "To this report (Table 1.2)"],
-  ["37", "Native model and outputs", `${RTD} with its results, issued with this report`],
-  ["38", "Supporting documents", "Table 1.2"],
-  ["39", "Consistency", "Page 5 expression fixed; one weight (D and loaded weight from the checks); Table 1.2 and the conclusions agree; unit data given as service and ULS"],
-  ["40", "Response matrix", "This appendix"],
-  ["41", "Certification", "Signed on the cover"],
-];
-T(["#", "Review comment (Rev 3)", "Response and reference"], R4, [8, 50, 107], "Table A.2  Structural review of Rev 3 (Code C)", 7);
-// ================= APPENDIX B every bar
-H1("Appendix B  Every bar: member and weld ratio");
+// ================= APPENDIX A every bar
+H1("Appendix A  Every bar: member and weld ratio");
 const wmap = Object.fromEntries(C.allWelds.map(w => [w.bar, w]));
 const allB = [...C.allMembers].sort((x, y) => x.bar - y.bar).map(r => [r.bar, r.grp, f0(r.L * 1000), r.combo, f2(r.ratio), wmap[r.bar].combo, f2(wmap[r.bar].ratio), ok(Math.max(r.ratio, wmap[r.bar].ratio))]);
 const hB = ["Bar", "Group", "L (mm)", "Member comb.", "Member ratio", "Weld comb.", "Weld ratio", "Result"], wB = [12, 25, 15, 20, 20, 20, 20, 18];
-T(hB, allB.slice(0, 30), wB, "Table B.1  Bars 1 to 30 (combination numbers as in Appendix C)", 7);
-T(hB, allB.slice(30), wB, `Table B.2  Bars 31 to ${allB.length}`, 7);
-// ================= APPENDIX C combinations (comment 8)
-H1("Appendix C  Load combinations");
+T(hB, allB.slice(0, 30), wB, "Table A.1  Bars 1 to 30 (combination numbers as in Appendix B)", 7);
+T(hB, allB.slice(30), wB, `Table A.2  Bars 31 to ${allB.length}`, 7);
+// ================= APPENDIX B combinations
+H1("Appendix B  Load combinations");
 const facts = cb => cb.f.map(([c, f]) => `${f} x ${c}`).join(" + ");
 const combRows = M.combos.map(cb => [cb.no, cb.type, cb.name, facts(cb)]);
-T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combRows.slice(0, 20), [10, 12, 55, 88], "Table C.1  Combinations (1 of 2); in the seismic combinations the fixings take the Eh share x 2.5", 7);
-T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combRows.slice(20), [10, 12, 55, 88], "Table C.2  Combinations (2 of 2)", 7);
-// ================= APPENDIX D reaction envelope (comment 22)
-H1("Appendix D  Reaction envelope per fixing");
+T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combRows.slice(0, 20), [10, 12, 55, 88], "Table B.1  Combinations (1 of 2); in the seismic combinations the fixings take the Eh share x 2.5", 7);
+T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combRows.slice(20), [10, 12, 55, 88], "Table B.2  Combinations (2 of 2)", 7);
+// ================= APPENDIX C reaction envelope
+H1("Appendix C  Reaction envelope per fixing");
 P("ULS, seismic share x 2.5, concurrent components (kN; FZ + = on the slab). Moments are zero (pinned feet).");
-T(["Foot", "Governs", "Combination", "FX", "FY", "FZ", "V = sqrt(FX2 + FY2)"], C.reactEnv.map(r => [r.support, r.governs, `${r.combo} ${cname[r.combo]}`, f2(r.FX), f2(r.FY), f2(r.FZ), f2(r.V)]), [12, 25, 62, 14, 14, 14, 24], "Table D.1  Envelope with concurrent forces", 7.5);
+T(["Foot", "Governs", "Combination", "FX", "FY", "FZ", "V = sqrt(FX2 + FY2)"], C.reactEnv.map(r => [r.support, r.governs, `${r.combo} ${cname[r.combo]}`, f2(r.FX), f2(r.FY), f2(r.FZ), f2(r.V)]), [12, 25, 62, 14, 14, 14, 24], "Table C.1  Envelope with concurrent forces", 7.5);
 const spec = {
   out_docx: path.join(W, `12.04_SC_01_Structural_Calculation_Rev${REV}.docx`),
   meta: {
@@ -440,16 +379,13 @@ const spec = {
     company: "Glasbau Hahn GmbH", company_web: "", logo_header_mm: 32,
     logo: `${ASEER}/02_Submittals/03_DD Documents/previous/Showcases Package/Submittal_13/Submittal 13 06-26-2026/Glasbau Hahn Logo.png`,
     title: "Structural Calculation Report", subtitle: "Showcase 12.04_SC_01  |  Type 4-A plinth frame  |  Gallery G12",
-    header_title: "Structural Calculation - Showcase 12.04_SC_01 (Type 4-A)", header_sub: "Aseer Regional Museum - showcase design basis Rev 02",
+    header_title: "Structural Calculation - Showcase 12.04_SC_01 (Type 4-A)", header_sub: "Aseer Regional Museum - Showcase Structural Design Basis Rev 00",
     project_ar: "متحف عسير الإقليمي", project_en: "Aseer Regional Museum - Rehabilitate and Equip Museum Displays", project_no: "A2742",
     client_ar: "وزارة الثقافة", client_en: "Ministry of Culture", doc_no: "12.04_SC_01-CALC", rev: `${REV}`, date, status: "For approval",
-    control: [["Showcase", "12.04_SC_01, Type 4-A, 1400 x 800 x 2000 mm, gallery G12"], ["Document", "12.04_SC_01 structural calculation"], ["Revision", `${REV} - reply to the structural review of Rev 3 (Code C)`], ["Date", date],
+    control: [["Showcase", "12.04_SC_01, Type 4-A, 1400 x 800 x 2000 mm, gallery G12"], ["Document", "12.04_SC_01 structural calculation"], ["Revision", `${REV} - first issue`], ["Date", date],
       ["Design codes", "SBC 301-18, SBC 306-18 (AISC 360-10), SBC 304-18 (ACI 318-14)"], ["Software", `Autodesk Robot Structural Analysis Professional 2026 (${RTD})`],
       ["Prepared by", "Glasbau Hahn GmbH (showcase contractor)"], ["Main contractor", "Samaya Investment Company"]],
-    revisions: [["0", "09.11.2026", "Superseded", "Plinth frame from the Robot model"], ["1", "13.11.2026", "Superseded", "Code basis SBC 306 / SBC 304; weld cross-check"],
-      ["2", "29.11.2026", "Superseded draft", "Rebuilt to design basis Rev 01"],
-      ["3", "30.11.2026", "Reviewed: Code C", "To design basis Rev 02: load category L, Ip 1.5, L/480 and L/500, fixings with f'c 25 MPa, hood raised"],
-      [REV, date, "For approval", `Reply to the review of Rev 3: design basis to the code (Ip 1.0, L/360, glass framing L/175, no extra FS), f'c 21 MPa (BBR), glass check, ${SEC} tubes, ${tp} mm deck plate, payload on the rims, joint checks K2/K3, absolute displacements, frequency for each configuration, reaction envelope, all combinations, response to 41 comments`]],
+    revisions: [[REV, date, "For approval", "First issue"]],
     signoff: [["Prepared", "Glasbau Hahn GmbH", "", date], ["Checked", "Glasbau Hahn GmbH", "", ""], ["Approved", "Glasbau Hahn GmbH", "", ""]],
   },
   body,
