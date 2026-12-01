@@ -103,6 +103,7 @@ const key = [
 const body = [];
 const P = p => body.push({ p }), H1 = h => body.push({ h1: h }), H2 = h => body.push({ h2: h }), T = (head, rows, widths, caption, size) => body.push({ table: { head, rows, widths, caption, size } });
 const IMG = (f, cap, w = 160) => body.push({ img: { path: path.join(W, "fig", f), width_mm: w, caption: cap } });
+const IMGR = (f, cap, w = 165) => body.push({ img: { path: path.join(W, "robot", f), width_mm: w, caption: cap } });   // native Robot captures (robot_views.ps1)
 const L = list => body.push({ list }), NOTE = (label, text) => body.push({ note: { label, text } });
 // ---- requirements (Table 1.2): values this report fixes for the drawings, purchase and fabrication
 const open = [
@@ -372,6 +373,32 @@ T(["No", "Type", "Combination", "Factors x load case (cases: Table 2.7)"], combR
 H1("Appendix C  Reaction envelope per fixing");
 P("ULS, seismic share x 2.5, concurrent components (kN; FZ + = on the slab). Moments are zero (pinned feet).");
 T(["Foot", "Governs", "Combination", "FX", "FY", "FZ", "V = sqrt(FX2 + FY2)"], C.reactEnv.map(r => [r.support, r.governs, `${r.combo} ${cname[r.combo]}`, f2(r.FX), f2(r.FY), f2(r.FZ), f2(r.V)]), [12, 25, 62, 14, 14, 14, 24], "Table C.1  Envelope with concurrent forces", 7.5);
+// ================= APPENDIX D native Robot output (robot_views.ps1 captures of ${RTD}, metric units)
+const RR = rd("t4a_results.json"), GOV = 75, govName = cname[GOV];
+const ext = q => { const i = { FX: 3, FY: 4, FZ: 5, MX: 6, MY: 7, MZ: 8 }[q]; let mx = { v: -Infinity }, mn = { v: Infinity };
+  for (const r of RR.bars) if (r[1] === GOV) { if (r[i] > mx.v) mx = { v: r[i], bar: r[0] }; if (r[i] < mn.v) mn = { v: r[i], bar: r[0] }; } return { mx, mn }; };
+const govMem = C.allMembers.reduce((x, y) => (y.ratio > x.ratio ? y : x));
+H1("Appendix D  Robot analysis output");
+P(`Native views of the Robot 2026 model ${RTD}, metric units, all results from the solved model. Governing ULS combination ${GOV}: ${govName}. The member checks in Section 4 read the same forces: the governing bar ${govMem.bar} carries My ${f2(govMem.My)} kN m in combination ${govMem.combo}.`);
+T(["Result, combination " + GOV, "Maximum", "Bar", "Minimum", "Bar", "Unit"], [["FX", "kN"], ["FZ", "kN"], ["MX", "kN m"], ["MY", "kN m"], ["MZ", "kN m"]].map(([q, u]) => { const e = ext(q);
+  return [q, f2(e.mx.v / 1000), e.mx.bar, f2(e.mn.v / 1000), e.mn.bar, u]; }), [40, 22, 14, 22, 14, 18], `Table D.1  Robot extremes in combination ${GOV} (as on Figures D.3 to D.7)`, 8);
+IMGR("R01_model.png", "Figure D.1  Robot model: SHS 40x40x3 sections (supports on Figure D.2)");
+IMGR("R02_bar_numbers.png", "Figure D.2  Robot bar numbers (black) and node numbers (red)");
+IMGR("R05_MY.png", `Figure D.3  Bending moment MY (kN m), combination ${GOV}`);
+IMGR("R06_MZ.png", `Figure D.4  Bending moment MZ (kN m), combination ${GOV}`);
+IMGR("R07_MX.png", `Figure D.5  Torsion MX (kN m), combination ${GOV}`);
+IMGR("R08_FX.png", `Figure D.6  Axial force FX (kN), combination ${GOV}`);
+IMGR("R09_FZ.png", `Figure D.7  Shear FZ (kN), combination ${GOV}`);
+IMGR("R10_deformation.png", "Figure D.8  Deformed shape, SLS 22: D + Q2 (mm)");
+IMGR("R11_reactions.png", `Figure D.9  Support reactions FZ (kN), combination ${GOV}`);
+// ================= APPENDIX E calculation package
+H1("Appendix E  Calculation package");
+T(["File", "Content"], [
+  [`12.04_SC_01_Structural_Calculation_Rev${REV}.pdf`, "This report"],
+  [RTD, "Autodesk Robot 2026 model with its results (open in Robot to check any value)"],
+  [`12.04_SC_01_Rev${REV}_Analytical_Model.dxf`, "Analytical lines in mm, one layer per member group, bar and node numbers, supports"],
+  [`12.04_SC_01_Rev${REV}_Members.xlsx`, "Nodes, members, member and weld checks, ULS force envelope, all bar forces, reactions, displacements, combinations"],
+], [70, 95], "Table E.1  Files issued with this report", 8);
 const spec = {
   out_docx: path.join(W, `12.04_SC_01_Structural_Calculation_Rev${REV}.docx`),
   meta: {
