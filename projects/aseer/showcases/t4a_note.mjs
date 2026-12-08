@@ -1,4 +1,4 @@
-// Calc note spec for 12.04_SC_01 (Type 4-A) to the Showcase Structural Design Basis Rev 00. Report Rev 00, first issue.
+// Calc note spec for 12.04_SC_01 (Type 4-A) to the Showcase Structural Design Basis Rev 01. Report Rev 00, first issue.
 // Every number comes from t4a_model.json / t4a_checks.json, so the text cannot disagree with the tables.
 // Usage: node t4a_note.mjs <workDir> <spec.json out>      then build_calc_note.mjs <spec.json>
 import fs from "fs";
@@ -11,7 +11,7 @@ const f2 = v => (+v).toFixed(2), f1 = v => (+v).toFixed(1), f0 = v => (+v).toFix
 const ok = r => (r <= 1.0 ? "OK" : "FAILS");
 const cname = Object.fromEntries([...M.cases, ...M.combos].map(c => [c.no, c.name]));
 const ASEER = "C:/Users/user/OneDrive - SAMAYA INVESTMENT/Samaya/Technical Office/Bim Unit/Aseer-Museum";
-const date = "01.12.2026", BASIS = "Rev 00 (30.11.2026)", RTD = "12.04_SC_01_Rev00.rtd", REV = "00";
+const date = "08.12.2026", BASIS = "Rev 01 (08.12.2026)", RTD = "12.04_SC_01_Rev00.rtd", REV = "00";
 const S = C.meta.section, SEC = m.section;
 // position on the building grids (tools/robot/showcase_keyplan.mjs writes fig/keyplan.json)
 const KP = JSON.parse(fs.readFileSync(path.join(W, "fig", "keyplan.json"), "utf8")), LOC = m.location, G = LOC.grids;
@@ -93,7 +93,7 @@ const key = [
   ["Levelling foot M10 (threaded rod)", "J3.6 on the stress area", `${f2(lev.demand)} kN`, f2(lev.ratio), ok(lev.ratio)],
   ["Deflection, members (relative)", "SBC 201 1604.3 L/360; glass framing 2403.3 L/175", `bar ${dTop.bar} (${dTop.grp})`, f2(dTop.ratio * C.kI), ok(dTop.ratio * C.kI)],
   ["Displacement, absolute (rim, deck)", "SBC 201: L/175 rim (2403.3), L/360 deck", absMax.item, f2(absMax.ratio), ok(absMax.ratio)],
-  ["Floor fixings: Hilti M10 injected", "SBC 304 17.4, 17.5, 17.6; f'c 21 MPa", `4 x M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
+  ["Floor fixings: Hilti M10 injected", "SBC 304 17.4, 17.5, 17.6; f'c 20 MPa", `4 x M${A.d}, hef ${A.hef}: T ${f2(Tmax)} kN, V ${f2(Vmax)} kN`, f2(ancMax), ok(ancMax)],
   [`Hood raised ${f0(HO.travel * 1000)} mm, pushed ${f2(HO.push / 1000)} kN`, "basis 4: lifting hoods; H1-1, H3-6", hoOK ? `bar ${hoMem.bar} (${hoMem.grp}), ${cname[hoMem.combo]}` : `combinations ${HR ? HR.combos.join(", ") : "-"}`, hoOK ? f2(hoMem.ratio) : "-", hoOK ? ok(hoMem.ratio) : "NOT VERIFIED"],
   ["Glass hood panes, FI_GL_04 (55.4 annealed)", "EN 16612; SBC 301 4.5.1 pane loads", glMax.what, f2(glMax.ratio), ok(glMax.ratio)],
   ["Glass bonded corners, DC 993 (service)", "ETAG 002 design stress 0.14 MPa", `${f2(vEdge)} N/mm: bite ${biteReq} mm needed`, f2(tauBond / GL.sDes), "OK if Table 1.2 met"],
@@ -139,9 +139,8 @@ T(["Document", "Revision / date", "Used for"], [
   ["GBH workshop drawing SD-2846 / SD-2847, Type 4 12.04_SC_01 + 12.04_SC_03 (A-1809 sheets 1 and 2)", "00, 31.10.2026", "Case size, hood, linear units, levellers, floor fixings, finishes"],
   ["GBH structural assembly and FEA, 12.04_SC_03 (same Type 4 frame)", "0, 19.10.2026", "Frame size 1384 x 780 x 931, frame mass 170.3 kg, supports, deck plate"],
   ["NRS layout MOC-ASE-AR-ARC-BF-SD-2801-01", "issued sheet", `Position: ${locTxt} (Section 3.2)`],
-  ["Showcase Structural Design Basis", "Rev 00, 30.11.2026", "Codes, load category, loads, seismic values, limits, supports, concrete"],
-  ["BBR Full Structural Assessment, Stage 1 (MOC-MUS-ASE-1C0-ZD-0144)", "Rev 00, 23.11.2026", "Slab concrete f'c 21 MPa: lower of 23.06 / 0.85 = 27.1 and 15.8 / 0.75 = 21.1 MPa (ACI 318-19 26.12.4.1), until Stage 2"],
-  ["ACES core test reports AA.MMR26000302 / 303 Rev.1", "March 2026", "Cores: equivalent strength 25.7 MPa (for information; design uses f'c 21 MPa)"],
+  ["Showcase Structural Design Basis", "Rev 01, 08.12.2026", "Codes, load category, loads, seismic values, limits, supports, concrete"],
+  ["Hilti ETA-19/0601 (HIT-HY 200-A V3)", "-", "Slab concrete f'c 20 MPa (C20/25), the lowest class in the approval, assumed until in-situ results show otherwise (basis Section 8)"],
   ["GBH email (M. Allitou)", "11.11.2026", "Fixing: 4 x M10 Hilti injected anchors per case"],
   ["Geotechnical report SE/MK/GEO/RPT-002, Table 4", "ZD-0123 Rev.01", "Site class C, Ss, S1"],
 ], [80, 30, 55], "Table 2.1  Drawings and documents", 8);
@@ -157,7 +156,7 @@ T(["Dimension", "Value (mm)", "Sets"], [
 T(["Reference", "Use"], [
   ["SBC 301-18", "Combinations Section 2.3; seismic Chapters 11, 13"],
   ["SBC 306-18 (ANSI/AISC 360-10)", "Members B4, D2, E3, F7, G5, H1-1, H3; joints K2, K3; welds J2.4, J2-4; base metal J4; second order App. 8"],
-  ["SBC 304-18 (ACI 318-14) Chapter 17", "Floor fixings: steel, breakout, bond, pry-out, interaction, f'c 21 MPa"],
+  ["SBC 304-18 (ACI 318-14) Chapter 17", "Floor fixings: steel, breakout, bond, pry-out, interaction, f'c 20 MPa"],
   ["EN 10219-2", `${SEC} properties`],
   ["ACI 562-16 Section 6.4.3", "Equivalent concrete strength from the cores (basis Section 8)"],
   ["NRS A2742-N17, 10 12 00", "Display case performance"],
@@ -273,7 +272,7 @@ T(["Location", "Demand (ULS)", "Capacity", "Ratio", "Result"], [
   ["Fixing bracket to the anchor", `${f2(Vmax)} kN shear, ${f2(Tmax)} kN tension`, "6 mm plate, M10 hole: bearing 38.9 kN (Table 4.7)", f2(Vmax / 38.9), ok(Vmax / 38.9)],
 ], [62, 30, 42, 15, 16], "Table 4.5  Local load transfer", 7.5);
 H2("4.5  Floor fixings");
-P(`Fixing: one Hilti HIT-HY 200-A V3 anchor with an HAS-U M${A.d} 5.8 rod per foot, hef ${A.hef} mm, cracked concrete, f'c ${A.fc} MPa (BBR Stage 1 assessment, ZD-0144, until Stage 2). Size and embedment set here and binding on the drawings (Table 4.7). Seismic share x 2.5; the 17.2.3 rules start at SDC C (basis [A11]). phi Nsa ${f2(0.75 * A.As * A.futa / 1000)} kN, phi Vsa ${f2(0.39 * A.As * A.futa / 1000)} kN, Nb ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (phi ${A.phiN}), pry-out ${A.kcp} x Ncb (phi ${A.phiV}). Bond tau = T / (phi pi d hef); interaction 17.6.3.`);
+P(`Fixing: one Hilti HIT-HY 200-A V3 anchor with an HAS-U M${A.d} 5.8 rod per foot, hef ${A.hef} mm, cracked concrete, f'c ${A.fc} MPa (C20/25, assumed until in-situ results show otherwise; basis Section 8). Size and embedment set here and binding on the drawings (Table 4.7). Seismic share x 2.5; the 17.2.3 rules start at SDC C (basis [A11]). phi Nsa ${f2(0.75 * A.As * A.futa / 1000)} kN, phi Vsa ${f2(0.39 * A.As * A.futa / 1000)} kN, Nb ${f2(A.kc * Math.sqrt(A.fc) * A.hef ** 1.5 / 1000)} kN (phi ${A.phiN}), pry-out ${A.kcp} x Ncb (phi ${A.phiV}). Bond tau = T / (phi pi d hef); interaction 17.6.3.`);
 T(["Foot", "T (kN)", "phi Nsa / phi Ncb", "V (kN)", "phi Vsa / phi Vcp", "Bond needed (MPa)", "T ratio", "V ratio", "T + V", "Result"], anc.map(x => [x.support, f2(x.tension), `${f2(x.phiNsa)} / ${f2(x.phiNcb)}`, f2(x.shear), `${f2(x.phiVsa)} / ${f2(x.phiVcp)}`, f2(x.tauReq), f2(x.rT), f2(x.rV), f2(x.rTV), ok(Math.max(x.rT, x.rV, x.rTV))]), [10, 13, 24, 13, 24, 18, 14, 14, 14, 15], "Table 4.6  Floor fixings, Hilti M10 injected: ULS demand against steel and concrete capacity (kN)", 7.5);
 T(["Item", "Required (show on the GBH drawings; check on site)", "Basis"], [
   ["Anchor system", "Hilti HIT-HY 200-A V3 injection mortar, HAS-U threaded rod", "GBH proposal; ETA-19/0601"],
@@ -281,11 +280,12 @@ T(["Item", "Required (show on the GBH drawings; check on site)", "Basis"], [
   ["Embedment hef", `${A.hef} mm minimum into structural concrete, measured below screed and floor finish; drill depth = finish + ${A.hef} mm`, "Breakout, bond (Table 4.6)"],
   ["Edge distance", `${1.5 * A.hef} mm minimum (1.5 hef) from any slab edge, joint, trench or opening`, "No edge reduction (17.4.2.4)"],
   ["Spacing", `${f0((m.fx[1] - m.fx[0]) * 1000)} x ${f0((m.fy[1] - m.fy[0]) * 1000)} mm (feet); at least ${3 * A.hef} mm (3 hef) between any two anchors`, "No group overlap"],
-  ["Concrete", `At least ${2 * A.hef} mm structural concrete; cores: 110 mm top layer over at least 105 mm slab on grade (10 mm bar): 215 mm or more`, "f'c 21 MPa (BBR report)"],
+  ["Concrete", `At least ${2 * A.hef} mm structural concrete; cores: 110 mm top layer over at least 105 mm slab on grade (10 mm bar): 215 mm or more`, "f'c 20 MPa (C20/25), basis Section 8"],
+  ["Site proof-load test", "Before the showcases are installed, anchors proof-load tested on site to at least 1.5 x the ULS tension of Table 4.6, to the Hilti method; if the Stage 2 core results are below 20 MPa, the anchors are rechecked", "Basis Section 8"],
   ["Positions", "Set out from grids 3 and د as Table 3.2; scan for reinforcement before drilling and shift no more than 10 mm", "Section 3.2"],
   ["Drilling, cleaning, curing, torque", "Hammer drilling, hole cleaning, injection, curing time and installation torque to the Hilti instructions (MPII) for HAS-U M10; installer trained by Hilti", "ETA-19/0601"],
   ["Fixing bracket", "6 mm S235 plate, M10 standard hole (12 mm), at least 18 mm from the hole to any plate edge, 3 mm fillet weld all round to the foot", `Bearing 0.75 x 2.4 x 10 x 6 x 360 = 38.9 kN against ${f2(Vmax)} kN`],
-  ["Bearing under the foot pad", `${f2(lev.demand)} kN on 100 x 100 mm = ${f1(lev.demand * 1000 / 10000)} MPa against 0.65 x 0.85 x 21 = 11.6 MPa`, "OK"],
+  ["Bearing under the foot pad", `${f2(lev.demand)} kN on 100 x 100 mm = ${f1(lev.demand * 1000 / 10000)} MPa against 0.65 x 0.85 x 20 = 11.1 MPa`, "OK"],
 ], [32, 88, 45], "Table 4.7  Floor fixing specification, set by this calculation (binding on drawings and installation)", 7.5);
 H2("4.6  Hood raised: frame and linear units");
 P(`Operating conditions (basis Section 4): closed and locked on display, so visitor loads act on the closed hood. Opened only by trained staff with the area closed. Checked under self-weight and uneven sharing, travelling and fully open. A ${f2(HO.push / 1000)} kN push acts at the open hood bottom edge.`);
@@ -406,7 +406,7 @@ const spec = {
     company: "Glasbau Hahn GmbH", company_web: "", logo_header_mm: 32,
     logo: `${ASEER}/02_Submittals/03_DD Documents/previous/Showcases Package/Submittal_13/Submittal 13 06-26-2026/Glasbau Hahn Logo.png`,
     title: "Structural Calculation Report", subtitle: "Showcase 12.04_SC_01  |  Type 4-A plinth frame  |  Gallery G12",
-    header_title: "Structural Calculation - Showcase 12.04_SC_01 (Type 4-A)", header_sub: "Aseer Regional Museum - Showcase Structural Design Basis Rev 00",
+    header_title: "Structural Calculation - Showcase 12.04_SC_01 (Type 4-A)", header_sub: "Aseer Regional Museum - Showcase Structural Design Basis Rev 01",
     project_ar: "متحف عسير الإقليمي", project_en: "Aseer Regional Museum - Rehabilitate and Equip Museum Displays", project_no: "A2742",
     client_ar: "وزارة الثقافة", client_en: "Ministry of Culture", doc_no: "12.04_SC_01-CALC", rev: `${REV}`, date, status: "For approval",
     control: [["Showcase", "12.04_SC_01, Type 4-A, 1400 x 800 x 2000 mm, gallery G12"], ["Document", "12.04_SC_01 structural calculation"], ["Revision", `${REV} - first issue`], ["Date", date],

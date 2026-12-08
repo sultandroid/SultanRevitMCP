@@ -1,3 +1,6 @@
+# NOTE 08.12.2026: Rev 01 (reply to the reviewer markup, CRS in basis_crs_rev01.mjs) was edited directly in the final docx:
+# ER R02 1.5/2.1 cite, lighting loads, deflection clause refs, GBH glazing, pinned/fixed defined, f'c 20 MPa assumed + proof tests,
+# 'slab is tested' removed, appendix A13-A16 (ER 1.5, ER 2.1, SBC 201 1604.3, 2403.3).
 # NOTE 30.11.2026: the final docx was edited directly (code-only basis: Ip 1.0, Fp 0.025 Wp, L/360, glass framing L/175, no FS 1.5,
 # no anchor overstrength in SDC A, visitors SBC 301 4.5.1, f'c 21 MPa BBR). Seismic/combination lines below may still read the old text.
 ﻿# Rev 02 of the showcase structural design basis, built on Rev 01 after the design basis review meeting (MoM).
