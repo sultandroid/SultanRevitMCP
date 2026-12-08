@@ -163,12 +163,88 @@ namespace RevitMcp
             });
         }
 
-        /// <summary>loads: [{member_id, case_id, fx, fy, fz}] uniform line loads in kN/m (global axes) hosted on analytical members.</summary>
+        /// <summary>
+        /// panels: [{points: [[x,y,z] mm, ...] (planar, 3 or more), thickness_mm, material_id?, role: wall|floor|panel, comments?}].
+        /// Analytical surfaces (glass panes, deck plates, shear walls). Returns the new ids in the same order.
+        /// </summary>
+        private static JsonNode CreateAnalyticalPanels(UIApplication app, JsonObject p)
+        {
+            var doc = Doc(app);
+            var items = p["panels"] as JsonArray ?? throw new ArgumentException("panels is required.");
+            return InTransaction(doc, "Create analytical panels", () =>
+            {
+                var ids = new JsonArray();
+                foreach (var node in items)
+                {
+                    var o = node.AsObject();
+                    var pts = (o["points"] as JsonArray ?? throw new ArgumentException("points is required.")).Select(ToPoint).ToList();
+                    if (pts.Count < 3) throw new ArgumentException("A panel needs 3 or more points.");
+                    var loop = new CurveLoop();
+                    for (int i = 0; i < pts.Count; i++) loop.Append(Line.CreateBound(pts[i], pts[(i + 1) % pts.Count]));
+                    var panel = AnalyticalPanel.Create(doc, loop);
+                    if (Num(o, "thickness_mm") is double t) panel.Thickness = FromMm(t);
+                    if (o["material_id"] != null) panel.MaterialId = ReqId(o, "material_id");
+                    var role = (Str(o, "role") ?? "panel").ToLowerInvariant();
+                    panel.StructuralRole = role == "wall" ? AnalyticalStructuralRole.StructuralRoleWall
+                        : role == "floor" ? AnalyticalStructuralRole.StructuralRoleFloor : AnalyticalStructuralRole.StructuralRolePanel;
+                    var c = Str(o, "comments");
+                    if (c != null) panel.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(c);
+                    ids.Add(panel.Id.Value);
+                }
+                return new JsonObject { ["created"] = ids.Count, ["ids"] = ids };
+            });
+        }
+
+        /// <summary>loads: [{host_id, point: [x,y,z] mm, case_id, fx, fy, fz (kN), mx, my, mz (kN m)}] hosted point loads, global axes.</summary>
+        private static JsonNode CreatePointLoads(UIApplication app, JsonObject p)
+        {
+            var doc = Doc(app);
+            var items = p["loads"] as JsonArray ?? throw new ArgumentException("loads is required.");
+            double F(double v) => UnitUtils.ConvertToInternalUnits(v, UnitTypeId.Kilonewtons);
+            double Mo(double v) => UnitUtils.ConvertToInternalUnits(v, UnitTypeId.KilonewtonMeters);
+            return InTransaction(doc, "Create point loads", () =>
+            {
+                var ids = new JsonArray();
+                foreach (var node in items)
+                {
+                    var o = node.AsObject();
+                    var f = new XYZ(F(Num(o, "fx") ?? 0), F(Num(o, "fy") ?? 0), F(Num(o, "fz") ?? 0));
+                    var m = new XYZ(Mo(Num(o, "mx") ?? 0), Mo(Num(o, "my") ?? 0), Mo(Num(o, "mz") ?? 0));
+                    var load = PointLoad.Create(doc, ReqId(o, "host_id"), ReqPoint(o, "point"), f, m, null);
+                    load.LoadCaseId = ReqId(o, "case_id");
+                    ids.Add(load.Id.Value);
+                }
+                return new JsonObject { ["created"] = ids.Count, ["ids"] = ids };
+            });
+        }
+
+        /// <summary>loads: [{host_id (analytical panel), case_id, fx, fy, fz (kN/m2, global)}] uniform area loads over the whole panel.</summary>
+        private static JsonNode CreateAreaLoads(UIApplication app, JsonObject p)
+        {
+            var doc = Doc(app);
+            var items = p["loads"] as JsonArray ?? throw new ArgumentException("loads is required.");
+            double U(double v) => UnitUtils.ConvertToInternalUnits(v, UnitTypeId.KilonewtonsPerSquareMeter);
+            return InTransaction(doc, "Create area loads", () =>
+            {
+                var ids = new JsonArray();
+                foreach (var node in items)
+                {
+                    var o = node.AsObject();
+                    var load = AreaLoad.Create(doc, ReqId(o, "host_id"), new XYZ(U(Num(o, "fx") ?? 0), U(Num(o, "fy") ?? 0), U(Num(o, "fz") ?? 0)), null);
+                    load.LoadCaseId = ReqId(o, "case_id");
+                    ids.Add(load.Id.Value);
+                }
+                return new JsonObject { ["created"] = ids.Count, ["ids"] = ids };
+            });
+        }
+
+        /// <summary>loads: [{member_id, case_id, fx, fy, fz (kN/m), mx, my, mz (kN m/m)}] uniform line loads (global axes) hosted on analytical members.</summary>
         private static JsonNode CreateLineLoads(UIApplication app, JsonObject p)
         {
             var doc = Doc(app);
             var items = p["loads"] as JsonArray ?? throw new ArgumentException("loads is required.");
             double U(double kNm) => UnitUtils.ConvertToInternalUnits(kNm, UnitTypeId.KilonewtonsPerMeter);
+            double Um(double v) => UnitUtils.ConvertToInternalUnits(v, UnitTypeId.KilonewtonMetersPerMeter);
             return InTransaction(doc, "Create line loads", () =>
             {
                 var ids = new JsonArray();
@@ -176,7 +252,8 @@ namespace RevitMcp
                 {
                     var o = node.AsObject();
                     var f = new XYZ(U(Num(o, "fx") ?? 0), U(Num(o, "fy") ?? 0), U(Num(o, "fz") ?? 0));
-                    var load = LineLoad.Create(doc, ReqId(o, "member_id"), f, XYZ.Zero, null);
+                    var mo = new XYZ(Um(Num(o, "mx") ?? 0), Um(Num(o, "my") ?? 0), Um(Num(o, "mz") ?? 0));
+                    var load = LineLoad.Create(doc, ReqId(o, "member_id"), f, mo, null);
                     load.LoadCaseId = ReqId(o, "case_id");
                     ids.Add(load.Id.Value);
                 }
