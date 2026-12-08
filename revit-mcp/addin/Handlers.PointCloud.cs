@@ -1,0 +1,105 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.PointClouds;
+using Autodesk.Revit.UI;
+
+namespace RevitMcp
+{
+    /// <summary>
+    /// Point clouds as links: the scan stays an external .rcp/.rcs file, so a re-registered scan shows up
+    /// after a reload instead of being copied into the model.
+    /// </summary>
+    internal static partial class Handlers
+    {
+        // Windows cloud-file attributes: a OneDrive/SharePoint "online-only" placeholder has one of these set,
+        // and reading it would make Revit's main thread wait for the whole download.
+        private const int FileAttributeOffline = 0x1000;
+        private const int FileAttributeRecallOnDataAccess = 0x400000;
+
+        /// <summary>
+        /// link_point_cloud: links a ReCap scan (.rcp or .rcs) into the active model.
+        /// Params: path, placement? "origin" (default: scan origin on internal origin) | "center" (scan centred on
+        /// the internal origin in plan, elevation kept). Reuses the point cloud type when the same file is already
+        /// linked. Refuses online-only cloud files. Returns the instance and type ids and the extents in mm.
+        /// </summary>
+        private static JsonNode LinkPointCloud(UIApplication app, JsonObject p)
+        {
+            var doc = Doc(app);
+            if (doc.IsFamilyDocument) throw new ArgumentException("Point clouds can only be linked into a project.");
+
+            var path = Path.GetFullPath(ReqStr(p, "path"));
+            if (!File.Exists(path)) throw new ArgumentException($"No file at {path}.");
+            var ext = Path.GetExtension(path).TrimStart('.').ToLowerInvariant();
+            if (ext != "rcp" && ext != "rcs")
+                throw new ArgumentException($"Only ReCap .rcp or .rcs scans can be linked, not .{ext}.");
+
+            var attrs = (int)File.GetAttributes(path);
+            if ((attrs & (FileAttributeOffline | FileAttributeRecallOnDataAccess)) != 0)
+                throw new ArgumentException(
+                    $"{path} is an online-only cloud file. Make it available on this device and wait for the download to finish, then link it; otherwise Revit would freeze while it downloads.");
+
+            var engines = PointCloudEngineRegistry.GetSupportedEngines();
+            if (!engines.Contains(ext, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"Revit has no point cloud engine for .{ext}. Engines: {string.Join(", ", engines)}.");
+
+            var placement = (Str(p, "placement") ?? "origin").ToLowerInvariant();
+            if (placement != "origin" && placement != "center")
+                throw new ArgumentException($"placement must be 'origin' or 'center', not '{placement}'.");
+
+            return InTransaction(doc, "Link point cloud", () =>
+            {
+                // Revit allows one type per scan file; a second Create for the same path fails.
+                var type = new FilteredElementCollector(doc).OfClass(typeof(PointCloudType)).Cast<PointCloudType>()
+                    .FirstOrDefault(t => SamePath(TypePath(t), path));
+                var reused = type != null;
+                type ??= PointCloudType.Create(doc, ext, path)
+                         ?? throw new InvalidOperationException("Revit did not create a point cloud type for the file.");
+
+                var instance = PointCloudInstance.Create(doc, type.Id, Transform.Identity)
+                               ?? throw new InvalidOperationException("Revit did not place the point cloud.");
+                doc.Regenerate();
+
+                var bb = instance.get_BoundingBox(null);
+                if (placement == "center" && bb != null)
+                {
+                    var c = (bb.Min + bb.Max) / 2;
+                    ElementTransformUtils.MoveElement(doc, instance.Id, new XYZ(-c.X, -c.Y, 0));
+                    doc.Regenerate();
+                    bb = instance.get_BoundingBox(null);
+                }
+
+                return new JsonObject
+                {
+                    ["id"] = instance.Id.Value,
+                    ["type_id"] = type.Id.Value,
+                    ["type_reused"] = reused,
+                    ["name"] = type.Name,
+                    ["path"] = path,
+                    ["placement"] = placement,
+                    ["min"] = Mm3(bb?.Min),
+                    ["max"] = Mm3(bb?.Max),
+                    ["size_mm"] = bb == null ? null : Mm3(bb.Max - bb.Min),
+                };
+            });
+        }
+
+        private static string TypePath(PointCloudType t)
+        {
+            try { var mp = t.GetPath(); return mp == null ? null : ModelPathUtils.ConvertModelPathToUserVisiblePath(mp); }
+            catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }
+        }
+
+        private static bool SamePath(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a)) return false;
+            try { return string.Equals(Path.GetFullPath(a), b, StringComparison.OrdinalIgnoreCase); }
+            catch (ArgumentException) { return false; }
+        }
+
+        private static JsonObject Mm3(XYZ v) =>
+            v == null ? null : new JsonObject { ["x"] = ToMm(v.X), ["y"] = ToMm(v.Y), ["z"] = ToMm(v.Z) };
+    }
+}
