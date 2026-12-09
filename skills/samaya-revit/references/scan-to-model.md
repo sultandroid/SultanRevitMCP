@@ -55,6 +55,21 @@ The user's rule: every arch is its own family, shaped from the scan. A flat rect
   - On a slanted facet, keep the x and y values unrounded. Rounded points give "Non-planar CurveLoop".
 - **Check by looking.** Cut a close-up section through the first arch with the scan shown, and fix the profile before building the rest. The first S1 try had a vertical drop where the scan showed a lobe. Delete the check sections after.
 
+## 5b. Audit: every scan point against the model, layer by layer and zone by zone
+
+Run `tools/scan_audit.mjs <config.json>` before you report the model. It samples the whole scan in tiles, reads the model with `export_model_mesh`, and measures each scan point's distance to the nearest model face. It reports results by height layer and by zone, and draws heat maps: plans per layer, plus cross and long sections with the model cut drawn in black.
+
+- **Leave out what is not meant to be modelled:**
+  - loose set-up inside the room (more than 0.9 m from the walls, below +3.2 m)
+  - points beyond the doors
+  - points inside envelope elements (`envelope_categories`, for example chandelier drums)
+- **Read the maps, not only the numbers:**
+  - A red band at one height across a whole bay is a missing element (end columns, a beam, a lower soffit).
+  - A red edge along a shape is a wrong outline (a vault that is octagonal, not square).
+  - Orange along curved corners is a simplification (coves, mouldings). Report it rather than patch it.
+- **Wall fit:** for each wall, take the median signed distance of the scan points near its room face. Move only walls with a tight spread (20–80 % range under 130 mm). Moving one wall drags the walls joined to it (the jamb pieces and the head move together, and the recess sides re-trim). Move each connected group once, then measure again.
+- **Report:** the overall median / 80 % / 95 % and the same per layer, what the audit fixed, and what stays simplified. Put the same summary in the model's notes view. Hilton ballroom, Dec 2026, after fixes: median 23 mm, 80 % within 180 mm. Floor 2 mm; coffer-step layer 95 mm (coves and mouldings).
+
 ## 6. Keep the event separate
 
 - Tables, stages and AV in the scan are the last event's set-up. Do not model them as existing; note them on the plan. Event layouts go in their own model or phase.

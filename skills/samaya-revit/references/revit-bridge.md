@@ -105,6 +105,8 @@ Bash heredocs with backslash paths are unreliable. Use forward slashes or write 
 - **`create_direct_shape` loop errors.**
   - "Curve loops do not satisfy the input requirements" means the outline crosses itself or repeats a corner. The usual cause is one side of a symmetric outline listed in reverse.
   - "Non-planar CurveLoop" on a slanted vertical plane comes from rounding x and y to whole millimetres. Pass the unrounded values.
+- **`export_model_mesh`** (read only) returns the triangulated solids of every model element, or of chosen `element_ids` or `categories`, in mm. Use it to measure a scan against the model (`tools/scan_audit.mjs`) or any model geometry in Node.
+- **`move_elements` on a wall moves the walls joined to it as well.** Jamb pieces follow the head, and side walls re-trim. Query all wall locations before and after, and treat the changed ones as moved.
 - **`sample_point_cloud` returns at most 200,000 points per call.** Sample a long wall in tiles of about 2.5 m, and in two height bands, or the depth images come out sparse.
 - **Place copies from `origin_mm`, never from the expected extent.** The family origin is the lowest corner of *all* the solids, so a part that overhangs the unit (a capital wider than its pier) moves it. On Makkah the pier copies landed 10 mm off until they were placed from `origin_mm`. `make_unit_family` also deletes its source shapes, so do not delete them again.
 - **Factory-made parts are fixed.** When a part is already made in the factory (Makkah column CAD 03), never change its size in the model; move the parts around it instead. `edit_family_solids` takes `move: [{ids, dz_mm}]` to shift forms inside a family (ids from `inspect_family`).

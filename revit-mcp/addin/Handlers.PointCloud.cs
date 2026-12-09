@@ -128,6 +128,59 @@ namespace RevitMcp
             return new JsonObject { ["id"] = id.Value, ["count"] = points.Count, ["points"] = flat };
         }
 
+        /// <summary>
+        /// export_model_mesh: the triangulated solids of model elements, so a scan can be checked against the model.
+        /// Params: element_ids? or categories? (display or built-in names; default every model element with solids),
+        /// max_triangles? (default 200000, stops early and says so). Returns, per element, id, category, name and
+        /// triangles as a flat [x1,y1,z1,x2,...] array in whole mm, model coordinates. Changes nothing.
+        /// </summary>
+        private static JsonNode ExportModelMesh(UIApplication app, JsonObject p)
+        {
+            var doc = Doc(app);
+            var limit = (int)(Num(p, "max_triangles") ?? 200000);
+            System.Collections.Generic.IEnumerable<Element> elements;
+            if (p["element_ids"] is JsonArray idArray && idArray.Count > 0)
+                elements = idArray.Select(n => RequireElement(doc, new ElementId(n.GetValue<long>())));
+            else
+            {
+                var cats = (p["categories"] as JsonArray)?.Select(n => n.GetValue<string>()).ToList();
+                elements = new FilteredElementCollector(doc).WhereElementIsNotElementType()
+                    .Where(e => e.Category != null && e.Category.CategoryType == CategoryType.Model && !(e is PointCloudInstance) && !(e is RevitLinkInstance) && !(e is ImportInstance))
+                    .Where(e => cats == null || cats.Any(c => string.Equals(c, e.Category.Name, StringComparison.OrdinalIgnoreCase)
+                                                              || string.Equals(c, ((BuiltInCategory)e.Category.Id.Value).ToString(), StringComparison.OrdinalIgnoreCase)));
+            }
+            var options = new Options { DetailLevel = ViewDetailLevel.Fine };
+            var result = new JsonArray();
+            int total = 0; bool truncated = false;
+            foreach (var e in elements)
+            {
+                var geometry = e.get_Geometry(options);
+                if (geometry == null) continue;
+                var flat = new JsonArray();
+                foreach (var solid in SolidsOf(geometry))
+                    foreach (Face face in solid.Faces)
+                    {
+                        var mesh = face.Triangulate();
+                        if (mesh == null) continue;
+                        for (var t = 0; t < mesh.NumTriangles; t++)
+                        {
+                            if (total >= limit) { truncated = true; break; }
+                            var tri = mesh.get_Triangle(t);
+                            for (var k = 0; k < 3; k++)
+                            {
+                                var v = tri.get_Vertex(k);
+                                flat.Add(Math.Round(v.X * MmPerFoot)); flat.Add(Math.Round(v.Y * MmPerFoot)); flat.Add(Math.Round(v.Z * MmPerFoot));
+                            }
+                            total++;
+                        }
+                    }
+                if (flat.Count == 0) continue;
+                result.Add(new JsonObject { ["id"] = e.Id.Value, ["category"] = e.Category?.Name, ["name"] = e.Name, ["triangles"] = flat });
+                if (truncated) break;
+            }
+            return new JsonObject { ["elements"] = result, ["triangles"] = total, ["truncated"] = truncated };
+        }
+
         private static string TypePath(PointCloudType t)
         {
             try { var mp = t.GetPath(); return mp == null ? null : ModelPathUtils.ConvertModelPathToUserVisiblePath(mp); }

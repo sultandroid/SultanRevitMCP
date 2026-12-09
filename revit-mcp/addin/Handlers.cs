@@ -200,6 +200,7 @@ namespace RevitMcp
             ["link_cad"] = LinkCad,
             ["link_point_cloud"] = LinkPointCloud,
             ["sample_point_cloud"] = SamplePointCloud,
+            ["export_model_mesh"] = ExportModelMesh,
             ["move_elements_by"] = MoveElementsBy,
             // Device symbols (Handlers.Symbols.cs)
             // Native rebar (Handlers.Rebar.cs)
