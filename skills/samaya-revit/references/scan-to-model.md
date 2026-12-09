@@ -68,6 +68,12 @@ Run `tools/scan_audit.mjs <config.json>` before you report the model. It samples
   - A red edge along a shape is a wrong outline (a vault that is octagonal, not square).
   - Orange along curved corners is a simplification (coves, mouldings). Report it rather than patch it.
 - **Wall fit:** for each wall, take the median signed distance of the scan points near its room face. Move only walls with a tight spread (20–80 % range under 130 mm). Moving one wall drags the walls joined to it (the jamb pieces and the head move together, and the recess sides re-trim). Move each connected group once, then measure again.
+- **Coves on stepped coffers and vaults.** Build each bay as plates plus one profiled fill per side and per riser band (between the plate below and the plate above). One crown plate covers the whole vault outline, with no flat ring at mid-height unless the scan shows one.
+  - **The profile:** the room-side surface, inward from the model outline, in 25 mm height bins. Take the 10th percentile of the points in the middle 60 % of the side; that is the first surface out from the wall, so it skips mouldings further in.
+  - **Cleaning:** a running median of 7, then an outlier filter against a median of 15. Do not force a cove shape: some risers bulge out at their foot (corbel bands).
+  - **The solid:** extrude the region between the outline and the profile along the side. At inside corners, the union of the side extrusions is the correct mitre.
+  - **Loose bins:** keep bins with 4 or more points. A 20-point minimum dropped real data on sparsely scanned curved ends and made the audit worse.
+  - **Result:** on the Hilton ballroom the vault layer went from median 39 / 95 % 457 mm to 14 / 54 mm.
 - **Report:** the overall median / 80 % / 95 % and the same per layer, what the audit fixed, and what stays simplified. Put the same summary in the model's notes view. Hilton ballroom, Dec 2026, after fixes: median 23 mm, 80 % within 180 mm. Floor 2 mm; coffer-step layer 95 mm (coves and mouldings).
 
 ## 6. Keep the event separate
