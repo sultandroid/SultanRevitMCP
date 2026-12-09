@@ -86,6 +86,48 @@ namespace RevitMcp
             });
         }
 
+        /// <summary>
+        /// sample_point_cloud: reads points from a linked point cloud so a model can be fitted to the scan.
+        /// Params: id (point cloud instance), min?/max? (mm, model coordinates: a box to read from; default the
+        /// whole cloud), count? (default 20000, at most 200000), spacing_mm? (average point spacing Revit aims for,
+        /// default 50). Returns points as a flat [x,y,z,...] array in whole mm, model coordinates.
+        /// </summary>
+        private static JsonNode SamplePointCloud(UIApplication app, JsonObject p)
+        {
+            var doc = Doc(app);
+            var id = ReqId(p, "id");
+            var instance = doc.GetElement(id) as PointCloudInstance
+                           ?? throw new ArgumentException($"Element {id} is not a point cloud instance.");
+            var count = Math.Clamp((int)(Num(p, "count") ?? 20000), 1, 200000);
+            var spacing = FromMm(Num(p, "spacing_mm") ?? 50);
+
+            var bb = instance.get_BoundingBox(null) ?? throw new InvalidOperationException("The point cloud has no extents.");
+            var min = p["min"] != null ? ToPoint(p["min"]) : bb.Min;
+            var max = p["max"] != null ? ToPoint(p["max"]) : bb.Max;
+
+            // Six inward-facing planes; Revit keeps points on the positive side of every plane.
+            var planes = new System.Collections.Generic.List<Plane>
+            {
+                Plane.CreateByNormalAndOrigin(XYZ.BasisX, min), Plane.CreateByNormalAndOrigin(-XYZ.BasisX, max),
+                Plane.CreateByNormalAndOrigin(XYZ.BasisY, min), Plane.CreateByNormalAndOrigin(-XYZ.BasisY, max),
+                Plane.CreateByNormalAndOrigin(XYZ.BasisZ, min), Plane.CreateByNormalAndOrigin(-XYZ.BasisZ, max),
+            };
+            var filter = PointCloudFilterFactory.CreateMultiPlaneFilter(planes);
+            var points = instance.GetPoints(filter, spacing, count);
+
+            // Points come back in the cloud's own coordinates; the instance transform maps them into the model.
+            var tf = instance.GetTransform();
+            var flat = new JsonArray();
+            foreach (var pt in points)
+            {
+                var m = tf.OfPoint(new XYZ(pt.X, pt.Y, pt.Z));
+                flat.Add(Math.Round(m.X * MmPerFoot));
+                flat.Add(Math.Round(m.Y * MmPerFoot));
+                flat.Add(Math.Round(m.Z * MmPerFoot));
+            }
+            return new JsonObject { ["id"] = id.Value, ["count"] = points.Count, ["points"] = flat };
+        }
+
         private static string TypePath(PointCloudType t)
         {
             try { var mp = t.GetPath(); return mp == null ? null : ModelPathUtils.ConvertModelPathToUserVisiblePath(mp); }

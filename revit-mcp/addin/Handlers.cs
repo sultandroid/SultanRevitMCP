@@ -199,6 +199,7 @@ namespace RevitMcp
             ["set_shared_coordinates"] = SetSharedCoordinates,
             ["link_cad"] = LinkCad,
             ["link_point_cloud"] = LinkPointCloud,
+            ["sample_point_cloud"] = SamplePointCloud,
             ["move_elements_by"] = MoveElementsBy,
             // Device symbols (Handlers.Symbols.cs)
             // Native rebar (Handlers.Rebar.cs)

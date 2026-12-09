@@ -1,0 +1,46 @@
+# Scan to model (existing conditions from a point cloud)
+
+How to turn a laser scan (ReCap .rcp/.rcs) into a native existing-conditions model through SultanRevitMCP. Learned on a hotel ballroom survey, Dec 2026.
+
+## 1. Get the scan local first
+
+- A OneDrive / SharePoint scan is often an online-only placeholder. `link_point_cloud` refuses it, because Revit would freeze while it downloads. Set it to "Always keep on this device" and wait until the attributes drop `0x1000` / `0x400000`.
+- Check free space first: an .rcs can be 10+ GB. Make other folders online-only rather than deleting anything.
+- Never edit the scan files. Link, do not import.
+
+## 2. Link and find the real extents
+
+- `link_point_cloud` (placement `origin`). Its bounding box is the header extent and includes stray points through doors and windows (300 m for a 60 m hall). Do not model from it.
+- `sample_point_cloud` reads real points (box filter, `count`, `spacing_mm`). Sample coarse first (spacing 300) and read percentiles: the floor is the big Z peak, and the 5–95 % X/Y range is the room.
+- Render plan density images from slabs of points (floor band, wall band 1–4.5 m, ceiling band) and read them. They show the room shape, recesses, columns and furniture at once.
+
+## 3. Align (provisional when there is no control)
+
+- Find the room axis by testing angles: the angle that makes the wall points' histograms sharpest is the wall direction (0.05 deg steps).
+- `rotate_elements` the point cloud about the internal origin by minus that angle, `move_elements` it down by the floor elevation, then pin it. FFL becomes 0 and walls run along X and Y.
+- Without survey control this is provisional. Record the angle, the Z shift and the scan's own floor elevation in a notes view, say that model north is not true north, and leave shared coordinates unset.
+- Put the point cloud on phase Existing. Otherwise it is hidden in existing-conditions views (Phase Existing, Show Complete).
+
+## 4. Model from measurements, then fit
+
+- Do not auto-trace the wall band: drapes, columns and furniture make a jagged outline. Write the outline as a clean CCW polygon from measured faces (histogram peaks of the wall band, outlines per 250 mm bin).
+- Then fit each axis-aligned segment to the scan: move it by the median signed distance of the wall points nearest to it, a few passes. Report median / 80 % / 95 % deviation as the wall check.
+- Walls: one wall per segment on the interior face (centreline offset half the wall thickness outward). Floor edge 5 mm inside the faces.
+- Columns, curved ceilings and chandeliers have no native family that fits: use `create_direct_shape` in the right category (Columns, Ceilings, Lighting Fixtures) and say so in the report.
+- Overhead obstructions (chandeliers, bulkheads, vault steps) matter most for events: take the envelope per 500 mm height band and the lowest point, and state the clear height under each.
+- Set Phase Created = Existing (by phase id), SF_PhaseStatus Existing-Retain, SF_ExistingSource Survey, SF_Maturity Gross on every element.
+
+## 5. Find doors in views, not in the numbers
+
+- Closed doors leave no points beyond the wall, so the numbers cannot find them. Make elevation sections of each wall with the point cloud shown and look: EXIT signs, door leaves, frames and drapes are plain to see.
+- Measure door sizes from the rendered elevation (known FFL and soffit give the scale), cut them as head walls over the opening, and flag leaves hidden by drapes or stages as VERIFY ON SITE.
+
+## 6. Keep the event separate
+
+- Tables, stages and AV in the scan are the last event's set-up. Do not model them as existing; note them on the plan. Event layouts go in their own model or phase.
+
+## 7. Close out
+
+- Plan, RCP, long and cross sections with key heights dimensioned, a 3D view, wall elevations and a notes view (alignment, checks, open items).
+- Save, close and reopen through a helper document (see `revit-bridge.md`), then `sample_point_cloud` again to prove the link reloads with its transform.
+- Check the RVT reached SharePoint: Explorer's "Availability status" column, then a SharePoint search.

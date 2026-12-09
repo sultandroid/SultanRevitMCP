@@ -61,6 +61,7 @@ test("lists every tool with read-only hints set correctly", async () => {
   assert.equal(byName.inspect_link.annotations.readOnlyHint, true);
   assert.ok(byName.link_revit_model && byName.acquire_coordinates);
   assert.equal(byName.link_point_cloud.annotations.destructiveHint, false);
+  assert.equal(byName.sample_point_cloud.annotations.readOnlyHint, true);
   assert.equal(byName.query_elements.annotations.readOnlyHint, true);
   assert.equal(byName.delete_elements.annotations.destructiveHint, true);
 });
