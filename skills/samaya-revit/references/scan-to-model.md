@@ -35,6 +35,26 @@ How to turn a laser scan (ReCap .rcp/.rcs) into a native existing-conditions mod
 - Closed doors leave no points beyond the wall, so the numbers cannot find them. Make elevation sections of each wall with the point cloud shown and look: EXIT signs, door leaves, frames and drapes are plain to see.
 - Measure door sizes from the rendered elevation (known FFL and soffit give the scale), cut them as head walls over the opening, and flag leaves hidden by drapes or stages as VERIFY ON SITE.
 
+## 5a. Arches: one family per arch, fitted to the scan
+
+The user's rule: every arch is its own family, shaped from the scan. A flat rectangular head, or a recess left open to the soffit, is not accurate.
+
+- **Find them all.** Look at every wall elevation and at the recess mouths. A plan outline taken from the wall band leaves the mouths open to the soffit, so the arch over each recess is missing. End walls can be curved in plan at arch height. A plan slice at +5.8 to 6.8 m shows the facet lines, which the low wall band does not.
+- **Measure with `tools/scan_arch.mjs`.** `sampleFrame` samples one wall plane in tiles, because `sample_point_cloud` returns at most 200,000 points per call. `reveal` reads the soffit and jambs as cells that span three or more depth bins. A door leaf, grille or drape is thin, so it is not read as the arch. `depthPng` draws a depth image of a wall, which shows where each arch frame sits.
+- **Take the profile from many arches.** Repeated arches share one profile:
+  - Take the median of every half-arch.
+  - Fit one circle to the head (least squares).
+  - Carry the circle on below the springing. The lowest-soffit reading cannot see a horseshoe lobe, which is wider than the springing.
+  - Keep the stepped shoulders as measured.
+  - Give each arch its own jambs, front face and soffit depth.
+- **Splayed arches** (portals with banded voussoirs) narrow and drop going inward. Fit a circle to each 200 mm depth slice and build one solid per slice in a single direct shape. Where drapes hide the inner slices, use the matching arch's slices and flag it.
+- **Build:**
+  - `create_direct_shape` the face profile, with its loop running jamb, up the left side, apex, down the right side, then the other jamb, extruded through the arch depth.
+  - Then `make_unit_family` with `Metric Generic Model.rft`, mark `ARCH-<name>`.
+  - Set the phase and the SF_ parameters again afterwards.
+  - On a slanted facet, keep the x and y values unrounded. Rounded points give "Non-planar CurveLoop".
+- **Check by looking.** Cut a close-up section through the first arch with the scan shown, and fix the profile before building the rest. The first S1 try had a vertical drop where the scan showed a lobe. Delete the check sections after.
+
 ## 6. Keep the event separate
 
 - Tables, stages and AV in the scan are the last event's set-up. Do not model them as existing; note them on the plan. Event layouts go in their own model or phase.
@@ -42,5 +62,6 @@ How to turn a laser scan (ReCap .rcp/.rcs) into a native existing-conditions mod
 ## 7. Close out
 
 - Plan, RCP, long and cross sections with key heights dimensioned, a 3D view, wall elevations and a notes view (alignment, checks, open items).
+- Give the main 3D view a section box above the highest ceiling. A box cut below the coffers made the user report "ceiling still open". Name a cut view after its cut ("3D - ... cut at +9.000"). For a view looking up, start the box 300 mm above FFL, or the floor hides the ceiling.
 - Save, close and reopen through a helper document (see `revit-bridge.md`), then `sample_point_cloud` again to prove the link reloads with its transform.
 - Check the RVT reached SharePoint: Explorer's "Availability status" column, then a SharePoint search.
