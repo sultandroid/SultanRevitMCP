@@ -29,7 +29,7 @@ $cp = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(216,90,48)
 $fc = New-Object System.Drawing.Font 'Arial', 26, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
 foreach ($ax in $d.axes) { $pa = P $ax.a[0] $ax.a[1]; $pb = P $ax.b[0] $ax.b[1]; $g.DrawLine($cp, $pa, $pb); $g.DrawString($ax.t, $fc, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(153,60,29))), [float]($pb.X + 6), [float]($pb.Y - 30)) }
 # marks
-$fl = New-Object System.Drawing.Font 'Arial', 30, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+$fl = New-Object System.Drawing.Font 'Arial', 24, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
 $seen = @{}; $ap = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(20,60,130)), 3; $ap.CustomStartCap = New-Object System.Drawing.Drawing2D.AdjustableArrowCap 5, 6
 foreach ($l in $d.labels) { if ($seen[$l.t]) { continue }; $seen[$l.t] = 1; $p = P $l.x $l.y; if ($l.ax -ne $null) { $g.DrawLine($ap, (P $l.x $l.y), (P $l.ax $l.ay)) } $sz = $g.MeasureString($l.t, $fl); $r = New-Object System.Drawing.RectangleF ($p.X - $sz.Width/2 - 6), ($p.Y - $sz.Height/2 - 2), ($sz.Width + 12), ($sz.Height + 4)
   $g.FillRectangle((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235,255,255,255))), $r); $g.DrawRectangle((New-Object System.Drawing.Pen $ink, 1.5), $r.X, $r.Y, $r.Width, $r.Height); $g.DrawString($l.t, $fl, (New-Object System.Drawing.SolidBrush $ink), $r.X + 6, $r.Y + 2) }
@@ -43,7 +43,7 @@ foreach ($gr in $d.grids) { $a = P $gr.a[0] $gr.a[1]; $b = P $gr.b[0] $gr.b[1]; 
   $sz = $g.MeasureString($gr.n, $fg); $g.DrawString($gr.n, $fg, (New-Object System.Drawing.SolidBrush $ink), [float]($px - $sz.Width/2), [float]($py - $sz.Height/2)) }
 # title and legend
 $ft = New-Object System.Drawing.Font 'Arial', 46, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-$g.DrawString('Ground floor - showcases and setwork, set out on centrelines (17 Dec 2026)', $ft, (New-Object System.Drawing.SolidBrush $ink), 40, 40)
+$g.DrawString('Ground floor - showcases by type and size, set out on centrelines (17 Dec 2026)', $ft, (New-Object System.Drawing.SolidBrush $ink), 40, 40)
 $ly = $H - 200; $items = @(@('Showcase (plinth / head)', [System.Drawing.Color]::FromArgb(45,95,170), 'solid'), @('Glass zone (display)', [System.Drawing.Color]::FromArgb(150,200,240), 'solid'), @('Setwork on the floor (walls, end bays, piers)', [System.Drawing.Color]::FromArgb(150,150,150), 'solid'), @('Setwork above (bulkhead, column cladding)', [System.Drawing.Color]::FromArgb(150,150,150), 'hatch'))
 $lx = 40; foreach ($it in $items) { if ($it[2] -eq 'hatch') { $g.FillRectangle((New-Object System.Drawing.Drawing2D.HatchBrush ([System.Drawing.Drawing2D.HatchStyle]::BackwardDiagonal), $it[1], ([System.Drawing.Color]::White)), $lx, $ly, 60, 40) } else { $g.FillRectangle((New-Object System.Drawing.SolidBrush $it[1]), $lx, $ly, 60, 40) }; $g.DrawRectangle($edge, $lx, $ly, 60, 40); $g.DrawString($it[0], $fl, (New-Object System.Drawing.SolidBrush $ink), $lx + 75, $ly + 3); $lx += 85 + $g.MeasureString($it[0], $fl).Width + 60 }
 $g.DrawString('Walls grey, columns circles, grids dash-dot, set-out centrelines orange. Arrow from each mark points at the glass front. Hall fronts flush with partition faces.', $fl, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(90,90,90))), 40, $ly + 70)

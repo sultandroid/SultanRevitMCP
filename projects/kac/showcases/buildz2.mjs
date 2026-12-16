@@ -6,6 +6,7 @@ const log200 = JSON.parse(fs.readFileSync('lod200_log.json', 'utf8')), sp2 = JSO
 const M = {...JSON.parse(fs.readFileSync('lod350_log.json', 'utf8'))._mats, ...JSON.parse(fs.readFileSync('steel2_log.json', 'utf8'))._mats};
 const log = fs.existsSync('zone_log.json') ? JSON.parse(fs.readFileSync('zone_log.json', 'utf8')) : {};
 const MV = JSON.parse(fs.readFileSync('mv.json', 'utf8'));   // LOD 200 location corrections + set-out moves (17 Dec 2026)
+const MARKS = JSON.parse(fs.readFileSync('marks_map.json', 'utf8'));   // type-and-size marks (17 Dec 2026); design numbers kept in Comments
 const KG = {'SHS 50x50x3': 4.25, 'SHS 80x80x3': 7.07};
 const keys = process.argv.slice(2).filter(a => /^[A-H]$/.test(a));
 for (const key of (keys.length ? keys : Object.keys(TYPES))) {
@@ -25,8 +26,8 @@ for (const key of (keys.length ? keys : Object.keys(TYPES))) {
       const e = await call('get_element', {element_id: q.id}); const r = e.location.rotation_deg * Math.PI / 180;
       const loc = {x: L2.x + d[0] * Math.cos(r) - d[1] * Math.sin(r), y: L2.y + d[0] * Math.sin(r) + d[1] * Math.cos(r), z: L2.z + d[2]};
       const n = await call('place_family_instance', {family_type_id: mk.type_id, location: loc, rotation_deg: e.location.rotation_deg, level_id: GF});
-      await call('set_parameter', {element_id: n.id, parameter_name: 'Mark', value: q.mark + suffix});
-      await call('set_parameter', {element_id: n.id, parameter_name: 'Comments', value: `${comment} | ${q.mark}`});
+      await call('set_parameter', {element_id: n.id, parameter_name: 'Mark', value: (MARKS[q.mark] || q.mark) + suffix});
+      await call('set_parameter', {element_id: n.id, parameter_name: 'Comments', value: `${comment} | ${MARKS[q.mark] || q.mark} | design ref ${q.mark}`});
       placed.push({mark: q.mark + suffix, id: n.id});
     }
     return {type_id: mk.type_id, placed};

@@ -42,9 +42,29 @@ Run every script from this folder with Revit open and the bridge on port 48884 (
 - Lobby SC-09/10 mirrored on x = 5766 (already exact), fronts flush with the angled walls.
 - SC-11/12 one front line, mirrored between the return walls (x = 18500).
 - SC-13/14 centred in their niches (niches 1173 / 1201 mm are narrower than the 1218 mm case: RFI).
-- SC-17 centred in its alcove (230 mm each side), back off the wall.
+- SC-17 made symmetric (outer back cases 1376 each, design 1356 / 1396) and centred on the clear opening between the grid-2 column (face 13050) and the boxed column casing (face 17655): x = 15352.5.
 - Architecture to coordinate: hall partitions and lobby walls run through the cases (cut back at each case);
   bottom-right hall partition 75 mm and bottom middle partition 133 mm off their mirror lines.
+
+## Type system and marks (17 Dec 2026)
+
+Marks follow the type code and size: `SC-<form><length>-<nn>` (W wall, T table, B angled bay with G1/G2 glazed faces,
+U U-group, L low). One family type per pair, so pairs are identical. The design number stays in Comments
+(`marks_map.json`, `remark.mjs`; `buildz2.mjs` writes them on every build).
+
+| Mark | Design | Type |
+|---|---|---|
+| SC-B650G2-01 / 02 | SC-01 / SC-04 | F angled bay, 2 glazed faces |
+| SC-B650G1-01 / 02 | SC-02 / SC-03 | G angled bay, 1 glazed face |
+| SC-W242L-01 / 02 | SC-05 / SC-06 | C low wall case 2400 |
+| SC-T210-01 to 04 | SC-07, 08, 15, 16 | B table 2018 x 829 |
+| SC-W200-01 / 02 | SC-09 / SC-10 | A wall case 2000 |
+| SC-W280-01 / 02 | SC-11 / SC-12 | D wall case 2777 |
+| SC-W122-01 / 02 | SC-13 / SC-14 | E wall case 1218 |
+| SC-U590-01 | SC-17 | H U-group |
+
+Angled boxes: overlap is tested exactly (plan separating axes at any angle); setwork that crosses an angled
+showcase is cut back on its own axes (SC-B650G1 corner pier).
 
 ## Opening
 

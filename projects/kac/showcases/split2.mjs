@@ -14,8 +14,13 @@ export function lpOf(m, x, y) { const P = m.P, v = vOf(P), s_ = x * P.u[0] + y *
 const inside = (B, x, y) => { const v = vOf(B), s_ = x * B.u[0] + y * B.u[1], t_ = x * v[0] + y * v[1]; return s_ > B.s0 + 1 && s_ < B.s1 - 1 && t_ > B.t0 + 1 && t_ < B.t1 - 1; };
 const xyOf = (m, l, d) => { const P = m.P, v = vOf(P); let s_, t_; if (m.front[0] === 't') { s_ = P.s0 + l; t_ = m.front === 't0' ? P.t0 + d : P.t1 - d; } else { t_ = P.t0 + l; s_ = m.front === 's0' ? P.s0 + d : P.s1 - d; }
   return [s_ * P.u[0] + t_ * v[0], s_ * P.u[1] + t_ * v[1]]; };
+// SC-17 (H) made symmetric about its middle back case (x = 12.5): outer back cases 1376 each (design 1356 / 1396), arms moved with them
+const symH = x => (x > 1500 || x < -1500) ? x - 20 : x;
+function partsForX(key) { const p = partsFor(key); if (key !== 'H') return p;
+  const fix = B => { if (Math.abs(B.u[0]) < 0.999) return B; const sg = B.u[0] > 0 ? 1 : -1; const xs = [B.s0 * sg, B.s1 * sg].map(symH).map(x => x * sg); return {...B, s0: Math.min(...xs), s1: Math.max(...xs)}; };
+  return {...p, bodies: p.bodies.map(fix), glass: p.glass.map(fix)}; }
 export function modulesOf(key) {
-  let r = modulesOf0(partsFor(key));
+  let r = modulesOf0(partsForX(key));
   // each case is one unit: where the strip of a case end sits behind another case (its front looks into that case), the whole stack and its glass stop at that line
   const cut = [];
   for (const M of r.mods) { const {L} = lpOf(M, ...xyOf(M, 0, 0)); const nrm = K => { const v = vOf(K.P); return K.front[0] === 't' ? v : K.P.u; }, cross = (A, B) => { const p = nrm(A), q = nrm(B); return Math.abs(p[0] * q[0] + p[1] * q[1]) < 0.999; };
@@ -27,7 +32,7 @@ export function modulesOf(key) {
     const own = (Math.min(A.s1, P.s1) - Math.max(A.s0, P.s0)) * (Math.min(A.t1, P.t1) - Math.max(A.t0, P.t0)) / ((A.s1 - A.s0) * (A.t1 - A.t0)); if (own < 0.8) return B;   // only the case's own stack
     const k = M.front[0] === 't' ? ['s0', 's1'] : ['t0', 't1']; const lo = P[k[0]] + a, hi = P[k[0]] + b; const sameU = Math.abs(B.u[0] * P.u[0] + B.u[1] * P.u[1]) > 0.999;
     if (!sameU) return B; const C = {...B}; if (C[k[0]] < lo) C[k[0]] = lo; if (C[k[1]] > hi) C[k[1]] = hi; return C[k[1]] - C[k[0]] > 1 ? C : null; };
-  const parts = partsFor(key); for (const {M, a, b} of cut) { parts.bodies = parts.bodies.map(B => trimTo(B, M, a, b)).filter(Boolean); parts.glass = parts.glass.map(G => trimTo(G, M, a, b)).filter(Boolean); }
+  const parts = partsForX(key); for (const {M, a, b} of cut) { parts.bodies = parts.bodies.map(B => trimTo(B, M, a, b)).filter(Boolean); parts.glass = parts.glass.map(G => trimTo(G, M, a, b)).filter(Boolean); }
   r = modulesOf0(parts); r.unitCuts = cut.map(c => ({a: c.a, b: c.b})); return r;
 }
 function modulesOf0({bodies, glass}) { const mods = [];
@@ -62,6 +67,10 @@ function cutAlong(B, d, cuts) {
     const pr = proj(piece, d); out.push({piece, mid: (pr[0] + pr[1]) / 2}); }
   return out;
 }
+// exact overlap of two boxes at any angle: z overlap and plan separating-axis test, penetration > 1 mm
+const cor2 = r => { const v = vOf(r); return [[r.s0, r.t0], [r.s1, r.t0], [r.s1, r.t1], [r.s0, r.t1]].map(([s, t]) => [s * r.u[0] + t * v[0], s * r.u[1] + t * v[1]]); };
+export function ovl(A, B, tol = 1) { if (Math.min(A.z1, B.z1) - Math.max(A.z0, B.z0) <= tol) return false; const a = cor2(A), b = cor2(B);
+  for (const ax of [A.u, vOf(A), B.u, vOf(B)]) { const pa = a.map(p => p[0] * ax[0] + p[1] * ax[1]), pb = b.map(p => p[0] * ax[0] + p[1] * ax[1]); if (Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb)) <= tol) return false; } return true; }
 export function splitParts(key) {
   const {bodies, glass, mods} = modulesOf(key);
   if (key === 'B') return {showcase: {bodies, glass}, setwork: {bodies: []}, all: bodies, mods};
@@ -92,8 +101,17 @@ export function splitParts(key) {
     const plan = opts.slice(0, 4).filter(c => opts.indexOf(c) < 4 && c.z0 === B.z0 && c.z1 === B.z1).sort((p, q) => vol(q) - vol(p));   // plan cuts first: keep the full height
     X.b = plan.length && vol(plan[0]) > 0.3 * vol(B) ? plan[0] : opts.length ? opts.sort((p, q) => vol(q) - vol(p))[0] : null; }
   sc.length = 0; sw.length = 0; for (const t of tagged) if (t.b) (t.g ? sc : sw).push(t.b);
+  // setwork crossing an angled showcase box: cut the setwork back on its own axes until it is clear (largest part kept)
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < sw.length; i++) for (const S of sc) { const B = sw[i]; if (!B || par(B, S) || !ovl(B, S)) continue;
+    const A = inFrame(S, B), vol = b => (b.s1 - b.s0) * (b.t1 - b.t0);
+    const opts = [{...B, s1: A.s0}, {...B, s0: A.s1}, {...B, t1: A.t0}, {...B, t0: A.t1}].filter(c => c.s1 - c.s0 > 1 && c.t1 - c.t0 > 1);
+    // the bounding cut can be generous on an angle: step back from it while still clear
+    const tight = c => { for (const k of ['s0', 's1', 't0', 't1']) { if (c[k] === B[k]) continue; const dir = k.endsWith('0') ? -1 : 1; let lo = 0, hi = Math.abs(c[k] - B[k]);
+        for (let it = 0; it < 30; it++) { const mid = (lo + hi) / 2, t = {...c, [k]: c[k] + dir * mid}; if (ovl(t, S)) hi = mid; else lo = mid; } c[k] = c[k] + dir * lo; } return c; };
+    sw[i] = opts.length ? opts.map(tight).sort((p, q) => vol(q) - vol(p))[0] : null; }
+  for (let i = sw.length - 1; i >= 0; i--) if (!sw[i]) sw.splice(i, 1);
   // close slots under SLIVER: stretch a setwork box to the face of its neighbour when nothing else is in the way
-  const allB = [...sc, ...sw]; const hit = (C, skip) => allB.some(Y => Y !== skip && par(Y, C) && (() => { const A = inFrame(Y, C); return Math.min(C.s1, A.s1) - Math.max(C.s0, A.s0) > 1 && Math.min(C.t1, A.t1) - Math.max(C.t0, A.t0) > 1 && Math.min(C.z1, Y.z1) - Math.max(C.z0, Y.z0) > 1; })());
+  const allB = [...sc, ...sw]; const hit = (C, skip) => allB.some(Y => Y !== skip && ovl(C, Y));
   for (let i = 0; i < sw.length; i++) for (const Y of allB) { const B = sw[i]; if (Y === B || !par(Y, B) || Math.min(B.z1, Y.z1) - Math.max(B.z0, Y.z0) <= 1) continue; const A = inFrame(Y, B);
     const sOv = Math.min(B.s1, A.s1) - Math.max(B.s0, A.s0) > 1, tOv = Math.min(B.t1, A.t1) - Math.max(B.t0, A.t0) > 1; let C = null;
     if (sOv && A.t0 - B.t1 > 0.5 && A.t0 - B.t1 < SLIVER) C = {...B, t1: A.t0}; else if (sOv && B.t0 - A.t1 > 0.5 && B.t0 - A.t1 < SLIVER) C = {...B, t0: A.t1};
@@ -139,7 +157,7 @@ export function splitParts(key) {
   for (let again = true; again;) { again = false;
     for (let i = 0; i < sw.length && !again; i++) for (let j = i + 1; j < sw.length && !again; j++) { const B = sw[i], Y = sw[j]; if (!par(B, Y)) continue; const A = inFrame(Y, B); let U = null;
       const near = (p, q) => Math.abs(p - q) < SLIVER;
-      if (near(A.s0, B.s0) && near(A.s1, B.s1) && near(A.t0, B.t0) && near(A.t1, B.t1) && (same(Y.z0, B.z1) || same(Y.z1, B.z0))) { const W = {...B, s0: Math.min(B.s0, A.s0), s1: Math.max(B.s1, A.s1), t0: Math.min(B.t0, A.t0), t1: Math.max(B.t1, A.t1), z0: Math.min(B.z0, Y.z0), z1: Math.max(B.z1, Y.z1)}; if (!allB.some(Q => Q !== B && Q !== Y && par(Q, W) && (() => { const R = inFrame(Q, W); return Math.min(W.s1, R.s1) - Math.max(W.s0, R.s0) > 1 && Math.min(W.t1, R.t1) - Math.max(W.t0, R.t0) > 1 && Math.min(W.z1, Q.z1) - Math.max(W.z0, Q.z0) > 1; })())) U = W; }
+      if (near(A.s0, B.s0) && near(A.s1, B.s1) && near(A.t0, B.t0) && near(A.t1, B.t1) && (same(Y.z0, B.z1) || same(Y.z1, B.z0))) { const W = {...B, s0: Math.min(B.s0, A.s0), s1: Math.max(B.s1, A.s1), t0: Math.min(B.t0, A.t0), t1: Math.max(B.t1, A.t1), z0: Math.min(B.z0, Y.z0), z1: Math.max(B.z1, Y.z1)}; if (!allB.some(Q => Q !== B && Q !== Y && ovl(W, Q))) U = W; }
       else if (same(Y.z0, B.z0) && same(Y.z1, B.z1) && same(A.t0, B.t0) && same(A.t1, B.t1) && (same(A.s0, B.s1) || same(A.s1, B.s0))) U = {...B, s0: Math.min(B.s0, A.s0), s1: Math.max(B.s1, A.s1)};
       else if (same(Y.z0, B.z0) && same(Y.z1, B.z1) && same(A.s0, B.s0) && same(A.s1, B.s1) && (same(A.t0, B.t1) || same(A.t1, B.t0))) U = {...B, t0: Math.min(B.t0, A.t0), t1: Math.max(B.t1, A.t1)};
       if (U) { allB.splice(allB.indexOf(Y), 1); allB[allB.indexOf(B)] = U; sw[i] = U; sw.splice(j, 1); again = true; } } }
