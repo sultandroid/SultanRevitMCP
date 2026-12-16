@@ -1,0 +1,2 @@
+import net from 'net';
+export function call(command, params, ms=280000){return new Promise((res,rej)=>{const s=net.connect(48884,'127.0.0.1',()=>s.write(JSON.stringify({command,params})+'\n'));let b='';const t=setTimeout(()=>{s.destroy();rej(new Error('timeout '+command))},ms);s.on('data',d=>{b+=d;const i=b.indexOf('\n');if(i>=0){clearTimeout(t);s.end();const r=JSON.parse(b.slice(0,i));r.ok?res(r.result):rej(new Error(command+': '+JSON.stringify(r).slice(0,400)))}});s.on('error',e=>{clearTimeout(t);rej(e)})})}

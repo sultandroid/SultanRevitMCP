@@ -1,0 +1,230 @@
+[
+ {
+  "img": "Boxes_SC_11",
+  "title": "SC-11  -  zone boxes, clash-free (no steel)",
+  "labels": [
+   {
+    "t": "Setwork bulkhead",
+    "x": 650,
+    "y": 450,
+    "s": "R"
+   },
+   {
+    "t": "20 mm shadow gap",
+    "x": 650,
+    "y": 703,
+    "s": "R"
+   },
+   {
+    "t": "Showcase head box",
+    "x": 650,
+    "y": 775,
+    "s": "R"
+   },
+   {
+    "t": "Showcase glass zone",
+    "x": 900,
+    "y": 1250,
+    "s": "R"
+   },
+   {
+    "t": "Showcase plinth",
+    "x": 650,
+    "y": 1850,
+    "s": "R"
+   }
+  ]
+ },
+ {
+  "img": "Boxes_SC_01",
+  "title": "SC-01  -  zone boxes, clash-free (no steel)",
+  "labels": [
+   {
+    "t": "Setwork column cladding",
+    "x": 840,
+    "y": 450,
+    "s": "R"
+   },
+   {
+    "t": "20 mm shadow gap",
+    "x": 900,
+    "y": 800,
+    "s": "R"
+   },
+   {
+    "t": "Setwork wall (end bay)",
+    "x": 1090,
+    "y": 1000,
+    "s": "R"
+   },
+   {
+    "t": "Showcase glass zone",
+    "x": 750,
+    "y": 1060,
+    "s": "R"
+   },
+   {
+    "t": "Showcase plinth",
+    "x": 840,
+    "y": 1265,
+    "s": "R"
+   },
+   {
+    "t": "Showcase head box",
+    "x": 330,
+    "y": 925,
+    "s": "L"
+   },
+   {
+    "t": "Setwork wall (end bay)",
+    "x": 140,
+    "y": 1100,
+    "s": "L"
+   },
+   {
+    "t": "Showcase plinth",
+    "x": 350,
+    "y": 1375,
+    "s": "L"
+   }
+  ]
+ },
+ {
+  "img": "Boxes_All_Showcases",
+  "title": "All showcases  -  zone boxes, clash-free (no steel)",
+  "labels": [
+   {
+    "t": "Setwork column cladding",
+    "x": 165,
+    "y": 640,
+    "s": "L"
+   },
+   {
+    "t": "Setwork wall (end bay)",
+    "x": 30,
+    "y": 790,
+    "s": "L"
+   },
+   {
+    "t": "Showcase",
+    "x": 250,
+    "y": 880,
+    "s": "L"
+   },
+   {
+    "t": "Setwork bulkhead",
+    "x": 1100,
+    "y": 230,
+    "s": "R"
+   },
+   {
+    "t": "Showcase table (no setwork)",
+    "x": 1570,
+    "y": 395,
+    "s": "R"
+   },
+   {
+    "t": "Showcase",
+    "x": 1150,
+    "y": 560,
+    "s": "R"
+   }
+  ]
+ },
+ {
+  "img": "Boxes_SC_17",
+  "title": "SC-17 (U590)  -  zone boxes, clash-free (no steel)",
+  "labels": [
+   {
+    "t": "Setwork bulkhead",
+    "x": 900,
+    "y": 640,
+    "s": "R"
+   },
+   {
+    "t": "20 mm shadow gap",
+    "x": 920,
+    "y": 818,
+    "s": "R"
+   },
+   {
+    "t": "Showcase head box",
+    "x": 900,
+    "y": 860,
+    "s": "R"
+   },
+   {
+    "t": "Showcase glass zone",
+    "x": 900,
+    "y": 1080,
+    "s": "R"
+   },
+   {
+    "t": "Showcase plinth",
+    "x": 900,
+    "y": 1450,
+    "s": "R"
+   },
+   {
+    "t": "Showcase kick (set back 40)",
+    "x": 735,
+    "y": 1558,
+    "s": "R"
+   },
+   {
+    "t": "Showcase (back case)",
+    "x": 230,
+    "y": 700,
+    "s": "L"
+   },
+   {
+    "t": "Setwork bulkhead",
+    "x": 200,
+    "y": 250,
+    "s": "L"
+   },
+   {
+    "t": "Showcase arm end (unit)",
+    "x": 1070,
+    "y": 1000,
+    "s": "R"
+   }
+  ]
+ },
+ {
+  "img": "Boxes_SC_03",
+  "title": "SC-03  -  zone boxes, clash-free (no steel)",
+  "labels": [
+   {
+    "t": "Setwork column + pier (one box)",
+    "x": 400,
+    "y": 800,
+    "s": "L"
+   },
+   {
+    "t": "Showcase head box",
+    "x": 770,
+    "y": 800,
+    "s": "R"
+   },
+   {
+    "t": "Showcase glass zone",
+    "x": 870,
+    "y": 1000,
+    "s": "R"
+   },
+   {
+    "t": "Showcase plinth",
+    "x": 770,
+    "y": 1250,
+    "s": "R"
+   },
+   {
+    "t": "Setwork wall (end bay)",
+    "x": 1045,
+    "y": 950,
+    "s": "R"
+   }
+  ]
+ }
+]
