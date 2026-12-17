@@ -79,6 +79,7 @@ namespace RevitMcp
             ["list_view_annotations"] = ListViewAnnotations,
             ["set_view_crop"] = SetViewCrop,
             ["set_view_scale"] = SetViewScale,
+            ["set_project_units"] = SetProjectUnits,
             ["drawing_info"] = DrawingInfo,
             ["place_view_on_sheet"] = PlaceViewOnSheet,
             ["duplicate_view"] = DuplicateView,
