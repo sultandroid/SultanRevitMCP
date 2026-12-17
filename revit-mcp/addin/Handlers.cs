@@ -3798,13 +3798,9 @@ namespace RevitMcp
             {
                 var material = new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>().FirstOrDefault(m => m.Name == name)
                                ?? (Material)doc.GetElement(Material.Create(doc, name));
-                // RULE (user 12 Nov 2026): different materials, different colours. Unless exact_color is set, move the colour
-                // to the nearest free colour: no other material in the model within RGB distance 24. Candidates round the
-                // requested colour, cheapest first (distance, x3 off the grey axis so the hue is kept); a candidate outside
-                // 0..255 is dropped, never clamped (clamping turned clashes white, 12 Nov 2026). No free colour: keep it.
-                // Same search as client/materialColors.mjs nearestFree.
+                // Preserve supplied finish colours. Only separate generated palette colours on explicit opt-in.
                 var requested = color; var adjusted = false;
-                if (color != null && !(p["exact_color"]?.GetValue<bool>() ?? false))
+                if (color != null && p["exact_color"]?.GetValue<bool>() == false)
                 {
                     var taken = new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>()
                         .Where(m => m.Name != name && m.Color != null && m.Color.IsValid).Select(m => (r: (int)m.Color.Red, g: (int)m.Color.Green, b: (int)m.Color.Blue)).ToList();
@@ -3979,9 +3975,8 @@ namespace RevitMcp
                     }
                 }
                 material.CutForegroundPatternId = pattern.Id;
-                // optional "color" {r,g,b}: a coloured hatch to tell materials apart on workshop sheets (user, 10 Nov 2026);
-                // default mid grey (solid: black) per material-hatching.md
-                material.CutForegroundPatternColor = p["color"] is JsonObject ? ColorOf(p, "color") : solid ? new Color(0, 0, 0) : new Color(128, 128, 128);
+                // Use the model finish by default. Explicit overrides support print contrast.
+                material.CutForegroundPatternColor = p["color"] is JsonObject ? ColorOf(p, "color") : material.Color;
                 return new JsonObject { ["id"] = material.Id.Value, ["pattern"] = pattern.Name };
             });
         }

@@ -1,8 +1,4 @@
-// RULE (user, 12 Nov 2026): "different materials different colors - this is a rule in modelling". Every material in a model
-// has its own shading colour; two materials never share one (or one so close the eye cannot tell them apart).
-// The registry standards/material-colors.json keeps one colour per material name for every project, so a material keeps its
-// colour from model to model. call("ensure_material") goes through distinctColor() (client/rvt.mjs); the add-in checks the
-// colours already in the model as well (Handlers.cs EnsureMaterial).
+// Palette separation is for inferred colours and explicit coordination audits. Supplied finishes may match.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -285,11 +285,11 @@ Every sheet, of any kind, is laid out on one grid: A1 drawing area x 20 to 1012,
 - Then put a useful extra view in what is left (a 3D of the typical bay, a missing elevation, a plan detail). Never leave half a sheet blank.
 - View titles are short (one line, about 25 characters). A long title wraps over its own scale line; move the extra words to a note.
 
-**Engineering views: Hidden Line, black and white (user, DAS, 5 Nov 2026: "standard view engineering hidden without colours ... clean view").** Every view placed on a sheet uses Hidden Line (`set_view_display` style "HLR"), never Shaded or Realistic, and shows no material colour. 3D views on sheets are Hidden Line too. Keep the drawing clean:
+**Engineering views.** Keep technical linework in Hidden Line with material-coloured cut patterns. Show actual finishes in shaded 3D and exploded views.
 - Hide the lines between repeated parts (plywood or cladding sheet joints, studs, panels) in elevations and arrangement views: give those elements a white line colour by element override (`set_element_overrides` with `line_color` 255,255,255) and draw one outline of the whole face with detail lines. The joints belong in the details, not the elevations. Where the joints must show, use line weight 1.
 - Do not show every family edge: hide categories the view does not need (levels, section marks, callouts) and do not draw split lines where one member is built from several families.
-- Colour on a sheet is only for dimensions (blue), INPUT REQUIRED (red) and the key plan mark (red).
-- **Workshop sheets tell materials apart by ISO 128 hatch, not by colour (user, Makkah FS-1, 10 Nov 2026: "follow ISO as per our rules, ISO 128 hatches, not colouring; make a materials legend; you can colour the hatch").** Views stay hidden line. `fab_sheet.mjs` sets each material's cut hatch from the material-hatching.md table before it draws, and the text column opens with a MATERIALS legend: per keynote a hatch swatch, its number and the material name with its code. A hatch may be coloured (`set_material_hatch` `color`) to help the workshop, but a shaded or coloured-surface view is never used.
+- Keep blue dimensions and red input flags and key plan marks distinct from material graphics.
+- Follow [material hatching](material-hatching.md) on every drawing. Match each cut to its legend hatch, finish colour, keynote and material code.
 - **Location views fill the free band (user, same day):** when the band under row two is free, the location section and plan stand side by side across it, on one line, with the SPACE note on their right, at the largest scale that fits. Their crops run 400 past the walls, not 700.
 - **A unit whose working face looks +y** (free-standing, back to a column or the shopfront) takes `rot: 90`: the front elevation then looks at that face, not through the open back.
 

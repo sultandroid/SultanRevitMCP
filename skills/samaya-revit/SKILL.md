@@ -31,7 +31,7 @@ Read these when relevant:
 - [references/modelling-defaults.md](references/modelling-defaults.md): file structure and modelling rules.
 - [references/joinery-practice.md](references/joinery-practice.md): how joinery is really built: boards, edges, cladding existing structure. Read before detailing any unit or cladding.
 - [references/drawing-and-bim-standards.md](references/drawing-and-bim-standards.md): ISO 128 drawing rules, ISO 19650 information management and IFC. Read before any sheet, issue or export.
-- [references/material-hatching.md](references/material-hatching.md): the hatch for each material in sections and details, including sign materials. Read before making any section, detail or material legend.
+- [references/material-hatching.md](references/material-hatching.md): the hatch for each material in sections and details, including sign materials. Always pair ISO 128 cut hatching with actual finish colours. Read before preparing drawings or legends.
 - [references/sign-fabrication.md](references/sign-fabrication.md): buildable fascia signs, letters, light boxes, native shop sheets, manufacturer evidence, conditional anchors and lit-only variants. Read before modelling or issuing any sign.
 - [references/structural-preliminary-screen.md](references/structural-preliminary-screen.md): pre-calculation load-path, stability and conditional-anchor screen for factory assemblies. Read before selecting a support or anchor arrangement.
 - [references/revit-bridge.md](references/revit-bridge.md): SultanRevitMCP bridge use and known failures.

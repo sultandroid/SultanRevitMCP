@@ -75,7 +75,7 @@ This is a working summary, not the text of the standards. Editions change, so ch
 
 ## ISO 128 on sheets
 
-- **Black on white.** Drawings do not rely on colour to carry meaning. Use line type, line weight and hatching. Technical sheets, including MEP, use hidden line views, not shaded ones. The exceptions are 3D and exploded views on fabrication sheets, which are for understanding, not measuring. The user asked for them shaded.
+- **Material graphics.** Use real finish colours with ISO 128 cut hatching and linework. Keep technical views in Hidden Line and shade 3D and exploded views. Verify monochrome readability at print size.
 - **Line widths** come from one series with a ratio of about 1 to 1.4: 0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm. Use a thick to thin ratio of at least 2 to 1 on a sheet.
 - **Line types and meaning:**
   - Continuous thick: cut outlines and visible edges.

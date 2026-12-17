@@ -1,8 +1,4 @@
-// RULE (user, 12 Nov 2026): "different materials different colors - this is a rule in modelling".
-// Reads the shading colours of materials in the model and moves any material that clashes (RGB distance < MIN_DIST) with
-// another one in the same set. Materials named with an approved colour code (EGGER H/U/F/W codes, RAL) keep their colour:
-// it IS the approved colour; a clash between two approved ones is only reported.
-// Used by fab_sheet.mjs for every unit, and by tools/material_colors.mjs for a whole model.
+// Fabrication reads the original model RGB. Reserve enforceColors for explicit coordination audits.
 import { call } from "./rvt.mjs";
 import { distinctColor, MIN_DIST, APPROVED } from "../revit-mcp/client/materialColors.mjs";
 export { APPROVED };

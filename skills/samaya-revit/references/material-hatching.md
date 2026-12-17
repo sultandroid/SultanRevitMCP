@@ -7,13 +7,15 @@ Every material shows its own hatch where it is cut in a section or detail, so th
 - **Yes, every cut view uses the material hatch system** (ISO 128: hatching shows cut areas, thin lines, neighbouring parts distinguished). It applies to all sections, plan cuts and details of shopfit workshop drawings, not only joinery sheets. Before issuing, check that each joinery material has its cut pattern and that the joinery families are Casework.
 - Set the hatch on the **material** (its cut pattern), never as drawn filled regions. It then stays correct on every section and rebuild.
 - Hatch shows on cut faces only. Elevations and plans show no material hatch, apart from a surface pattern where the material really has one, such as tile joints.
-- Only categories that Revit cuts show it. **Joinery must be Casework, not Furniture**, or sections show empty outlines.
-- Use material hatch at 1:20 and larger. At smaller scales use plain outlines.
-- Hatch lines are thin and mid grey (128), so they never compete with the cut outline, which stays heavy and black.
+- Hatch every cut face, including plan cuts. For uncut faces show the real finish and only genuine surface patterns such as tile joints.
+- At every scale retain the cut convention. Use the thin-layer rule below when spacing cannot print and provide an enlarged detail.
+- Follow ISO 128-2 for line conventions and ISO 128-3 for cuts and sections. Use thin hatch lines and heavier dark cut outlines. The material palette and hatch table are Samaya conventions.
 - Spacing is in paper millimetres. A layer thinner than about 2 mm on paper is drawn solid or as a single heavy line, as a hatch would not read.
 - Each layer of a build-up is a separate solid with its own material, so an 18 + 8 + 18 build shows three layers. Hatch direction alternates between neighbouring boards of the same kind where needed to read the joint.
 - The material legend sheet shows each material's hatch next to its name and finish code. Every fabrication sheet also carries its own small legend (hatch swatch, keynote number, material and code), made by `fab_sheet.mjs`, which also sets each material's hatch from this table.
-- Hatches may be coloured to help the workshop tell materials apart (user, 10 Nov 2026): `set_material_hatch` takes `color`. The view itself stays hidden line, never shaded.
+- Use the actual material or finish colour throughout Revit, FreeCAD, details, exploded views and legends. Match the approved sample, finish code or manufacturer reference. Preserve identical colours when finishes match. Distinguish parts with hatch orientation, spacing and keynotes. Keep clear glass transparent in model views.
+- In Revit use the material RGB for `set_material_hatch` and both legend swatches. If a pale hatch disappears, use contrasting linework over the finish colour. Flag unconfirmed finishes as provisional. Keep coordination colours in coordination views.
+- Check colour and monochrome output at issue scale against the Samaya document style guide. Verify that every section layer reads and the legend pairs its hatch and colour with the material and finish code.
 
 ## Standard
 
