@@ -6,6 +6,7 @@ Samaya Factory's Revit system for every factory project. It holds the bridge tha
 |---|---|
 | `skills/samaya-furniture-shop-drawing/` | Claude skill: a designer's furniture piece to a buildable model and four workshop sheets (shop drawing, assembly, junctions, finishes), carpenter-first, bilingual; learned on the Endura side table |
 | `skills/samaya-revit/` | Claude skill: project questions, stakeholders, revisions, title blocks, modelling defaults, bridge lessons |
+| `skills/samaya-showcase-calc/` | Claude skill: museum showcase structural calcs: design basis, Robot model and checks (members, K2/K3 joints, welds, deck plate, displacements, frequency, anchors), calc report issued by the showcase contractor, reviewer checklist, and the Revit analytical model through SultanRevitMCP |
 | `skills/technical-drafting-ksa/` | Claude skill: AutoCAD/DWG/DXF drafting to Saudi practice (ISO via SASO/GSO, SBC 2024 checks, bilingual title blocks, Hijri dates, release DRC) and the AutoCAD-to-Revit handover through the bridge |
 | `title-blocks/` | Title block families and logos |
 | `tools/` | Bridge client and build scripts |
@@ -16,6 +17,7 @@ Samaya Factory's Revit system for every factory project. It holds the bridge tha
 ```
 git clone https://github.com/sultandroid/SultanRevitMCP.git C:\Users\<you>\samaya-revit-standards
 cmd /c mklink /J "%USERPROFILE%\.claude\skills\samaya-revit" "%USERPROFILE%\samaya-revit-standards\skills\samaya-revit"
+cmd /c mklink /J "%USERPROFILE%\.claude\skills\samaya-showcase-calc" "%USERPROFILE%\samaya-revit-standards\skills\samaya-showcase-calc"
 cmd /c mklink /J "%USERPROFILE%\.claude\skills	echnical-drafting-ksa" "%USERPROFILE%\samaya-revit-standards\skills	echnical-drafting-ksa"
 ```
 

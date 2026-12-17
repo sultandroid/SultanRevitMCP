@@ -92,3 +92,7 @@ cd server && npm install && npm test
 These run the MCP server against a fake add-in, so they do not exercise the Revit API.
 
 To build for another Revit version, pass `-RevitVersion`. Revit 2025 and 2026 use .NET 8; earlier versions need a different target framework and are not supported.
+
+## Skills that drive the bridge
+
+- [samaya-showcase-calc](../skills/samaya-showcase-calc/SKILL.md): the Revit analytical model of a showcase (members, glass and deck panels, supports, load cases, line / point / area loads with moments, combinations) through `create_analytical_members`, `create_analytical_panels`, `create_point_supports`, `create_load_cases`, `create_line_loads`, `create_point_loads`, `create_area_loads` and `create_load_combinations`.
