@@ -71,12 +71,14 @@ All legend tables (Materials & Finishes, CSI Division Key, Items & Setworks Sche
 - **ISO 128 Line Hierarchy:**
   - Outer perimeter frame & header separator rule: continuous thick black line (`HKU ISO Table Outer`, weight `4`, `RGB 20,20,20`).
   - Internal column & row gridlines: continuous thin black/charcoal line (`HKU ISO Table Grid`, weight `1`, `RGB 45,45,45`).
-- **Maximum Compactness (ISO 3098 Typography):**
+- **Maximum Compactness & Human Engineer Writing (ISO 3098):**
+  - **Write Like a Real Architectural / Site Engineer — Zero Fluff:** Never write verbose AI-style essays, stacked parentheticals, marketing adjectives, or redundant clauses inside tables, legends, notes, or view titles. Keep every table cell to **3–8 direct plain words**, strictly 1 line per row (`CODE | FINISH | LOCATION` or `ITEM | SPEC | LOCATION`).
   - Keep legend tables **as compact as possible** so they never crowd the drawing zone:
-    - Table width: **`170–185 mm`** maximum (paper mm at `1:1`).
-    - Header row height: **`6.0–6.5 mm`** (`2.0 mm` uppercase bold black text, `HKU ISO Table Header - 2.0mm Black`).
-    - Data row height: **`5.0–5.5 mm`** (`1.6 mm` regular black text, `HKU ISO Table Body - 1.6mm Black`, crisp & legible at A1/A3).
-  - Combine Materials & Finishes + CSI Division Key into one stacked compact block (`~180 × 100 mm`) tucked cleanly into an open sheet corner with ≥ `10 mm` clearance from all plans, dimensions, and borders.
+    - Table width: **`170–280 mm`** maximum (paper mm at `1:1`; `170–186 mm` for sidebar legends).
+    - Header row height: **`6.0–7.0 mm`** (`1.8–2.0 mm` uppercase black text).
+    - Data row height: **`5.0–6.5 mm`** (`1.5–1.6 mm` regular black text, crisp & legible at A1/A3).
+  - Limit sheet general notes to **3–4 short numbered engineer lines** (dimensions, key interfaces, site verification only). Keep view titles short and direct (e.g. `1. ENLARGED PLAN | 1 : 10`, `2. FRONT ELEVATION | 1 : 10`, `6. FINISHES & NOTES`).
+  - Combine Materials & Finishes + CSI Division Key into one stacked compact block tucked cleanly into an open grid cell or corner with ≥ `10 mm` clearance from all plans, dimensions, and borders.
 
 ---
 
