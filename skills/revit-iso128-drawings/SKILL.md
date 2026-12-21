@@ -77,3 +77,12 @@ All legend tables (Materials & Finishes, CSI Division Key, Items & Setworks Sche
     - Header row height: **`6.0–6.5 mm`** (`2.0 mm` uppercase bold black text, `HKU ISO Table Header - 2.0mm Black`).
     - Data row height: **`5.0–5.5 mm`** (`1.6 mm` regular black text, `HKU ISO Table Body - 1.6mm Black`, crisp & legible at A1/A3).
   - Combine Materials & Finishes + CSI Division Key into one stacked compact block (`~180 × 100 mm`) tucked cleanly into an open sheet corner with ≥ `10 mm` clearance from all plans, dimensions, and borders.
+
+---
+
+## 6. Architectural Wall Stencil Paintings & Graphic Artwork — Always Halftone
+All wall stencil paintings, geometric stencil bands, calligraphic wall artwork, and gold stencil fillets across every exhibition hall (e.g., `CW-FRZ-RC-01`, `CW-FRZ-MO-01`, `IN-WP-01`, `WF05` geometric friezes & fillets) MUST ALWAYS follow these two rules:
+1. **Halftone Always (`halftone: true`):**
+   - Apply `set_element_overrides(view_id=..., element_ids=[...], halftone=True)` on **every** stencil / frieze / calligraphic wall graphic element across **all** floor plans, enlarged hall plans, general building sections, hall detail sections, feature elevations, and fabricator elevation views so painted wall graphics never visually overpower architectural partitions, doors, arches, reliefs, or joinery.
+2. **Mandatory Graphic Design Sheet Annotation:**
+   - Every sheet, material legend (`MT-05` / `WF05`), and element `Comments` field referencing wall stencil bands MUST explicitly state: **"STENCIL PAINTING — AS PER GRAPHIC DESIGN (SHOWN HALFTONE ALWAYS)"** (executed strictly per approved Graphic Department artwork, scale, position, and paint colors).
