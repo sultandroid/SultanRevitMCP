@@ -1,10 +1,12 @@
 ---
 name: revit-iso128-drawings
 description: >-
-  Mandatory ISO 128, ISO 129-1, ISO 5455, ISO 6433, and ISO 7200 technical drawing
-  standard for all Revit sheets (plans, enlarged hall plans, general building sections,
-  detail sections, elevations, and joinery shop drawings). Always load and follow
-  before creating, formatting, dimensioning, tagging, or auditing any Revit drawing sheet.
+  Mandatory ISO 128, ISO 129-1, ISO 3098, ISO 4157, ISO 5455, ISO 6433, ISO 7200,
+  ISO 7010, ISO 14617, and IEC 60617 technical drawing, annotation, tagging, and
+  plan symbol standard for all Revit sheets (plans, RCPs, enlarged hall plans,
+  general building sections, detail sections, elevations, and joinery shop
+  drawings). Always load and follow before creating, formatting, dimensioning,
+  annotating, tagging, or auditing any Revit drawing sheet.
 ---
 
 # Revit Technical Drawing Standard (ISO 128 / ISO 129-1 / ISO 5455)
@@ -113,3 +115,19 @@ Always organize every sheet cleanly before issuing — never leave floating view
    - **Zero Viewport Crop Borders:** Always set **`Crop Region Visible = 0` (`No`)** on EVERY model viewport and Key Plan placed on a sheet so no ugly crop rectangles box the drawings.
    - **Compact Single Legend or Direct Tags:** Never use oversized full-width double legend strips at the bottom of detail sheets. Fit a single compact monochrome Materials & Spec Key neatly inside one grid cell, complemented by direct callout tags on the views.
    - **Explicit Key Plan Highlighting:** Never leave a blank generic building Key Plan on a detail or hall sheet. Always highlight the exact target room or setwork element footprint (e.g., bold crimson hatched box + pointer arrow + mark label `FF-RC-04`) directly inside the sheet's Key Plan view (`KP - ...`).
+
+---
+
+## 8. Annotations, Leaders, Tag Hygiene & Plan Symbols (ISO 128-2 / 3098 / 4157 / 6433 / 7010 / 14617 / IEC 60617)
+Apply disciplined ISO tagging and annotation rules across every Revit plan, RCP, section, elevation, and detail sheet:
+1. **ISO 128-2 Leader Terminations:**
+   - **Filled dot** when a callout leader terminates **inside** a wall, panel, floor, or finish surface.
+   - **Closed arrowhead** when a leader terminates **on an edge or outline**.
+   - Keep leader elbows aligned on clean vertical/horizontal axes outside the geometry; **never cross leaders** with dimensions, gridlines, or other tags.
+2. **Consistent Tag Grammar (`ISO 4157` / `ISO 6433` / `ISO 81346-12`):**
+   - Place Room Tags (`ISO 4157`) centered in clear open floor zones (never on top of furniture or dimensions).
+   - Keep Door, Wall, Setworks, and Item Balloons (`ISO 6433`) aligned in tidy rows with zero overlaps; every tag/mark must match schedules and BIM parameters 1-to-1.
+   - Use structured unique equipment/system tags (`ISO 81346-12` where required by BEP) for MEP/DB/AV/showcase assets.
+3. **Standard Plan Symbols & Graphic Legends (`ISO 14617` / `IEC 60617` / `ISO 7010`):**
+   - Use **IEC 60617** symbols for electrical/lighting/Gobo/RCP plans, **ISO 14617** for HVAC/plumbing diagrams, and **ISO 7010** for fire-fighting & emergency egress plans.
+   - Always include a compact monochrome graphic legend (`SYMBOL | CODE | DESCRIPTION | QTY`, matched to live Revit counts) on every electrical, RCP, MEP, or life-safety sheet.

@@ -3,9 +3,10 @@ name: iso-drawing-representation
 description: >-
   ISO 128 (Parts 1, 2, 3, 71) and ISO 5456 (Parts 1–4) drawing representation
   standard for all 2D technical deliverables across Revit, AutoCAD, and FreeCAD.
-  Use whenever setting up line types and weights, orthographic First-Angle or
-  Third-Angle projections, axonometric/isometric views, sections, cuts, hatching,
-  detail blow-ups, or simplified mechanical representations.
+  Use whenever setting up line types and weights, leader/reference lines and
+  callout annotations, orthographic First-Angle or Third-Angle projections,
+  axonometric/isometric views, sections, cuts, hatching, detail blow-ups, or
+  simplified mechanical representations.
 ---
 
 # ISO Drawing Representation Standard (ISO 128 & ISO 5456)
@@ -37,6 +38,13 @@ Line widths follow the $\sqrt{2}$ geometric progression: **`0.13, 0.18, 0.25, 0.
 - Centerlines and symmetry axes must extend **`2–5 mm`** (paper space) past the feature outline and cross cleanly on dashes, never on gaps.
 - Dashed lines meeting a visible line or corner must meet on a dash, not a gap.
 - Minimum spacing between parallel lines: `≥ 0.7 mm` (paper space) or `≥ 2×` the widest line width.
+
+### Leader Lines & Reference Lines (ISO 128-2, formerly ISO 128-22)
+Every callout, tag, and note leader must follow strict ISO 128-2 termination and routing rules:
+- **Filled Dot (`Ø 1.0–1.5 mm` paper):** Use when the leader terminates **inside** a part surface, room, or filled layer.
+- **Closed Arrowhead (`15°–30°`):** Use when the leader terminates **on an edge, outline, or interface line**.
+- **No Terminator (Plain End):** Use when the leader attaches directly to a **dimension line**.
+- **Routing & Alignment:** Draw leaders with thin continuous lines (`01.1`) inclined at `30°–60°` (never parallel to adjacent outlines or `45°` hatching), landing onto a crisp horizontal reference line (`landing`). Align adjacent callout landings on a common vertical axis; **never cross leaders** with each other, dimension lines, or text.
 
 ---
 

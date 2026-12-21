@@ -3,9 +3,9 @@ name: iso-sheet-layout-metadata
 description: >-
   ISO 216, ISO 5457, ISO 7200, ISO 7573, ISO 5455, ISO 3098, ISO 6433, and ISO 9431
   standard for drawing sheet sizes, borders, title blocks, scales, lettering,
-  item reference balloons, and parts lists / BOMs across Revit, AutoCAD, and FreeCAD.
-  Use whenever creating or auditing drawing sheets, title blocks, legends, schedules,
-  or fabrication BOM packages.
+  annotations, item reference balloons/tags, and parts lists / BOMs across Revit,
+  AutoCAD, and FreeCAD. Use whenever creating or auditing drawing sheets, title
+  blocks, callout tags, legends, schedules, or fabrication BOM packages.
 ---
 
 # ISO Sheet Layout, Scales, Lettering & Metadata Standard
@@ -89,8 +89,9 @@ Standard nominal text heights $h$ follow the $\sqrt{2}$ series: **`1.8, 2.5, 3.5
 - **Part Reference Balloons / Callouts (ISO 6433):**
   - Assign sequential integer item numbers (`1, 2, 3...`) or structured fabrication marks (`ST-01`, `GL-01`, `HW-01`) to every distinct component in an assembly.
   - Identical parts receive the **same** item number; call out at least once (add `×4` quantity suffix if helpful).
-  - Align balloons cleanly in horizontal/vertical rows **outside** the part outline; leader lines must never cross each other or dimension lines.
-  - Leader termination: **filled dot** when terminating **inside** a part surface; **arrowhead** when terminating **on an edge/outline**.
+  - Align balloons and tags cleanly in horizontal/vertical rows **outside** the part outline (clockwise or top-to-bottom reading order); leader lines must never cross each other or dimension lines.
+  - Leader termination (`ISO 128-2`): **filled dot** when terminating **inside** a part surface; **arrowhead** when terminating **on an edge/outline**.
+  - **Consistent Tag Shapes Across Sheets:** Keep one disciplined shape language per deliverable set — e.g., **Circle (`Ø 7–9 mm` paper)** for ISO 6433 item balloons, **Rectangle / Pill** for Room, Door, Window, and Wall tags (`ISO 4157`), **Hexagon / Diamond** for Material/Finish keynotes (`PT-01`, `MA-0036`) — never let tag boxes overlap geometry, dimensions, or grid bubbles.
 - **Parts List / Bill of Materials (ISO 7573):**
   - Place either directly **above the title block** (building upward from bottom to top, item `1` at bottom) or in a dedicated top-to-bottom schedule table on a separate A4/sheet schedule.
   - Mandatory columns: `ITEM NO.` | `QTY` | `DESCRIPTION / PROFILE` | `PART / REF NO.` | `MATERIAL / FINISH` | `REMARKS / MASS`.
