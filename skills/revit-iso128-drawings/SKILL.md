@@ -26,6 +26,11 @@ Apply these rules **strictly and unconditionally** to every Revit drawing sheet 
   - **Div. 12 — Exhibition Furniture (`Furniture`):** Burnt Orange (`RGB 215, 90, 20`, weight 3); loose/movable staff chairs always **Halftone** (`halftone: true`).
   - **Div. 26 — Electrical (`Electrical Fixtures`):** Magenta (`RGB 175, 20, 185`).
   - **Div. 26 — Lighting Fixtures (`Lighting Fixtures`):** **ALWAYS Halftone (`halftone: true`) AND 50% Surface Transparency (`transparency: 50`)** across every plan, reflected ceiling plan (RCP), section, elevation, and 3D view (`set_view_overrides(view_id=..., categories=["Lighting Fixtures"], halftone=True, transparency=50)`), so chandeliers, pendants, tracks, downlights, uplights, and concealed LED housings never obscure or overpower the architectural walls, ceilings, or setworks behind them.
+  - **BIM Tag & Annotation Color Standard (Distinct from Black Geometry & ISO Blue Dimensions):**
+    - **Keynotes, Leaders & Wall Tags:** Deep Architectural Crimson (`RGB 165, 30, 35`) — pops cleanly off black linework and contrasts with ISO Blue (`RGB 0, 90, 195`) dimensions.
+    - **Room / Hall Identifiers & Door Tags:** Deep Architectural Teal (`RGB 0, 110, 125`).
+    - **Finish & Material Tags:** Deep Architectural Green (`RGB 20, 115, 65`).
+  - **NEVER Write Graphic Display Settings in Tags or Notes:** Never include `"HALFTONE"`, `"50% TRANSP."`, or `"SHOWN HALFTONE"` inside drawing tags, keynotes, or sheet notes — tags must state only real BIM marks, specifications, dimensions, datums, and discipline ownership.
 
 ---
 
@@ -92,8 +97,8 @@ All architectural wall stencil bands, upper-wall projected calligraphy/text, AND
 2. **Stencils & Gobo Projections Halftone Always (`halftone: true`):**
    - Apply `set_element_overrides(view_id=..., element_ids=[...], halftone=True)` on **every** geometric stencil frieze AND **every** upper-wall projected Arabic calligraphy element across **all** floor plans, enlarged hall plans, general building sections, hall detail sections, feature elevations, and fabricator elevation views so graphics and light projections never overpower solid architectural partitions, doors, arches, reliefs, or joinery.
 3. **Strict Discipline Separation & Mandatory Sheet Annotations:**
-   - **Geometric Wall Stencil Bands** (e.g., Reception lower geometric band `CW-FRZ-RC-01` at `+4,500..+5,300 mm`, Mountain `CW-FRZ-MO-01`, Introduction `IN-WP-01`, Queue/Passage/Hero Table `E14 WF05` friezes & gold fillets): annotate as **"STENCIL PAINTING — AS PER GRAPHIC DESIGN (SHOWN HALFTONE ALWAYS)"**.
-   - **Upper-Wall Calligraphy / Words** (e.g., Reception upper Arabic calligraphy `LT-GBO-RC-01` at `+5,680..+6,815 mm` on N/E/S walls and any similar high-wall calligraphic words): **NOT** painted stencil — they are **Div. 26 Gobo Light Projections** cast from ceiling-mounted Gobo projectors onto matte water-based painted walls (`PT-WTR-RC-01`). Annotate on all hall plans, sections, elevations, and Reflected Ceiling Plans (`RCP`) as **"GOBO LIGHT PROJECTION — AS PER LIGHTING & GRAPHIC DESIGN (DIV. 26, SHOWN HALFTONE ALWAYS)"**.
+   - **Geometric Wall Stencil Bands** (e.g., Reception lower geometric band `CW-FRZ-RC-01` at `+4,500..+5,300 mm`, Mountain `CW-FRZ-MO-01`, Introduction `IN-WP-01`, Queue/Passage/Hero Table `E14 WF05` friezes & gold fillets): annotate as **"STENCIL PAINTING — AS PER GRAPHIC DESIGN"** (render halftone graphically; never write "halftone" in the tag text).
+   - **Upper-Wall Calligraphy / Words** (e.g., Reception upper Arabic calligraphy `LT-GBO-RC-01` at `+5,680..+6,815 mm` on N/E/S walls and any similar high-wall calligraphic words): **NOT** painted stencil — they are **Div. 26 Gobo Light Projections** cast from ceiling-mounted Gobo projectors onto matte water-based painted walls (`PT-WTR-RC-01`). Annotate on all hall plans, sections, elevations, and Reflected Ceiling Plans (`RCP`) as **"GOBO LIGHT PROJECTION — AS PER LIGHTING & GRAPHIC DESIGN (DIV. 26)"** (render halftone graphically; never write "halftone" in the tag text).
 
 ---
 
