@@ -67,6 +67,7 @@ Apply all five requirements to every building and hall section sheet:
 
 ## 4. Scales, Legends, Tags & Title Block Governance (ISO 5455 / ISO 6433 / ISO 7200)
 - **Balanced ISO 5455 Scales:** Choose the largest standard ISO scale (`1:10`, `1:20`, `1:25`, `1:50`, `1:100`) that fits cleanly inside the A1 drawing frame (`841 × 594 mm`) with legends and zero overlap. Always populate the Title Block `SCALE` box (e.g. `1 : 25 (A1)`, `1 : 100 (A1)`).
+- **Mandatory Project Title Block (`title_block_type_id: 505179`):** Always create and maintain sheets using the project's full right-sidebar ISO A1 Title Block (`505179` — Moqtana client header, `NOTES/STANDARDS`, `KEY PLAN` slot at `{x: 761, y: 294}`, `REVISIONS`, `PROJECT`, `DRAWING TITLE`, `DRAWING NO.`, `REV`, `SCALE`, `DATE`, `DRAWN BY / CHECKED BY / APPROVED BY`). **Never** create sheets with the bare bottom-strip `462583` (`HKU A1 Exhibition`) or default Autodesk `4428` title block.
 - **Enlarged Hall Plans:** Crop strictly to the target hall only; include native BIM tags (`Door Tags`, `Room Tags`, `Wall Tags`), clean callout tags for all setworks/furniture, and a **compact, monochrome ISO 128 Legend Table** (`1:1` Drafting View).
 - **Zero Unapproved Branding:** Never include `"Samaya"`, `"Samaya Factory"`, `"samaya-factory.com"`, or `"-SF-"` originator codes in title blocks, footers, notes, or sheet text. Use neutral project document numbering (`HKU-MUS-ZZ-GF-DR-...`) and `"Do not scale. Check all dimensions on site."`.
 - **Mandatory Visual QA:** Always run `export_view_image` on every modified sheet and inspect with `read_file` before saving to verify zero text overlaps, zero color shading, crisp blue dimensions, halftone tent structure, and clean non-overflowing level/grid annotations.
@@ -120,14 +121,14 @@ Always organize every sheet cleanly before issuing — never leave floating view
    - **Zero Viewport Crop Borders:** Always set **`Crop Region Visible = 0` (`No`)** on EVERY model viewport and Key Plan placed on a sheet so no ugly crop rectangles box the drawings.
    - **Compact Single Legend or Direct Tags:** Never use oversized full-width double legend strips at the bottom of detail sheets. Fit a single compact monochrome Materials & Spec Key neatly inside one grid cell, complemented by direct callout tags on the views.
     - **Explicit Key Plan Highlighting:** Never leave a blank generic building Key Plan on a detail or hall sheet. Always highlight the exact target room or setwork element footprint (e.g., bold crimson hatched box + pointer arrow + mark label `FF-RC-04`) directly inside the sheet's Key Plan view (`KP - ...`).
-5. **Dedicated Sheet Required for EVERY Sculpture & Sculpted Relief (Sections + Reference Grids):**
-   - **Every** sculpture, freestanding sculptural feature, or sculpted wall relief (e.g. Reception `CW-RC-MRL-01`, Mountain `CW-MO-MRL-01` / volcanic mountain & organic wall reliefs, Introduction `HKU_E14_IN_Wall_Contour_Relief`) **MUST have its own dedicated fabrication & setting-out sheet** (`ID-704`, `ID-705`, `ID-706`, ...).
-   - Each sculpture sheet MUST include:
-     - **Orthographic elevation(s) / plan** at a readable ISO 5455 scale (`1:20` / `1:25` / `1:40`).
-     - **Orthogonal live section cut(s)** showing true relief depth/profile, structural backing/framing, floor/wall/ceiling interfaces, and max height/projection.
-     - **Reference grid overlay** (lettered/numbered horizontal & vertical fabrication grid lines with outside datum marks & ISO 129-1 blue dimensions) so the fabricator can plot contours, heights, and setting-out directly without a cut-list table.
-     - **Halftone surrounding context** (adjacent walls/sides/ceiling/lighting fixtures halftone so the sculpture itself reads bold in foreground) + compact LOD 350 Fabrication Notes & Key Plan highlighting the sculpture's location.
-     - **Zero cut-list tables** — all key dimensional values live directly on the sections, elevations, and reference grids.
+5. **Dedicated Sheet Required for EVERY Sculpture & Sculpted Relief (ID-704 Benchmark — Sections + Reference Grids):**
+   - **Every** sculpture, freestanding sculptural feature, or sculpted wall relief (e.g. Reception `CW-RC-MRL-01` → `ID-704`, Mountain `CW-MO-MTN-01` → `ID-705`, Mountain reliefs `CW-MO-RLF-01` → `ID-706`, Introduction contour relief `CW-RLF-IN-01` → `ID-707`, Uhud terrain relief `FF-IN-01` → `ID-708`, Passage rock walls `P09-GR-001/002` → `ID-709`) **MUST have its own dedicated fabrication & setting-out sheet** on **`title_block_type_id: 505179`** following the **6-view `ID-704` benchmark**:
+     - **Orthographic elevation(s)** at a readable ISO 5455 scale (`1:25` / `1:30`).
+     - **Orthogonal live section cut(s)** (`S1-S1`, `S2-S2`, `S3-S3`) showing true relief depth/profile, structural backing/framing, floor/wall/ceiling interfaces, and max height/projection (`Hide at scales coarser than = 35` so detail cuts never pollute `1:40+` hall plans/sections).
+     - **Dedicated `500 × 500 mm` dashed blue `HKU ISO Sculpture Ref Grid`** overlay with explicit coordinate labels (`M0..Mn`, `+0.500..+4.500`) **paired with extended structural building grids** (`HKU ISO Grid Line` + `[1]..[E]`), outside ISO 129-1 blue dimensions, and right-margin ISO 128 elevation datum ticks.
+     - **Setting-Out Plan** (`1:40`/`1:50`) with structural grids, section cut markers (`S1-S1`/`S2-S2`/`S3-S3`), and grid-referenced blue set-out dimensions.
+     - **Stacked `1:10` Monochrome Fabrication Interface Details** (`DraftingView` `1:1`, `135 × 205 mm` two-box frame) covering sub-frame anchors, shadow reveals, trims, and concealed LED coves — plus a **`1:500` highlighted Key Plan** at `{x: 761, y: 294}` inside the right sidebar.
+     - **Halftone surrounding context** (adjacent walls/dados/stencils/tent/lighting halftone so the sculpture reads bold in foreground), full ISO 19650 `HKU Sheet Group` / `Sub-Group` / container ID metadata, and **zero cut-list tables**.
 
 ---
 
