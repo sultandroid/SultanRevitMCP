@@ -119,7 +119,15 @@ Always organize every sheet cleanly before issuing — never leave floating view
    - **Strict Orthographic Grid Arrangement (`3×2` or `2×2`):** Organize all views on a clean, explicit sheet grid with subtle thin divider rules (`<Thin Lines>`) and horizontally/vertically aligned view headers. Stack Plan → Front Elevation → Rear Elevation directly along one orthographic vertical centerline in Column 1, and stack Detail Sections → Compact Single Legend/Spec Key in Column 2.
    - **Zero Viewport Crop Borders:** Always set **`Crop Region Visible = 0` (`No`)** on EVERY model viewport and Key Plan placed on a sheet so no ugly crop rectangles box the drawings.
    - **Compact Single Legend or Direct Tags:** Never use oversized full-width double legend strips at the bottom of detail sheets. Fit a single compact monochrome Materials & Spec Key neatly inside one grid cell, complemented by direct callout tags on the views.
-   - **Explicit Key Plan Highlighting:** Never leave a blank generic building Key Plan on a detail or hall sheet. Always highlight the exact target room or setwork element footprint (e.g., bold crimson hatched box + pointer arrow + mark label `FF-RC-04`) directly inside the sheet's Key Plan view (`KP - ...`).
+    - **Explicit Key Plan Highlighting:** Never leave a blank generic building Key Plan on a detail or hall sheet. Always highlight the exact target room or setwork element footprint (e.g., bold crimson hatched box + pointer arrow + mark label `FF-RC-04`) directly inside the sheet's Key Plan view (`KP - ...`).
+5. **Dedicated Sheet Required for EVERY Sculpture & Sculpted Relief (Sections + Reference Grids):**
+   - **Every** sculpture, freestanding sculptural feature, or sculpted wall relief (e.g. Reception `CW-RC-MRL-01`, Mountain `CW-MO-MRL-01` / volcanic mountain & organic wall reliefs, Introduction `HKU_E14_IN_Wall_Contour_Relief`) **MUST have its own dedicated fabrication & setting-out sheet** (`ID-704`, `ID-705`, `ID-706`, ...).
+   - Each sculpture sheet MUST include:
+     - **Orthographic elevation(s) / plan** at a readable ISO 5455 scale (`1:20` / `1:25` / `1:40`).
+     - **Orthogonal live section cut(s)** showing true relief depth/profile, structural backing/framing, floor/wall/ceiling interfaces, and max height/projection.
+     - **Reference grid overlay** (lettered/numbered horizontal & vertical fabrication grid lines with outside datum marks & ISO 129-1 blue dimensions) so the fabricator can plot contours, heights, and setting-out directly without a cut-list table.
+     - **Halftone surrounding context** (adjacent walls/sides/ceiling/lighting fixtures halftone so the sculpture itself reads bold in foreground) + compact LOD 350 Fabrication Notes & Key Plan highlighting the sculpture's location.
+     - **Zero cut-list tables** — all key dimensional values live directly on the sections, elevations, and reference grids.
 
 ---
 
