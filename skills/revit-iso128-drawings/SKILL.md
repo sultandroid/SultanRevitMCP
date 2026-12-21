@@ -87,3 +87,19 @@ All architectural wall stencil bands AND upper-wall projected calligraphy/text a
 2. **Strict Discipline Separation & Mandatory Sheet Annotations:**
    - **Geometric Wall Stencil Bands** (e.g., Reception lower geometric band `CW-FRZ-RC-01` at `+4,500..+5,300 mm`, Mountain `CW-FRZ-MO-01`, Introduction `IN-WP-01`, Queue/Passage/Hero Table `E14 WF05` friezes & gold fillets): annotate as **"STENCIL PAINTING — AS PER GRAPHIC DESIGN (SHOWN HALFTONE ALWAYS)"**.
    - **Upper-Wall Calligraphy / Words** (e.g., Reception upper Arabic calligraphy `LT-GBO-RC-01` at `+5,680..+6,815 mm` on N/E/S walls and any similar high-wall calligraphic words): **NOT** painted stencil — they are **Div. 26 Gobo Light Projections** cast from ceiling-mounted Gobo projectors onto matte water-based painted walls (`PT-WTR-RC-01`). Annotate on all hall plans, sections, elevations, and Reflected Ceiling Plans (`RCP`) as **"GOBO LIGHT PROJECTION — AS PER LIGHTING & GRAPHIC DESIGN (DIV. 26, SHOWN HALFTONE ALWAYS)"**.
+
+---
+
+## 7. Sheet Organization, Viewport Balancing & Enlarged Plan Section-Line Hygiene
+Always organize every sheet cleanly before issuing — never leave floating viewports, bloated crops, giant dead margins, or unrelated section markers cluttering a drawing:
+
+1. **Balanced Viewport Stacking & Scale Optimization:**
+   - Check `drawing_info` on every sheet (`841 × 594 mm` A1 frame, drawing zone `x = 20..690`, `y = 20..574`).
+   - **Multi-Section Sheets (`A-301`, `A-302`, etc.):** Stack landscape building sections **vertically one above the other** (never cramped side-by-side when wide) so structural grids (`1..11` or `F..A`) align vertically dead-straight from top view to bottom view. Upgrade scale (`1:75` / `1:50` / `1:100`) to the largest clean scale that balances left/right/top/bottom margins with zero border or title-block collision, and update all view headers and the Title Block `SCALE` field to match.
+   - **Portrait Detail Section Sheets (`ID-601`, `ID-602`, etc.):** Keep tall portrait sections side-by-side with aligned `FFL ±0.000` floor datums and uniform spacing.
+2. **Enlarged Plan Section-Line Hygiene (`ID-501`, `ID-502`, etc.):**
+   - **Hide ALL Unrelated Sections:** Never allow general building sections (`A-301`/`A-302`), joinery/counter detail cuts (`ID-701`), fabricator relief elevations (`ID-704`), or neighboring-hall sections to appear on an enlarged hall plan. Set `"Hide at scales coarser than"` (`= 20` on `1:10` detail sections) so detail cuts never pollute `1:25`+ plans.
+   - **Eliminate Bloated Section Tails:** When native Revit hall sections (`ID-601`/`ID-602`) have wide crop boxes (to hold section dims/level labels) that project floating section heads meters outside the room on enlarged plans, hide raw `"Sections"` in the enlarged plan view (`set_view_categories(hide=["Sections"])`) without shrinking the section views' crops, and draw crisp, symmetrically paired **ISO 128-40 broken cutting-plane stubs, directional arrows, and reference callout boxes (`RC-AA / ID-601`, `RC-BB / ID-601`, `RC-CC / ID-602`, `RC-DD / ID-602`)** strictly **outside all blue dimension chains** on all 4 sides, aligned to the exact section cut planes and clear of grid bubbles, walls, furniture, and dimensions.
+   - **Tighten Crop Box to the Target Room:** Always re-verify `drawing_info` after cleaning sections so the enlarged plan viewport shrinks cleanly around the target hall + dimensions + section callouts (`≥ 15 mm` gutter to right sidebar).
+3. **Aligned Monochrome Sidebar (`186 mm` Standard Column):**
+   - Stack the Compact Materials & CSI Legend, Items/Setworks Schedule, and Framed General Notes into one uniform-width (`186 mm`) right column **top-aligned** with the enlarged plan, with tight frame bottoms (no oversized empty boxes) and clean `10–15 mm` vertical spacing between blocks.
