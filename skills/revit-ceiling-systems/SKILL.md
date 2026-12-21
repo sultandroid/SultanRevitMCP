@@ -15,8 +15,8 @@ Apply this standard unconditionally to **all flat gypsum board ceilings** in exh
 
 ---
 
-## 1. Low-Level Flat Ceilings (e.g. `+4.000 m` / `+4.500 m`) — Mandatory `+300 mm` Wall-Fixed Steel Frame
-Because low-level flat ceilings sit far below high roof/tent structures (`+8.725 m` to `+10.725 m`), **never hang low-level ceilings directly from high roof purlins with excessive drop rods**. Always construct a dedicated wall-supported steel framing deck exactly **`+300 mm` above the finished gypsum soffit (FCL)**:
+## 1. Low-Level Flat Ceilings (Unified Level 2 at `+4.500 m`) — Mandatory `+300 mm` Wall-Fixed Steel Frame
+All low-level halls share **one uniform Level 2 ceiling datum at `+4.500 m` FCL** (do not split low halls across different heights such as `+4.000 m` and `+4.500 m`). Because low-level flat ceilings sit far below high roof/tent structures (`+8.725 m` to `+10.725 m`), **never hang low-level ceilings directly from high roof purlins with excessive drop rods**. Always construct a dedicated wall-supported steel framing deck exactly **`+300 mm` above the finished gypsum soffit (`+4.800 m`)**:
 
 1. **Wall-Fixed Perimeter Steel Ledger:**
    - Profile: **`RHS 80×40×3 mm`** (S275 / S355 painted anti-rust grey) running continuously around all enclosing partition walls at **`FCL + 300 mm`** (soffit of steel = `FCL + 300 mm`).
@@ -60,4 +60,4 @@ Every project containing flat gypsum ceilings MUST include a pure monochrome **I
 1. **Detail 01 (`1:10`):** Full cross-section showing `175 mm` partition wall (`SHS 150×100`), `+300 mm` wall-fixed `RHS 80×40` ledger + `L 75×75×6` cleat (`2× M10`), `RHS 100×50` spanning beam, `M6` hanger rod, `C 38×12`, `Ω 50×22`, `50 mm` rockwool, `12.5 mm` gypsum board, and `15×15 mm` shadow gap — dimensioned in **ISO 129-1 Technical Blue**.
 2. **Detail 02 (`1:2`):** Enlarged fabricator blow-up of the **`15×15 mm` Extruded Aluminium Shadow-Gap Trim (`MF6A`)**, `5 mm` expansion gap, `12.5 mm` gypsum board, `25 mm` screw, `Ω 50×22` hat profile, C-to-Omega clip, and `C 38×12` channel.
 3. **Detail 03 (`1:20`):** Reflected steel framing & `1200 × 400 mm` C/Omega suspension grid layout plan showing beam bays (`1200 c/c`), C-channels (`1200 c/c` dashed), Omega furring (`400 c/c`), hanger points (`1200×1200`), and perimeter shadow gap.
-4. **Compact Monochrome ISO 128 Schedule (`1:1`):** Zero color fills/swatches — pure black ISO 128 table listing all 9 ceiling components + room-by-room flat ceiling zone schedule (`CLG-L1`, `CLG-L2`, `CLG-H1`) + General Notes.
+4. **Compact Monochrome ISO 128 Schedule (`1:1`):** Zero color fills/swatches — pure black ISO 128 table listing all 9 ceiling components + room-by-room flat ceiling zone schedule (`CLG-L1` at `+4.500 m` for all low halls, `CLG-H1` at `+8.500 m` for high halls) + concise engineer-written General Notes.
