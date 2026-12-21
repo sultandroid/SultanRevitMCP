@@ -23,6 +23,7 @@ Apply these rules **strictly and unconditionally** to every Revit drawing sheet 
   - **Div. 09 — Partitions (`Walls`):** Dark Charcoal (`RGB 40, 45, 55`, weight 4) with ISO diagonal cut hatch; **Floors:** Halftone subtle hatch only (zero solid grey fill).
   - **Div. 12 — Exhibition Furniture (`Furniture`):** Burnt Orange (`RGB 215, 90, 20`, weight 3); loose/movable staff chairs always **Halftone** (`halftone: true`).
   - **Div. 26 — Electrical (`Electrical Fixtures`):** Magenta (`RGB 175, 20, 185`).
+  - **Div. 26 — Lighting Fixtures (`Lighting Fixtures`):** **ALWAYS Halftone (`halftone: true`) AND 50% Surface Transparency (`transparency: 50`)** across every plan, reflected ceiling plan (RCP), section, elevation, and 3D view (`set_view_overrides(view_id=..., categories=["Lighting Fixtures"], halftone=True, transparency=50)`), so chandeliers, pendants, tracks, downlights, uplights, and concealed LED housings never obscure or overpower the architectural walls, ceilings, or setworks behind them.
 
 ---
 
@@ -82,11 +83,13 @@ All legend tables (Materials & Finishes, CSI Division Key, Items & Setworks Sche
 
 ---
 
-## 6. Wall Stencil Paintings & Upper-Wall Gobo Light Projections — Always Halftone
-All architectural wall stencil bands AND upper-wall projected calligraphy/text across every exhibition hall MUST ALWAYS be shown **Halftone** and clearly distinguished by discipline:
-1. **Halftone Always (`halftone: true`):**
+## 6. Wall Stencil Paintings, Upper-Wall Gobo Projections & Lighting Fixtures — Always Halftone
+All architectural wall stencil bands, upper-wall projected calligraphy/text, AND all lighting fixtures across every exhibition hall MUST ALWAYS be shown **Halftone** (with **50% surface transparency** on all `Lighting Fixtures`) and clearly distinguished by discipline:
+1. **Lighting Fixtures Always Halftone + 50% Transparent:**
+   - Apply `set_view_overrides(view_id=..., categories=["Lighting Fixtures"], halftone=True, transparency=50)` to **every** floor plan, enlarged hall plan, reflected ceiling plan (`RCP`), building/hall section, elevation, and 3D view — including chandeliers, pendants, linear tracks, downlights, in-ground uplights, and concealed LED channels — so lighting hardware remains legible without heavy black linework or opaque occlusion.
+2. **Stencils & Gobo Projections Halftone Always (`halftone: true`):**
    - Apply `set_element_overrides(view_id=..., element_ids=[...], halftone=True)` on **every** geometric stencil frieze AND **every** upper-wall projected Arabic calligraphy element across **all** floor plans, enlarged hall plans, general building sections, hall detail sections, feature elevations, and fabricator elevation views so graphics and light projections never overpower solid architectural partitions, doors, arches, reliefs, or joinery.
-2. **Strict Discipline Separation & Mandatory Sheet Annotations:**
+3. **Strict Discipline Separation & Mandatory Sheet Annotations:**
    - **Geometric Wall Stencil Bands** (e.g., Reception lower geometric band `CW-FRZ-RC-01` at `+4,500..+5,300 mm`, Mountain `CW-FRZ-MO-01`, Introduction `IN-WP-01`, Queue/Passage/Hero Table `E14 WF05` friezes & gold fillets): annotate as **"STENCIL PAINTING — AS PER GRAPHIC DESIGN (SHOWN HALFTONE ALWAYS)"**.
    - **Upper-Wall Calligraphy / Words** (e.g., Reception upper Arabic calligraphy `LT-GBO-RC-01` at `+5,680..+6,815 mm` on N/E/S walls and any similar high-wall calligraphic words): **NOT** painted stencil — they are **Div. 26 Gobo Light Projections** cast from ceiling-mounted Gobo projectors onto matte water-based painted walls (`PT-WTR-RC-01`). Annotate on all hall plans, sections, elevations, and Reflected Ceiling Plans (`RCP`) as **"GOBO LIGHT PROJECTION — AS PER LIGHTING & GRAPHIC DESIGN (DIV. 26, SHOWN HALFTONE ALWAYS)"**.
 
