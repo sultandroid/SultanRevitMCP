@@ -80,9 +80,10 @@ All legend tables (Materials & Finishes, CSI Division Key, Items & Setworks Sche
 
 ---
 
-## 6. Architectural Wall Stencil Paintings & Graphic Artwork — Always Halftone
-All wall stencil paintings, geometric stencil bands, calligraphic wall artwork, and gold stencil fillets across every exhibition hall (e.g., `CW-FRZ-RC-01`, `CW-FRZ-MO-01`, `IN-WP-01`, `WF05` geometric friezes & fillets) MUST ALWAYS follow these two rules:
+## 6. Wall Stencil Paintings & Upper-Wall Gobo Light Projections — Always Halftone
+All architectural wall stencil bands AND upper-wall projected calligraphy/text across every exhibition hall MUST ALWAYS be shown **Halftone** and clearly distinguished by discipline:
 1. **Halftone Always (`halftone: true`):**
-   - Apply `set_element_overrides(view_id=..., element_ids=[...], halftone=True)` on **every** stencil / frieze / calligraphic wall graphic element across **all** floor plans, enlarged hall plans, general building sections, hall detail sections, feature elevations, and fabricator elevation views so painted wall graphics never visually overpower architectural partitions, doors, arches, reliefs, or joinery.
-2. **Mandatory Graphic Design Sheet Annotation:**
-   - Every sheet, material legend (`MT-05` / `WF05`), and element `Comments` field referencing wall stencil bands MUST explicitly state: **"STENCIL PAINTING — AS PER GRAPHIC DESIGN (SHOWN HALFTONE ALWAYS)"** (executed strictly per approved Graphic Department artwork, scale, position, and paint colors).
+   - Apply `set_element_overrides(view_id=..., element_ids=[...], halftone=True)` on **every** geometric stencil frieze AND **every** upper-wall projected Arabic calligraphy element across **all** floor plans, enlarged hall plans, general building sections, hall detail sections, feature elevations, and fabricator elevation views so graphics and light projections never overpower solid architectural partitions, doors, arches, reliefs, or joinery.
+2. **Strict Discipline Separation & Mandatory Sheet Annotations:**
+   - **Geometric Wall Stencil Bands** (e.g., Reception lower geometric band `CW-FRZ-RC-01` at `+4,500..+5,300 mm`, Mountain `CW-FRZ-MO-01`, Introduction `IN-WP-01`, Queue/Passage/Hero Table `E14 WF05` friezes & gold fillets): annotate as **"STENCIL PAINTING — AS PER GRAPHIC DESIGN (SHOWN HALFTONE ALWAYS)"**.
+   - **Upper-Wall Calligraphy / Words** (e.g., Reception upper Arabic calligraphy `LT-GBO-RC-01` at `+5,680..+6,815 mm` on N/E/S walls and any similar high-wall calligraphic words): **NOT** painted stencil — they are **Div. 26 Gobo Light Projections** cast from ceiling-mounted Gobo projectors onto matte water-based painted walls (`PT-WTR-RC-01`). Annotate on all hall plans, sections, elevations, and Reflected Ceiling Plans (`RCP`) as **"GOBO LIGHT PROJECTION — AS PER LIGHTING & GRAPHIC DESIGN (DIV. 26, SHOWN HALFTONE ALWAYS)"**.
