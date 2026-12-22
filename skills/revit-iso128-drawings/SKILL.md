@@ -130,6 +130,24 @@ Always organize every sheet cleanly before issuing — never leave floating view
      - **Stacked `1:10` Monochrome Fabrication Interface Details** (`DraftingView` `1:1`, `135 × 205 mm` two-box frame) covering sub-frame anchors, shadow reveals, trims, and concealed LED coves — plus a **`1:500` highlighted Key Plan** at `{x: 761, y: 294}` inside the right sidebar.
      - **Halftone surrounding context** (adjacent walls/dados/stencils/tent/lighting halftone so the sculpture reads bold in foreground), full ISO 19650 `HKU Sheet Group` / `Sub-Group` / container ID metadata, and **zero cut-list tables**.
 
+6. **Fabrication-Split Rule for Major Setworks (Panorama Stage benchmark `ID-506C` / `ID-506D`):**
+   - When an element is fabricated by a separate trade (stage, platform, ramp system, mezzanine), never leave it as one detail on a shared hall/flooring sheet. Split it into its own sheets in the area tree (`<hall>C`, `<hall>D` …):
+     - **Sheet C — Set-Out & Structure:** set-out plan dimensioned to grids (centre, diameter, ramp run/width, ramp positions), structural framing plan (cut above the chassis, steel in crimson), 3D isometric of the frame, and short fabrication notes (steel grade, coating, ISO 2553 weld note, ISO 13715 edges, tolerances).
+     - **Sheet D — Sections & Details:** orthogonal sections through the element and each ramp, plus `1:5`–`1:15` details: edge build-up, ramp head junction, ramp foot threshold, post base plate.
+   - Mark weld sizes, design loads and anchors **TBD by structural engineer** — never invent them. State ramp slope and the accessibility approval status honestly.
+
+---
+
+## 7A. Graphic-Division Sheets (Graphic Dept Issue — `GR-100`..`GR-106` benchmark)
+Graphic items (stencils, gobo calligraphy, name walls, titles, graphic panels, gold motifs/fillets, facade signage) get their own sheet series in sheet group `09 - Graphic Design (Graphic Dept)`:
+1. **`GR-100` Index sheet:** whole-museum location plan with graphics drawn bold crimson over halftone walls, area labels pointing to each GR sheet, and a compact monochrome **Graphic Register** (`CODE | ITEM | TYPE | AREA | SHEET`).
+2. **One sheet per area:** one graphic elevation per wall (section views, 1:50–1:60), isolated to graphics + host walls/doors/portals. **Graphics bold black, context halftone.** This is the only exception to the "stencils always halftone" rule in §6, because the graphic is the subject of the sheet.
+3. **Tags:** one tag per graphic group in an aligned column outside the wall (viewer's left), crimson leaders, text = mark + description + `B.O. / T.O.` levels. Stack tags top-down with measured text height so they never overlap.
+4. **Dimensions:** Tier-1 chain of graphic start/end points below FFL, Tier-3 overall wall length, vertical datum chain (FFL, graphic B.O./T.O., ceiling) on the right.
+5. **Grids:** hide live grids in elevations where their 3D heads land mid-wall; draw ISO grid lines + bubbles above the ceiling instead.
+6. **Notes:** position & size only; artwork, colours and fonts per approved graphic design; stencil = "as per graphic design"; gobo = "as per lighting & graphic design (Div. 26)".
+7. New section views must use `Hide at scales coarser than = 1:5` so their markers never appear on plans.
+
 ---
 
 ## 8. Annotations, Leaders, Tag Hygiene & Plan Symbols (ISO 128-2 / 3098 / 4157 / 6433 / 7010 / 14617 / IEC 60617)
