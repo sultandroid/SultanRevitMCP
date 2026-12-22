@@ -14,8 +14,16 @@ $app = New-Object -ComObject Robot.Application
 $app.Visible = 1
 if ($Rtd -and ($app.Project.FileName -ne $Rtd -or -not $app.Project.IsActive)) { $app.Project.Open($Rtd) }
 if (-not $app.Project.Structure.Results.Available) { [void]$app.Project.CalcEngine.Calculate() }
+# metric display units (kN, kN m, mm, MPa): the pictures go into SI reports; a US-default Robot shows kip and kip ft
+$log = @()
+$U = $app.Project.Preferences.Units; $UT = [RobotOM.IRobotUnitType]
+foreach ($p in @(@($UT::I_UT_STRUCTURE_DIMENSION, "m"), @($UT::I_UT_SECTION_DIMENSION, "mm"), @($UT::I_UT_FORCE, "kN"), @($UT::I_UT_DISPLACEMENT, "mm"))) {
+  try { $d = $U.Get($p[0]); $d.Name = $p[1]; $U.Set($p[0], $d) } catch { $log += "unit $($p[1]): " + $_.Exception.Message.Split("`n")[0] } }
+foreach ($cx in @(@($UT::I_UT_MOMENT, "kN", "m"), @($UT::I_UT_STRESS, "MN", "m"))) { try { $d = $U.Get($cx[0]); $d.Name = $cx[1]; $d.Name2 = $cx[2]; $U.Set($cx[0], $d) } catch { $log += "unit $($cx[1])/$($cx[2]): " + $_.Exception.Message.Split("`n")[0] } }
+try { $U.Refresh() } catch {}
+try { $log += "units: force " + $U.GetName($UT::I_UT_FORCE) + ", moment " + $U.GetName($UT::I_UT_MOMENT) + ", displacement " + $U.GetName($UT::I_UT_DISPLACEMENT) } catch {}
 $P = @{ "3D" = [RobotOM.IRobotViewProjection]::I_VP_3DXYZ; XZ = [RobotOM.IRobotViewProjection]::I_VP_XZ; YZ = [RobotOM.IRobotViewProjection]::I_VP_YZ; XY = [RobotOM.IRobotViewProjection]::I_VP_XY }
-$log = @(); $caps = @()
+$caps = @()
 foreach ($s in $V) {
   try {
     $v = $app.Project.ViewMngr.CreateView([RobotOM.IRobotViewType]::I_VT_STANDARD)
@@ -60,7 +68,8 @@ foreach ($m in $ms) {
   $hex = ($m.Groups[2].Value -replace '\s', ''); $bytes = New-Object byte[] ($hex.Length / 2)
   for ($j = 0; $j -lt $bytes.Length; $j++) { $bytes[$j] = [Convert]::ToByte($hex.Substring(2 * $j, 2), 16) }
   $im = [Drawing.Image]::FromStream((New-Object IO.MemoryStream(, $bytes)))
-  if ($im.Width -ge 2000) { $big += , @($bytes, $(if ($m.Groups[1].Value -eq 'pngblip') { 'png' } else { 'jpg' }), $im.Width, $im.Height) }
+  if ($im.Width -ge 2000 -and $im.Height -ge 500) {   # full captures only: skip legends, logos and the thin title banner
+   $big += , @($bytes, $(if ($m.Groups[1].Value -eq 'pngblip') { 'png' } else { 'jpg' }), $im.Width, $im.Height) }
   $im.Dispose() }
 $log += "full captures found: $($big.Count)"
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
