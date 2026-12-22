@@ -7,6 +7,7 @@ Samaya Factory's Revit system for every factory project. It holds the bridge tha
 | `skills/samaya-furniture-shop-drawing/` | Claude skill: a designer's furniture piece to a buildable model and four workshop sheets (shop drawing, assembly, junctions, finishes), carpenter-first, bilingual; learned on the Endura side table |
 | `skills/samaya-revit/` | Claude skill: project questions, stakeholders, revisions, title blocks, modelling defaults, bridge lessons |
 | `skills/technical-drafting-ksa/` | Claude skill: AutoCAD/DWG/DXF drafting to Saudi practice (ISO via SASO/GSO, SBC 2024 checks, bilingual title blocks, Hijri dates, release DRC) and the AutoCAD-to-Revit handover through the bridge |
+| `skills/samaya-masterformat-specs/` | Claude skill: CSI MasterFormat specifications for setwork, showcases and joinery, written as Word files in the Samaya Factory style, with a content checker and a register of open items |
 | `title-blocks/` | Title block families and logos |
 | `tools/` | Bridge client and build scripts |
 | `revit-mcp/` | **SultanRevitMCP**: our Revit add-in and MCP server source (code and files still named RevitMcp until the loader rework) |
