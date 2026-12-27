@@ -136,6 +136,12 @@ Always organize every sheet cleanly before issuing — never leave floating view
      - **Sheet D — Sections & Details:** orthogonal sections through the element and each ramp, plus `1:5`–`1:15` details: edge build-up, ramp head junction, ramp foot threshold, post base plate.
    - Mark weld sizes, design loads and anchors **TBD by structural engineer** — never invent them. State ramp slope and the accessibility approval status honestly.
 
+7. **Showcase Fabrication Sheet Rule (In-Wall & Freestanding Showcases — `ID-710` benchmark):**
+   - Provide a dedicated showcase fabrication sheet covering both **recessed in-wall showcases** and **freestanding display showcases**:
+     - Orthographic elevations (`1:20`) with external `W × H × D` dimensions, plus a `1:5` typical in-wall section detailing glass thickness/coating, bezel/reveal, liner, backboard, rear partition closure, and concealed LED wash/baffle with crimson leaders.
+     - Freestanding showcase elevations (`1:20`) isolated cleanly without background room partitions behind them, dimensioned to overall plinth/hood extents with material callouts.
+     - A compact monochrome **Showcase Fabrication Schedule** (`CODE | TYPE | LOCATION | EXTERNAL SIZE W×H×D (mm) | GLASS | BODY/CARCASS | FINISH (MATERIAL) | COLOUR CODE | LIGHTING | QTY`). Never invent RAL/NCS colour codes when not fixed in approved design data — mark them **`TBC (sample)`** requiring physical finish sample approval before production.
+
 ---
 
 ## 7A. Graphic-Division Sheets (Graphic Dept Issue — `GR-100`..`GR-106` benchmark)
