@@ -43,6 +43,9 @@ Build it with `tools/costing/build_cost_workbook.ps1 -Spec cost_spec.json -Out "
 
 ## Items (how to split)
 
+- **Wall cladding and setwork (user, 2 Jan 2027).** Use these units, each with its specification: cladding **with its sub-frame** per m²; strip cladding per m²; solid wood frame profile per linear metre; veneer band per linear metre; light strip per linear metre, with profile, driver and cable said as in or out. Price **installation apart** from supply, and delivery apart when the site is in another city.
+- Take areas and lengths from the model, one line for each finish code. Openings such as a screen are deducted.
+- Work the factory does not do (gypsum, for example) is not priced as ours. Offer the board and paint version we can make, as a marked proposal.
 - One **per m²** item for the built wall/face (frame, face, finish, labour together), plus a **per linear metre** figure in the notes.
 - **Per number** items for bought-in units (NJ barriers on the line, NJ ballast, doors, gates) - they swing the price and get their own line.
 - Anything in the brief whose position or scope is unknown is a **provisional lump sum** item, said so in the description.

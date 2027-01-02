@@ -28,6 +28,12 @@ Read these when relevant:
 - [references/bim-standards-map.md](references/bim-standards-map.md): the BIM standards that govern our work by tier (ISO 19650, ISO 7817, IFC and buildingSMART, drawing ISOs, regional), what we apply and the gaps. Read when a client sets BIM requirements or a BEP is needed.
 - [references/3d-views.md](references/3d-views.md): 3D, isometric and exploded views on sheets, made with `tools/view3d.mjs`. Read before making any 3D view.
 - [references/title-blocks.md](references/title-blocks.md): the title block and how to rebuild it.
+- [references/material-joints.md](references/material-joints.md): grooves, corners, visible edges and brackets where two materials or two packages meet. Read before detailing a showcase or unit in setwork.
+- [references/cladding-subframe.md](references/cladding-subframe.md): backing frames, hanging strips, levelling brackets, gaps, joints and grain for wall cladding. Read before any cladding or setwork front.
+- [references/tall-portal-support.md](references/tall-portal-support.md): steel support, side stays, earthquake check and safe fitting for portals, arches and bridges. Read before detailing anything that spans an opening or hangs above people.
+- [references/support-steel-revisions.md](references/support-steel-revisions.md): what to check in posts, hung frames and brackets when a showcase changes depth.
+- [references/client-approval-package.md](references/client-approval-package.md): what goes in a client or project manager approval set, what stays out, and material samples. Read before issuing for approval.
+- [references/real-light-rendering.md](references/real-light-rendering.md): renders with the real room and the drawn light fittings.
 - [references/modelling-defaults.md](references/modelling-defaults.md): file structure and modelling rules.
 - [references/joinery-practice.md](references/joinery-practice.md): how joinery is really built: boards, edges, cladding existing structure. Read before detailing any unit or cladding.
 - [references/drawing-and-bim-standards.md](references/drawing-and-bim-standards.md): ISO 128 drawing rules, ISO 19650 information management and IFC. Read before any sheet, issue or export.

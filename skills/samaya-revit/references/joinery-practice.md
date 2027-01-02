@@ -24,14 +24,12 @@ Use this to detail how a unit is really built. Sizes here are normal shop practi
 
 ## Cladding existing structure
 
-Never fix a finished sheet straight onto a column or wall. It is not flat or square.
+Never fix a finished sheet straight onto a column or wall. It is not flat or square. The factory way (user, 2 Jan 2027, from site photos) is a made-up sub-frame set to level with wooden L brackets, and panels hung on 45 degree strips. It replaces battens packed with shims as the default. Read [cladding sub-frame](cladding-subframe.md) for the build-up, the gaps, the setting-out and the checks.
 
 1. Survey the structure on site: size, plumb and flatness. Modelled sizes are not enough.
-2. Fix FR treated battens to the structure, about 40 x 20 mm at up to 600 mm centres, using plugs and screws. Pack them with shims to one true plane.
-3. Where the structure is out of line with neighbouring surfaces, pack those battens to the same plane.
-4. Hang the sheet on a French cleat or panel clips, so no screw shows and it can be removed.
-5. Allow 2 to 3 mm at each edge to scribe to the frame, or use a deliberate shadow gap.
-6. Keep access to any services behind, and seal against damp walls.
+2. Keep the sub-frame clear of the floor, the ceiling and the wall. The skirting and the cladding cover the gaps.
+3. Allow 2 to 3 mm at each edge to scribe to the frame, or use a deliberate shadow gap.
+4. Keep access to any services behind, and seal against damp walls.
 
 ## Typical sizes for production
 

@@ -47,6 +47,23 @@ A lit-only elevation is not a section substitute. In a section, hatch the physic
 
 `fab_sheet.mjs` picks the hatch from the material name in this order: MDF, glass and mirror, timber, cane, metal, thin layers (Endura, 12 Nov 2026: "MDF 18 Oak Veneer" and "Solid Oak Rail" had come out solid black).
 
+## Sheets made outside Revit (AutoCAD, DXF scripts, Rhino sections)
+
+The same table and rules apply. Never fill cut parts with grey tones as a shortcut for materials (user, 02 Jan 2027: "you didn't follow the hatch as ISO").
+
+- Draw one hatch per part, on its own thin layer, with the spacing multiplied by the view scale so it prints at the table value.
+- Work out which cut parts touch, and give touching parts of the same material the other direction first, then another spacing. Check by script that no touching pair shares the same hatch. A part keeps its hatch in every view.
+- Building walls and slabs: read the project's own material legend and the issued detail first, and hatch each layer by its material (user, 02 Jan 2027). Without a project legend use: hollow block, pairs of 45° lines, 4 mm apart with 1.35 mm in the pair; concrete, dots and stones (AR-CONC); structure by others, 45° crosshatch at 1.5 mm; floor finish under 1 mm on paper, solid black. Never one plain diagonal for all building parts.
+- If layer thicknesses are not dimensioned, measure them on the issued detail and say they are scaled, with the scale of that detail.
+- Check the concrete symbol at print size. The standard pattern often prints too thin at 1:20: scale it until dots and stones read in the section and in the legend.
+- Name every material in the sheet legend. ISO 128 does not fix one symbol per material, so the legend carries the meaning.
+- On sheets in a client's title block, keep hatch lines black or grey unless the user asks for finish colours.
+- Steel tubes are cut as a thin black ring, empty inside. Mask the inner outline after the outer one.
+- Gypsum board is not in the table yet: short thin dashes in rows, shown in the legend.
+- Screens, lamps and layers whose material is not decided get no hatch. Say so under the legend.
+- Views of whole parts, such as cut lists and panel drawings, show outlines only.
+- Break the hatch behind text, and check the finished sheet at close range at the real scale.
+
 ## Applying it
 
 Use the bridge's `set_material_hatch` for each physical material. Its pattern is created if missing, and is named from the hatch, for example `Hatch 45 1.5`. After a change, re-render one section and check each material reads. Do not create a hatch for a light effect, an unspecified proprietary component or an image-based finish; key it and cite the approved manufacturer source instead.

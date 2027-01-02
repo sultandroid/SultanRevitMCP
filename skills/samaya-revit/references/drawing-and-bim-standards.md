@@ -53,25 +53,49 @@ This is a working summary, not the text of the standards. Editions change, so ch
 
 ## Standards map
 
+The same list is in `standards/sultan-standards.json` as `iso`, split by `iso_use`. Check the current edition before quoting any of them on a submission.
+
+### Every drawing
+
 | Topic | Standard |
 |---|---|
 | Lines | ISO 128-2 |
 | Views, sections, cuts | ISO 128-3 |
-| Projection methods | ISO 5456 |
+| Projection methods | ISO 5456 (first angle) |
 | Dimensioning | ISO 129-1 |
 | Sheet sizes and layout | ISO 5457 |
 | Title block | ISO 7200 |
 | Scales | ISO 5455 |
 | Lettering | ISO 3098 |
 | Leader and reference lines | ISO 128-2 (ISO 128-22 was withdrawn into it; confirm the current edition, 2020 or 2022) |
+| CAD layers | ISO 13567 |
+| Sheet numbers, revisions, information management | ISO 19650 parts 1 to 6 |
+| Construction drawings, general | ISO 7519 *check edition* |
+| Building and space designation | ISO 4157 *check edition* |
+
+### When the drawing needs it
+
+| Topic | Standard |
+|---|---|
 | Part references (keynote numbers) | ISO 6433 *check edition* |
+| Parts lists | ISO 7573 *check edition* |
+| General tolerances | ISO 2768-1, -2 *check edition* |
+| Tolerances for welded construction | ISO 13920 *check edition* |
+| Fits | ISO 286-1, -2 *check edition* |
+| Geometrical tolerances and datums | ISO 1101, ISO 5459 *check edition* |
+| Weld symbols | ISO 2553, one system per drawing (or AWS A2.4 where AWS D1.1 governs) *check edition* |
+| Surface texture | ISO 21920-1 *check edition* |
+| Screw threads | ISO 6410-1 *check edition* |
+| Centre holes | ISO 6411 *check edition* |
+| Springs, gears, rolling bearings | ISO 2162-1, ISO 2203, ISO 8826-1 *check edition* |
 | Electrical symbols | IEC 60617 |
+| Conductor colours | IEC 60445 |
+| Wiring and voltage drop | IEC 60364-5-52 *check edition* |
+| Circuit breakers | IEC 60898-1 |
 | Safety signs | ISO 7010 |
-| Information management | ISO 19650 parts 1 to 6 |
 | Open model exchange | ISO 16739-1 (IFC) |
 | Level of information need | ISO 7817 *check* |
 | Construction classification | ISO 12006-2 |
-| CAD layers | ISO 13567 |
 
 ## ISO 128 on sheets
 

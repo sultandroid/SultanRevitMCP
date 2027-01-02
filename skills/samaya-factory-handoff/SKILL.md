@@ -5,7 +5,7 @@ description: Prepare and verify the Samaya Factory workshop issue from a Revit f
 
 # Prepare the factory handoff
 
-Read [views and sheets](../samaya-revit/references/views-and-sheets.md) and the package rules in [joinery practice](../samaya-revit/references/joinery-practice.md). For a sign package, also read [sign fabrication](../samaya-revit/references/sign-fabrication.md).
+Read [views and sheets](../samaya-revit/references/views-and-sheets.md) and the package rules in [joinery practice](../samaya-revit/references/joinery-practice.md). For a sign package, also read [sign fabrication](../samaya-revit/references/sign-fabrication.md). A set for client approval is not a workshop issue: use [client approval package](../samaya-revit/references/client-approval-package.md).
 
 1. Check that the model, sheets and exports use the same issue revision and part or assembly marks. Confirm approved finishes and where each goes. Keep unresolved fabrication decisions visible and resolve them before releasing affected parts.
 2. Use `tools/order_folder.mjs` to find the project's Final Fabrications Drawings folder. Keep existing factory files in place. Build the index and include the approved finish schedule and swatches. Identify which files are for machining and which are for drawing reference.

@@ -17,6 +17,8 @@ If a source is product-dependent, retain the current manufacturer source: anchor
 5. **Anchor feasibility:** confirm substrate evidence, edge distance, spacing, embedment zone, reinforcement conflict, installation access and corrosion/fire/environment compatibility. Do not assign anchor capacity before these conditions are verified.
 6. **Decision:** state `PROCEED TO FORMAL DESIGN`, `REVISE CONFIGURATION`, or `HOLD FOR SITE / DESIGN INPUT`. A formal calculation is required when the screen exposes a critical condition, the item is public-facing/safety-critical, an anchor is structural, or the contract/authority requires it.
 
+For woodwork that spans an opening or hangs, also check sway in both directions with [support of tall portals](tall-portal-support.md).
+
 ## Conditional anchor design
 
 An anchor detail becomes design-ready only after the designer has verified the substrate type, thickness/strength, reinforcement or void condition, loads and eccentricity, anchor approval, edge distance, spacing, embedment, installation method and inspection/testing requirements. Until then, use a conditional anchor zone and a hold point on the sheet. Never show a generic anchor pattern as installable.

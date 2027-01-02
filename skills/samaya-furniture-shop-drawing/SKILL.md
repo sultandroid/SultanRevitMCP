@@ -44,6 +44,8 @@ The worked example to copy is `indora-furniture/revit/sample-side-table/` (GitHu
 - **Junction sheet**: one 1:1 section wherever two materials meet, hatches by material, screws and dowels drawn, bilingual labels in a column, joint text beside.
 - **Finishes sheet**: code, photo, finish, system (sanding, sealer, coats, sheen), parts, in a table with the largest text that fits (6 mm). Photos are reference only and the sheet says so: the approved samples govern.
 - **Title block**: client factory logo (the Samaya layout through `tools/brand_title_blocks.mjs`), designer name and logo in the DESIGNER panel, project name in English and Arabic.
+- **Drawing standards**: ISO 128 (lines, views, hatches), 129-1 (dimensions), 3098 (lettering), 5455 (scales), 5456 (first angle), 5457 (sheets), 7200 (title block), 6433 (item codes), 19650 (numbers and revisions), IEC 60617 for electrical. Fabrication drawings add ISO 2768-1 and ISO 22081 (tolerances) and ISO 21920-1 (surface texture).
+- **Endura sign-off boxes**: DRAWN BY is TO and CHECKED BY is MS on every new drawing and revision; APPROVED BY stays empty until approval. Do not reopen an issued drawing only to fill them. Full list: `indora-furniture/standards/drawings.md`.
 - **Nothing overlaps**: check every label, dimension and title against every viewport on the render.
 
 ## Gotchas
