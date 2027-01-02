@@ -16,8 +16,17 @@ Before selecting a member, support frame or anchor arrangement, read [preliminar
 1. Model and solve in Robot from a script (`projects/<job>/steel/*_robot.ps1` pattern; `$app.Interactive = 0`, no dialogs).
    Check equilibrium first: sum of dead reactions = self-weight + applied dead loads. A wrong section (zero or wrong unit weight)
    shows up as huge reactions.
-2. Member checks to the code the user names (Saudi jobs: SBC 301 loads, SBC 306 / AISC 360-16 LRFD steel only).
+2. Member checks to the code the user names. Saudi jobs: SBC 301 loads, SBC 306 steel (LRFD), SBC 304 anchors, in the
+   editions the contract's SBC adopts (SBC 2018: AISC 360-10, ACI 318-14), never a later edition swapped in.
    Compression members: use the real braced length (between posts, between screws), not the analysis bar length.
+   Showcases and glass display cases: use the separate skill [samaya-showcase-calc](../samaya-showcase-calc/SKILL.md)
+   (its [reviewer checklist](../samaya-showcase-calc/references/reviewer-checklist.md): torsion, glass eccentricity,
+   itemised loads, rim payloads, joints K2/K3, support model, seismic Ip, concrete from cores).
+   The executive summary is generated from the check tables: a ratio above 1.00 is FAILS, never PASS.
+   Showcase frames: model JSON (pattern `projects/aseer/showcases/sc01_model.mjs`: itemised loads, glass torque, visitor
+   force + couple, Eh/Ev) -> `tools/robot/robot_showcase.ps1` (refuses to run over a model open in Robot) ->
+   `tools/robot/showcase_checks.mjs` (equilibrium, AISC 360-10 H1-1 + H3-6 torsion, 3 mm box welds, span/360, uplift,
+   overturning/sliding FS 1.5 on permanent weight only, Rayleigh frequency, reaction table). Payload never stabilises.
 3. Figures: `tools/robot/robot_views.ps1` captures; LOOK at every picture before using it (captures can shift by one).
 4. Spec JSON -> `tools/calc_note/build_calc_note.mjs` -> `tools/calc_note/docx_to_pdf.ps1`.
 5. Read the PDF pages before sending.
